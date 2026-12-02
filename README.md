@@ -14,8 +14,8 @@ Kendi işlerim için yazdığım Windows masaüstü programı. Program bir kabuk
 | Aşama | Kapsam | Durum |
 |---|---|---|
 | 1 | Kabuk, tema, ayarlar, yerel veritabanı, yedek; Kariyer Masası Profil ekranı | Tamam |
-| 2 | İlan toplama, eşleşme puanı | Sırada |
-| 3 | Firma keşfi, e-posta bulma | |
+| 2 | İlan toplama (7 kaynak), İlanlar ekranı, süzgeçler, "İlan ekle", eşleşme puanı | Tamam |
+| 3 | Firma keşfi, e-posta bulma | Sırada |
 | 4 | Mail yazımı (Claude Code → Gemini → şablon) | |
 | 5 | Gmail ile gönderim, başvuru takibi | |
 | 6 | Gelen kutusu izleme, kurulum dosyası | |

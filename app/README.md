@@ -20,6 +20,13 @@ flutter build windows --release                  # program: build\windows\x64\ru
 - `lib/core/moduller/`: modül sözleşmesi (`AlcModulu`) ve modül listesi.
 - `lib/core/yedek/`: yedek alma ve geri yükleme.
 - `lib/features/<modul>/`: her modül kendi klasöründe.
+- `lib/features/kariyer/ilanlar/`: ilan toplama. `kaynaklar/` içinde her site bir sınıf (`IlanKaynagi`); `tarama.dart` zamanı gelen kaynakları tarar, `eslesme.dart` puanı hesaplar.
+
+## Yeni ilan kaynağı eklemek
+
+1. `lib/features/kariyer/ilanlar/kaynaklar/` içinde `IlanKaynagi`'ndan bir sınıf yaz: `kimlik`, `ad`, `aciklama`, `enAzAralik` (sitenin izin verdiği en kısa tarama aralığı) ve `getir`.
+2. İstekleri `sayfaGetir` ile yap (programın adını User-Agent'ta söyler); birden çok sayfa okuyorsan aralarında `nazikBekle` çağır. Giriş isteyen ya da bot korumalı sayfalar taranmaz.
+3. `kaynaklar.dart`'taki `tumKaynaklar` listesine bir satır ekle; çözümleyiciye uydurma örnek yanıtla test yaz (`test/kaynak_test.dart`).
 
 ## Yeni modül eklemek
 

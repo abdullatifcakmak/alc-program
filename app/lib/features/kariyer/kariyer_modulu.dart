@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/moduller/alc_modulu.dart';
+import 'ilanlar/ilan_listesi.dart';
 import 'kariyer_ekrani.dart';
 import 'kariyer_ayarlari.dart';
 
@@ -12,4 +13,5 @@ final kariyerModulu = AlcModulu(
   simge: LucideIcons.briefcase,
   anaEkran: (_) => const KariyerEkrani(),
   ayarEkrani: (_) => const KariyerAyarlari(),
+  ozet: yeniIlanOzetiProvider,
 );

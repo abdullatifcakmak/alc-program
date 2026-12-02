@@ -71,6 +71,65 @@ class KariyerProjeleri extends Table {
   IntColumn get sira => integer().withDefault(const Constant(0))();
 }
 
+/// Bulunan ya da elle eklenen ilanlar (bölüm 4.2 · İlanlar). Aynı kaynaktaki aynı ilan bir kez kaydedilir.
+/// Eşleşme puanı saklanmaz; profil değişince yeniden hesaplanabilsin diye her gösterimde hesaplanır.
+@DataClassName('Ilan')
+class KariyerIlanlari extends Table {
+  @override
+  String get tableName => 'kariyer_ilan';
+
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Kaynağın kimliği (`remotive`, `linkedin`, `elle`…).
+  TextColumn get kaynak => text()();
+
+  /// Kaynağın kendi ilan numarası; yoksa bağlantı.
+  TextColumn get kaynakIlanId => text()();
+  TextColumn get baslik => text()();
+  TextColumn get firma => text().withDefault(const Constant(''))();
+  TextColumn get konum => text().withDefault(const Constant(''))();
+
+  /// Kaynağın bildirdiği çalışma şekli ([CalismaSekli] adı) ya da boş.
+  TextColumn get calismaSekli => text().withDefault(const Constant(''))();
+
+  /// İlanın kaynaktaki sayfası; başvuru buradan yapılır.
+  TextColumn get baglanti => text().withDefault(const Constant(''))();
+
+  /// Düz metin açıklama.
+  TextColumn get aciklama => text().withDefault(const Constant(''))();
+  TextColumn get maas => text().withDefault(const Constant(''))();
+  TextColumn get etiketler => text().map(const MetinListesi()).withDefault(const Constant('[]'))();
+
+  /// İlan metninde geçen e-posta adresleri.
+  TextColumn get epostalar => text().map(const MetinListesi()).withDefault(const Constant('[]'))();
+  DateTimeColumn get yayinTarihi => dateTime().nullable()();
+  DateTimeColumn get bulunmaTarihi => dateTime()();
+
+  /// "Uygun değil" diye gizlendi mi.
+  BoolColumn get gizli => boolean().withDefault(const Constant(false))();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {kaynak, kaynakIlanId},
+  ];
+}
+
+/// Her kaynağın açık/kapalı durumu ve son taraması.
+@DataClassName('KaynakDurumu')
+class KariyerKaynaklari extends Table {
+  @override
+  String get tableName => 'kariyer_kaynak';
+
+  TextColumn get kimlik => text()();
+  BoolColumn get acik => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get sonTarama => dateTime().nullable()();
+  TextColumn get sonHata => text().withDefault(const Constant(''))();
+  IntColumn get sonBulunan => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {kimlik};
+}
+
 enum CalismaSekli {
   yerinde('Yerinde'),
   hibrit('Hibrit'),

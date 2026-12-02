@@ -5,6 +5,7 @@ import 'package:alc_program/core/tema/renkler.dart';
 import 'package:alc_program/core/veritabani/veritabani.dart';
 import 'package:alc_program/core/veritabani/veritabani_saglayici.dart';
 import 'package:alc_program/core/yedek/yedek.dart';
+import 'package:alc_program/features/kariyer/ilanlar/ilan_veri.dart';
 import 'package:alc_program/features/kariyer/profil/profil_veri.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,4 +121,35 @@ void main() {
     // Veritabanı hâlâ açık ve çalışıyor.
     expect(await db().ayarOku('x'), 'y');
   });
+
+  test('1. sürümden (ilanlardan önce) alınmış yedek geri yüklenir ve yeni tablolar eklenir', () async {
+    final yedek = p.join(klasor.path, 'v1.sqlite');
+    final d = sql.sqlite3.open(yedek)
+      ..execute(_v1Semasi)
+      ..execute("INSERT INTO kariyer_profil (id, ad_soyad, calisma_sekilleri) VALUES (1, 'Eski Sürüm', '[\"uzaktan\"]')")
+      ..execute("INSERT INTO kariyer_beceri (ad, seviye) VALUES ('Flutter', 3)")
+      ..userVersion = 1;
+    d.close();
+    expect(YedekServisi.yedegiDenetle(yedek), isNull);
+
+    await db().ayarYaz('x', 'y');
+    await servis().geriYukle(yedek);
+
+    expect(await ad(), 'Eski Sürüm');
+    final depo = IlanDeposu(db(), DateTime.now);
+    expect(await depo.tumu(), isEmpty);
+    await depo.kaynagiAc('remotive', false);
+    expect((await depo.kaynakDurumlariniGetir()).single.acik, isFalse);
+    final surum = await db().customSelect('PRAGMA user_version').getSingle();
+    expect(surum.data.values.first, Veritabani.semaSurumu);
+  });
+
 }
+
+/// İlk sürümün (0.1.0) şeması: ilan tabloları yok.
+const _v1Semasi = '''
+CREATE TABLE "ayarlar" ("anahtar" TEXT NOT NULL, "deger" TEXT NOT NULL, PRIMARY KEY ("anahtar"));
+CREATE TABLE "kariyer_profil" ("id" INTEGER NOT NULL DEFAULT 1, "ad_soyad" TEXT NOT NULL DEFAULT '', "unvan" TEXT NOT NULL DEFAULT '', "eposta" TEXT NOT NULL DEFAULT '', "telefon" TEXT NOT NULL DEFAULT '', "konum" TEXT NOT NULL DEFAULT '', "github" TEXT NOT NULL DEFAULT '', "linkedin" TEXT NOT NULL DEFAULT '', "web_sitesi" TEXT NOT NULL DEFAULT '', "ozet_tr" TEXT NOT NULL DEFAULT '', "ozet_en" TEXT NOT NULL DEFAULT '', "hedef_roller" TEXT NOT NULL DEFAULT '[]', "calisma_sekilleri" TEXT NOT NULL DEFAULT '[]', "sehirler" TEXT NOT NULL DEFAULT '[]', "sehir_degistirmeye_acik" INTEGER NOT NULL DEFAULT 1 CHECK ("sehir_degistirmeye_acik" IN (0, 1)), "cv_tr" TEXT NOT NULL DEFAULT '', "cv_en" TEXT NOT NULL DEFAULT '', PRIMARY KEY ("id"));
+CREATE TABLE "kariyer_beceri" ("id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "ad" TEXT NOT NULL, "seviye" INTEGER NOT NULL DEFAULT 2, "es_anlamlilar" TEXT NOT NULL DEFAULT '[]', "sira" INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE "kariyer_proje" ("id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "ad" TEXT NOT NULL, "baglanti" TEXT NOT NULL DEFAULT '', "teknolojiler" TEXT NOT NULL DEFAULT '[]', "anlatim_tr" TEXT NOT NULL DEFAULT '', "anlatim_en" TEXT NOT NULL DEFAULT '', "sira" INTEGER NOT NULL DEFAULT 0);
+''';

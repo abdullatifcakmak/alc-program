@@ -28,6 +28,8 @@ class SayfaIskeleti extends StatelessWidget {
     this.ustBolum,
     required this.icerik,
     this.altCubuk,
+    this.ogeSayisi = 0,
+    this.ogeOlustur,
   });
 
   final String baslik;
@@ -40,6 +42,10 @@ class SayfaIskeleti extends StatelessWidget {
 
   /// Sayfanın altına yapışık çubuk ("Kaydet" gibi).
   final Widget? altCubuk;
+
+  /// [icerik]'ten sonra gelen uzun liste (ilanlar gibi): yalnızca ekranda görünenler oluşturulur.
+  final int ogeSayisi;
+  final IndexedWidgetBuilder? ogeOlustur;
 
   @override
   Widget build(BuildContext context) {
@@ -80,17 +86,19 @@ class SayfaIskeleti extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: ListView(
+          child: ListView.builder(
             padding: const EdgeInsets.fromLTRB(Olcu.sayfaYatay, 24, Olcu.sayfaYatay, Olcu.sayfaDikey + 24),
-            children: [
-              for (final (i, w) in icerik.indexed)
-                ortala(
-                  Padding(
-                    padding: EdgeInsets.only(top: i == 0 ? 0 : Olcu.ogeArasi),
-                    child: BelirerekGel(gecikme: Duration(milliseconds: 40 * i.clamp(0, 6)), child: w),
-                  ),
+            itemCount: icerik.length + (ogeOlustur == null ? 0 : ogeSayisi),
+            itemBuilder: (context, i) {
+              final w = i < icerik.length ? icerik[i] : ogeOlustur!(context, i - icerik.length);
+              return ortala(
+                Padding(
+                  padding: EdgeInsets.only(top: i == 0 ? 0 : (i > icerik.length ? 12 : Olcu.ogeArasi)),
+                  // Uzun listede yalnızca ilk öğeler belirerek gelir; kaydırınca gelenler hemen görünür.
+                  child: i < 8 ? BelirerekGel(gecikme: Duration(milliseconds: 40 * i.clamp(0, 6)), child: w) : w,
                 ),
-            ],
+              );
+            },
           ),
         ),
         ?altCubuk,

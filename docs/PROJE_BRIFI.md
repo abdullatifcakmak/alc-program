@@ -1,6 +1,6 @@
 # ALC Software · Proje Brifi
 
-> Durum: **onaylandı (2 Aralık 2026).** 1. aşama teslim edildi, deneme bekliyor.
+> Durum: **onaylandı (2 Aralık 2026).** 1. ve 2. aşamalar teslim edildi, deneme bekliyor.
 > Son güncelleme: 2 Aralık 2026
 
 ## 1. Amaç
@@ -49,19 +49,24 @@ Profil ve CV ─► İlan toplama ─► Eşleşme puanı ─► E-posta bulma �
 
 ### 4.3 İlan kaynakları
 
-Programın kendisi tarar; her kaynak ayrı bir "kaynak sağlayıcı" sınıfıdır, yenisi kolayca eklenir. 2 Aralık 2026'da denendi:
+Programın kendisi tarar; her kaynak ayrı bir "kaynak sağlayıcı" sınıfıdır, yenisi kolayca eklenir. 2 Aralık 2026'da yeniden denendi:
 
-| Kaynak | Tür | Erişim | Not |
-|---|---|---|---|
-| Remotive | Uzaktan, İngilizce | Açık API ✅ | |
-| RemoteOK | Uzaktan, İngilizce | Açık API ✅ | Bazı ilanlarda e-posta var |
-| We Work Remotely | Uzaktan, İngilizce | RSS ✅ | Bazı ilanlarda e-posta var |
-| Jobicy | Uzaktan, İngilizce | Açık API ✅ | |
-| HN "Who is hiring" | Uzaktan + yerinde | Açık API ✅ | Aylık; ilanlarda e-posta sık |
-| LinkedIn (misafir ilan araması) | Türkiye + uzaktan | Okunabiliyor ✅ | Giriş yapılmaz; sık istekte engellenebilir, yavaş ve az istekle çalışılır |
-| Kariyer.net | Türkiye | Sayfa okunabiliyor ✅ | |
-| eleman.net, yenibiris | Türkiye | Sayfa okunabiliyor ✅ | |
-| Indeed | — | Engelli ❌ | Kapsam dışı; linki "İlan ekle"ye yapıştırılabilir |
+| Kaynak | Tür | Erişim | En sık tarama | Not |
+|---|---|---|---|---|
+| Remotive | Uzaktan, İngilizce | Açık API ✅ | 6 saatte bir | Günde en fazla 4 istek istiyor; kaynak adı ve bağlantısı gösterilmeli |
+| RemoteOK | Uzaktan, İngilizce | Açık API ✅ | 3 saatte bir | Kaynak adı ve bağlantısı gösterilmeli |
+| We Work Remotely | Uzaktan, İngilizce | RSS ✅ | 3 saatte bir | Full-stack, back-end, front-end kategorileri |
+| Jobicy | Uzaktan, İngilizce | Açık API ✅ (`/api/jobs`) | 3 saatte bir | Kaynak adı ve bağlantısı gösterilmeli |
+| HN "Who is hiring" | Uzaktan + yerinde | Açık API ✅ | 12 saatte bir | Aylık konu; ilanlarda e-posta sık |
+| LinkedIn (misafir ilan araması) | Türkiye | Okunabiliyor ✅ | 3 saatte bir | Giriş yapılmaz; hedef rollerle arar, yeni ilanların ayrıntısı yavaşça (istek arası 1,5–3 sn) okunur |
+| eleman.net | Türkiye | Kategori sayfaları ✅ | 6 saatte bir | Arama çalışmıyor; "yazılım uzmanı", "bilgisayar mühendisi" kategorileri |
+| Kariyer.net | Türkiye | Bot koruması ❌ | — | Aşılmaz; ilan "İlan ekle"ye yapıştırılır |
+| yenibiris | Türkiye | Sonuçlar JavaScript'le ❌ | — | "İlan ekle" ile |
+| Indeed | — | Engelli ❌ | — | "İlan ekle" ile |
+
+Her ilan kartında kaynağın adı ve ilanın kendi bağlantısı ("Kaynağında aç") bulunur; başvuru o bağlantıdan yapılır (kaynakların API koşulları). Program açılınca ve açık kaldıkça 6 saatte bir, zamanı gelmiş kaynakları kendisi tarar; "Yenile" de yalnızca zamanı gelmiş kaynakları tarar. Kaynaklar Kariyer Masası → Ayarlar'dan açılıp kapatılır.
+
+**Alakasız ilan alınmaz:** başlığında "developer, engineer, yazılım, geliştirici…" gibi bir kelime yoksa ilan, metninde profildeki becerilerden **en az ikisi** geçmedikçe kaydedilmez ve listelenmez. (Tek beceri yetmez: SQL, HTML gibi genel beceriler satış ya da destek ilanlarında da geçiyor; ilk gerçek taramada bu görüldü.) Profil değişince eski ilanlar da yeni kurala göre süzülür; elle eklenen ilan her zaman görünür.
 
 **Gerçekçi beklenti:** ilanların büyük çoğunluğunda e-posta adresi **yok**; başvuru sitenin kendi düğmesiyle yapılıyor. Bu yüzden:
 - E-posta bulunamayan ilan "**Linkten başvur**" olarak işaretlenir. Program yine ön yazıyı hazırlar, linki açar; proje sahibi başvurunca "Başvurdum" der ve ilan takibe girer.
@@ -113,7 +118,11 @@ Her durumda kurallar: kısa (en fazla ~150 kelime), abartısız, uydurma yok (ya
 
 İlan metninden teknoloji, deneyim yılı, şehir/uzaktan, dil ve (varsa) maaş çıkarılır (kural tabanlı, internetsiz). Puan: beceri eşleşmesi (%60), deneyim uygunluğu (%25; "junior/yeni mezun/0–2 yıl" artı, "5+ yıl/senior/lead" eksi), çalışma şekli (%15). Puanın nedeni her zaman yazılı gösterilir.
 
-**Şehir:** profilde "şehir değiştirmeye açığım" seçiliyse şehir puanı düşürmez. İlanda maaş yazıyorsa gösterilir ve maaşa göre sıralanabilir (çoğu Türkçe ilanda maaş yazmaz).
+- Beceri payı, ilanın andığı teknolojiler en az üç sayılarak hesaplanır: yalnızca "SQL" geçen ilan tam puan almaz.
+- Başlığı yazılım geliştirme işi olmayan ilan en fazla 50 puan alır ("başlık yazılım geliştirme işi gibi görünmüyor").
+- Yalnızca başka bir ülkeden başvurulabilen ilan ("US only") en fazla 25 puan alır.
+
+**Şehir:** profilde "şehir değiştirmeye açığım" seçiliyse şehir puanı düşürmez. İlanda maaş yazıyorsa gösterilir (çoğu Türkçe ilanda maaş yazmaz). Maaşa göre sıralama şimdilik yok: maaş yazan ilan az, para birimi ve dönem (yıllık/aylık) karışık; gerekirse sonra eklenir.
 
 ## 6. CV
 
@@ -135,8 +144,8 @@ Her aşama çalışır, testli ve bir deneme listesiyle teslim edilir; onaysız 
 | Aşama | Kapsam |
 |---|---|
 | **0** | CV güncellemesi (TR + EN) — *hazır* (depoda değil) |
-| **1** | ALC Software kabuğu: tema ve paletler, pencere çubuğu, ana sayfa, sol menü, modül sözleşmesi, ayarlar, yerel veritabanı, yedek. Kariyer Masası iskeleti + **Profil** ekranı. — *teslim edildi, deneme bekliyor* (kod: `app/`) |
-| **2** | İlan toplama: kaynak sağlayıcılar (uzaktan kaynaklar + Türkiye kaynakları), İlanlar ekranı, süzgeçler, "İlan ekle", eşleşme puanı. |
+| **1** | ALC Software kabuğu: tema ve paletler, pencere çubuğu, ana sayfa, sol menü, modül sözleşmesi, ayarlar, yerel veritabanı, yedek. Kariyer Masası iskeleti + **Profil** ekranı. — *teslim edildi* (kod: `app/`) |
+| **2** | İlan toplama: kaynak sağlayıcılar (uzaktan kaynaklar + Türkiye kaynakları), İlanlar ekranı, süzgeçler, "İlan ekle", eşleşme puanı. — *teslim edildi, deneme bekliyor* |
 | **3** | Firma keşfi: teknopark rehberleri, Firmalar ekranı, uygunluk puanı. E-posta bulma (ilanlar ve firmalar için). |
 | **4** | Mail yazımı (Claude Code → Gemini → şablon), Taslaklar ekranı. |
 | **5** | Gmail ile gönderim, günlük sınır, Başvurularım, hatırlatma taslakları, Özet ekranı. |

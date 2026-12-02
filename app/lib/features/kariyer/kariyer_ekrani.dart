@@ -8,6 +8,7 @@ import '../../core/tema/yazi.dart';
 import '../../shared/dugmeler.dart';
 import '../../shared/hareket.dart';
 import '../../shared/sayfa.dart';
+import 'ilanlar/ilanlar_ekrani.dart';
 import 'kariyer_ayarlari.dart';
 import 'profil/profil_ekrani.dart';
 
@@ -15,8 +16,7 @@ import 'profil/profil_ekrani.dart';
 enum KariyerSekmesi {
   ozet('Özet', LucideIcons.layoutDashboard, 5,
       'Bugün bulunan ilanlar, onay bekleyen taslaklar, bu hafta gönderilenler ve cevap gelenler burada özetlenecek.'),
-  ilanlar('İlanlar', LucideIcons.listChecks, 2,
-      'Bütün kaynaklardan gelen ilanlar tek listede: eşleşme puanı ve nedeni, süzgeçler ve linkten ya da metinden "İlan ekle".'),
+  ilanlar('İlanlar', LucideIcons.listChecks, null, ''),
   taslaklar('Taslaklar', LucideIcons.fileText, 4,
       'Her ilan için hazırlanan başvuru mailleri: konu, metin, alıcı ve CV eki düzenlenebilecek; "Yeniden yaz" ve "Gönder".'),
   basvurular('Başvurularım', LucideIcons.send, 5,
@@ -50,6 +50,7 @@ class KariyerEkrani extends StatelessWidget {
     final cubuk = KariyerSekmeCubugu(secili: sekme);
     return switch (sekme) {
       KariyerSekmesi.profil => ProfilEkrani(ustBolum: cubuk),
+      KariyerSekmesi.ilanlar => IlanlarEkrani(ustBolum: cubuk),
       KariyerSekmesi.ayarlar => SayfaIskeleti(baslik: baslik, ustBolum: cubuk, icerik: const [KariyerAyarlari()]),
       _ => SayfaIskeleti(baslik: baslik, ustBolum: cubuk, icerik: [YakindaKarti(sekme: sekme)]),
     };

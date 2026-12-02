@@ -2,6 +2,7 @@ import 'package:alc_program/core/saat.dart';
 import 'package:alc_program/core/veritabani/veritabani.dart';
 import 'package:alc_program/core/veritabani/veritabani_saglayici.dart';
 import 'package:alc_program/core/yonlendirme/router.dart';
+import 'package:alc_program/features/kariyer/ilanlar/kaynaklar/kaynak_temeli.dart';
 import 'package:alc_program/main.dart';
 import 'package:alc_program/shared/masaustu.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, Value;
@@ -105,6 +106,7 @@ Future<AcikUygulama> uygulamayiAc(
   String konum = '/',
   Size boyut = const Size(1440, 960),
   List<Override> ek = const [],
+  Future<void> Function(Veritabani db)? hazirla,
 }) async {
   await turkceyiHazirla();
   t.view.physicalSize = boyut;
@@ -114,6 +116,7 @@ Future<AcikUygulama> uygulamayiAc(
   final db = testVeritabani();
   addTearDown(db.close);
   await ornekProfiliYaz(db);
+  await hazirla?.call(db);
   final masaustu = SahteMasaustu();
   await t.pumpWidget(
     ProviderScope(
@@ -132,3 +135,34 @@ Future<AcikUygulama> uygulamayiAc(
   if (konum != '/') await acik.git(t, konum);
   return acik;
 }
+
+/// Ne döndüreceği önceden verilen kaynak; kaç kez tarandığını ve aldığı bağlamı saklar.
+class SahteKaynak extends IlanKaynagi {
+  SahteKaynak(this.kimlik, {this.aralik = const Duration(hours: 3), this.ilanlar = const [], this.hata});
+
+  @override
+  final String kimlik;
+  final Duration aralik;
+  List<HamIlan> ilanlar;
+  Object? hata;
+  int sayac = 0;
+  TaramaBaglami? sonBaglam;
+
+  @override
+  String get ad => 'Sahte $kimlik';
+  @override
+  String get aciklama => '';
+  @override
+  Duration get enAzAralik => aralik;
+
+  @override
+  Future<List<HamIlan>> getir(TaramaBaglami b) async {
+    sayac++;
+    sonBaglam = b;
+    if (hata != null) throw hata!;
+    return ilanlar;
+  }
+}
+
+HamIlan ham(String id, String baslik, {String aciklama = '', String calismaSekli = ''}) =>
+    HamIlan(kaynakIlanId: id, baslik: baslik, aciklama: aciklama, calismaSekli: calismaSekli, baglanti: 'https://ornek.com/$id');
