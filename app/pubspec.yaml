@@ -1,0 +1,59 @@
+name: alc_program
+description: "ALC Software masaüstü programı (Windows). Kararlar: ../docs/PROJE_BRIFI.md"
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.5
+  # Yerel veritabanı (A2): drift + sqlite3.
+  drift: ^2.35.4
+  sqlite3: ^3.9.2
+  path_provider: ^2.1.6
+  path: ^1.9.1
+  # Windows'ta özel başlık çubuğu. 0.6 baştan yazıldı ve eski API'si kaldırılacak;
+  # BAM Akademi'de bu Flutter sürümüyle denenmiş 0.5.2'de kalınır.
+  window_manager: 0.5.2
+  lucide_icons_flutter: ^4.0.5
+  file_selector: ^1.1.0
+  url_launcher: ^6.3.3
+  intl: ^0.20.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.35.3
+  build_runner: ^2.17.1
+
+flutter:
+  uses-material-design: true
+
+  # Yazı tipleri alcsoftware.com.tr ile aynı ve uygulamaya gömülü (internetsiz de çalışsın).
+  # Kaynak: Google Fonts, SIL Open Font License (lisanslar assets/fonts içinde).
+  # Değişken yazı tiplerinden sabit ağırlıklar üretildi (fontTools instancer).
+  fonts:
+    - family: Syne
+      fonts:
+        - asset: assets/fonts/Syne-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Syne-ExtraBold.ttf
+          weight: 800
+    - family: SchibstedGrotesk
+      fonts:
+        - asset: assets/fonts/SchibstedGrotesk-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/SchibstedGrotesk-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/SchibstedGrotesk-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/SchibstedGrotesk-Bold.ttf
+          weight: 700

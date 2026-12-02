@@ -1,0 +1,155 @@
+# ALC Software · Proje Brifi
+
+> Durum: **onaylandı (2 Aralık 2026).** 1. aşama teslim edildi, deneme bekliyor.
+> Son güncelleme: 2 Aralık 2026
+
+## 1. Amaç
+
+**ALC Software**, Abdullatif Çakmak'ın kendi işleri için kullandığı bir Windows masaüstü programı. Program bir **kabuktur**: açılınca modüller kart olarak görünür, her modül kendi sekmesinde çalışır. İlk modül **Kariyer Masası**: iş ilanlarını bulur, her ilana uygun başvuru maili hazırlar, proje sahibi onaylarsa maili CV ekiyle gönderir ve başvuruları takip eder.
+
+İleride yeni modüller eklenecek (ne olacakları henüz belli değil). Kabuk, yeni bir modülün **tek bir kayıtla** menüye ve ana sayfaya girebileceği şekilde kurulur.
+
+## 2. Temel kararlar
+
+| No | Karar |
+|---|---|
+| A1 | Teknoloji: **Flutter (Windows)**, Dart. Durum yönetimi Riverpod, yönlendirme go_router (BAM Akademi ile aynı). |
+| A2 | Veriler bilgisayarda yerel **SQLite** veritabanında (`drift`). Sunucu yok, hesap yok, internet yalnızca ilan çekme, yazı üretme ve mail gönderme için kullanılır. |
+| A3 | Şifreler ve anahtarlar (Gmail uygulama şifresi, Gemini anahtarı) Windows'un güvenli deposunda (`flutter_secure_storage`). Veritabanına ya da dosyaya düz yazılmaz. |
+| A4 | Ekranlardaki bütün metinler Türkçe. Başvuru maili ve CV, ilanın diline göre Türkçe ya da İngilizce. |
+| A5 | **Hiçbir mail onaysız gitmez.** Program taslak hazırlar; "Gönder" düğmesine proje sahibi basar. Toplu gönderimde de her mail tek tek önizlenip işaretlenir. |
+| A6 | Görünüm alcsoftware.com.tr'den gelir (bölüm 7). |
+
+## 3. Kabuk (ALC Software)
+
+- **Ana sayfa:** modül kartları (ad, kısa açıklama, simge, varsa bir özet sayısı: ör. "3 yeni ilan"). Karta tıklanınca modül açılır.
+- **Sol menü:** Ana sayfa, modüller, en altta Ayarlar. Dar pencerede simgelere küçülür.
+- **Ayarlar (genel):** renk paleti (petrol, mürdüm, gece), uygulama hakkında, veritabanı yedeği alma ve geri yükleme.
+- **Modül sözleşmesi:** her modül `AlcModulu` adlı bir nesneyle kaydolur (kimlik, ad, simge, açıklama, ana ekran, isteğe bağlı ayar ekranı ve özet sayısı). Yeni modül eklemek = `features/<modul>/` klasörü + `moduller.dart` listesine bir satır.
+- Windows'ta özel pencere çubuğu (`window_manager`, BAM Akademi'deki gibi).
+
+## 4. Kariyer Masası
+
+### 4.1 Akış
+
+```
+Profil ve CV ─► İlan toplama ─► Eşleşme puanı ─► E-posta bulma ─► Mail taslağı ─► Onay ─► Gönderim ─► Takip
+```
+
+### 4.2 Ekranlar
+
+1. **Özet:** bugün bulunan ilanlar, onay bekleyen taslaklar, bu hafta gönderilenler, cevap gelenler.
+2. **İlanlar:** bütün kaynaklardan gelen ilanlar tek listede. Süzgeç: kaynak, şehir/uzaktan, dil, eşleşme puanı, e-postası bulunanlar. Her ilan için: başlık, firma, yer, kaynak, tarih, **eşleşme puanı** (0–100) ve neden (ör. "Laravel, MySQL, REST eşleşti; 3+ yıl deneyim istiyor"). İlan "uygun değil" diye gizlenebilir.
+3. **İlan ekle:** ilan linkini ya da metnini yapıştır; program ilanı okur ve listeye ekler (LinkedIn gönderileri, WhatsApp/Telegram grupları gibi programın kendisinin ulaşamadığı yerler için).
+4. **Taslaklar:** hazırlanan mailler; konu, metin, alıcı, ek (CV dili) düzenlenebilir. "Yeniden yaz", "Gönder", "Sil".
+5. **Başvurularım:** gönderilen her başvuru ve durumu: gönderildi · cevap geldi · görüşme · olumsuz · teklif. Notlar ve hatırlatma tarihi (ör. 7 gün cevap gelmezse kibar bir hatırlatma maili taslağı önerilir).
+6. **Firmalar:** açık başvuru için firma listesi (bölüm 4.5).
+7. **Profil:** ad, iletişim, hedef roller, şehir tercihleri, beceriler (anahtar kelimeler + seviye), öne çıkan projeler (mailde kullanılacak kısa anlatımlar), CV dosyaları (TR, EN).
+8. **Ayarlar:** gönderen hesap (Gmail + uygulama şifresi), imza, günlük gönderim sınırı, kaynakları aç/kapa, yazı üretici sırası.
+
+### 4.3 İlan kaynakları
+
+Programın kendisi tarar; her kaynak ayrı bir "kaynak sağlayıcı" sınıfıdır, yenisi kolayca eklenir. 2 Aralık 2026'da denendi:
+
+| Kaynak | Tür | Erişim | Not |
+|---|---|---|---|
+| Remotive | Uzaktan, İngilizce | Açık API ✅ | |
+| RemoteOK | Uzaktan, İngilizce | Açık API ✅ | Bazı ilanlarda e-posta var |
+| We Work Remotely | Uzaktan, İngilizce | RSS ✅ | Bazı ilanlarda e-posta var |
+| Jobicy | Uzaktan, İngilizce | Açık API ✅ | |
+| HN "Who is hiring" | Uzaktan + yerinde | Açık API ✅ | Aylık; ilanlarda e-posta sık |
+| LinkedIn (misafir ilan araması) | Türkiye + uzaktan | Okunabiliyor ✅ | Giriş yapılmaz; sık istekte engellenebilir, yavaş ve az istekle çalışılır |
+| Kariyer.net | Türkiye | Sayfa okunabiliyor ✅ | |
+| eleman.net, yenibiris | Türkiye | Sayfa okunabiliyor ✅ | |
+| Indeed | — | Engelli ❌ | Kapsam dışı; linki "İlan ekle"ye yapıştırılabilir |
+
+**Gerçekçi beklenti:** ilanların büyük çoğunluğunda e-posta adresi **yok**; başvuru sitenin kendi düğmesiyle yapılıyor. Bu yüzden:
+- E-posta bulunamayan ilan "**Linkten başvur**" olarak işaretlenir. Program yine ön yazıyı hazırlar, linki açar; proje sahibi başvurunca "Başvurdum" der ve ilan takibe girer.
+- Siteleri tarama sıklığı düşük tutulur (elle "Yenile" + günde en fazla birkaç otomatik tarama), sitelerin kullanım şartlarına saygı gösterilir; giriş gerektiren hiçbir sayfa taranmaz.
+
+### 4.4 E-posta bulma
+
+Sırasıyla:
+1. İlan metnindeki e-posta adresleri.
+2. Firmanın web sitesindeki kariyer / iletişim / insan kaynakları sayfaları; `ik@`, `kariyer@`, `hr@`, `careers@`, `jobs@` gibi adresler önceliklidir. `info@` son çaredir ve öyle gösterilir.
+3. Bulunamazsa → "Linkten başvur".
+
+Bulunan her adresin **nereden bulunduğu** gösterilir (sayfa linki). Tahmin edilen (sitede görünmeyen) adres kullanılmaz.
+
+### 4.5 Firma keşfi ve açık başvuru
+
+Program yalnızca ilan beklemez; **yazılım firmalarını kendisi araştırır** ve proje sahibine uygun olanları önerir. Türkiye'de genç geliştiriciler için açık başvuru işe yarıyor.
+
+- **Firma kaynakları:** teknopark firma rehberleri (ODTÜ Teknokent, Bilkent Cyberpark, İTÜ Arı Teknokent, Teknopark İstanbul, Yıldız Teknopark, Hacettepe Teknokent vb.), ilanlarda geçen firmalar, proje sahibinin elle eklediği firmalar. Uzaktan çalışan yabancı firmalar ilan kaynaklarından gelir.
+- **Firma kartı:** ad, web sitesi, şehir, kaynak (hangi rehberden), kariyer e-postası ve nereden bulunduğu, sitesinden çıkarılan teknolojiler, açık ilanı var mı, **uygunluk puanı** ve nedeni.
+- **Uygunluk puanı:** firmanın sitesinde ve kariyer sayfasında geçen teknolojilerin profille eşleşmesi (Flutter, Laravel, NestJS, PHP, TypeScript…), firmanın gerçekten yazılım geliştirip geliştirmediği (ürün/hizmet), açık ilanı olup olmadığı.
+- Proje sahibi firmayı "ilgileniyorum" ya da "geç" diye işaretler; ilgilenilen firmaya "açık başvuru" maili taslağı hazırlanır.
+- **Aynı firmaya 90 gün içinde ikinci kez açık başvuru gönderilmez.**
+- Rehberler yavaş ve az istekle taranır (sayfa başına bekleme); sonuçlar veritabanında saklanır, her seferinde yeniden taranmaz.
+
+### 4.6 Mail yazımı (ücretsiz, en kaliteli)
+
+Yazı üreticiler sırayla denenir, ilk çalışan kullanılır (sıra Ayarlar'dan değişir):
+
+1. **Claude (Claude Code üzerinden):** Bilgisayarda kurulu `claude` komut satırı aracı, proje sahibinin mevcut Claude aboneliğiyle çalışır. **Ek ücret yok.** İlanı + profili okuyup ilana özel mail yazar. En kaliteli seçenek.
+2. **Gemini (ücretsiz katman):** Google AI Studio'dan alınan ücretsiz anahtarla. Claude Code yoksa ya da aboneliğin sınırı dolduysa devreye girer.
+3. **Akıllı şablon (internetsiz):** Elle yazılmış TR/EN şablonlar. İlan metnindeki teknolojiler profildeki becerilerle eşleştirilir; eşleşen en uygun 2 proje ve beceriler maile yerleştirilir.
+
+Her durumda kurallar: kısa (en fazla ~150 kelime), abartısız, uydurma yok (yalnızca profildeki gerçek bilgiler), ilan dilinde, konu satırı "Başvuru: <pozisyon> – <ad soyad>", CV eki ilan dilinde, sonunda imza (telefon, GitHub, LinkedIn, alcsoftware.com.tr).
+
+### 4.7 Gönderim
+
+- Gönderen hesap: proje sahibinin yazılım işleri için ayırdığı Gmail adresi (Ayarlar'dan girilir).
+- **Gmail SMTP** + Google "uygulama şifresi" (normal şifre kullanılmaz). Gönderilen mail Gmail'in "Gönderilenler" klasöründe de görünür.
+- **Günlük sınır:** varsayılan 15 mail, Ayarlar'dan değişir. Ücretsiz katmanlar buna yeter: Gmail kişisel hesapta günde 500'e kadar izin verir; Claude aboneliği ve Gemini ücretsiz katmanı günde 15 mail yazımını rahat karşılar. Sınırın asıl nedeni spam sayılmamak ve hesabı korumak. Mailler arasında rastgele 1–3 dakika bekleme.
+- Aynı adrese aynı pozisyon için ikinci mail gönderilmez; program uyarır.
+
+### 4.8 Takip
+
+- Durumlar elle değiştirilir.
+- (5. aşama) Gmail gelen kutusu **IMAP ile salt okunur** izlenir: başvuru yapılan adresten cevap gelince başvuru "cevap geldi" olur ve bildirim gösterilir. Mail içerikleri programa kopyalanmaz; yalnızca "kimden, ne zaman, konu".
+
+## 5. Eşleşme puanı
+
+İlan metninden teknoloji, deneyim yılı, şehir/uzaktan, dil ve (varsa) maaş çıkarılır (kural tabanlı, internetsiz). Puan: beceri eşleşmesi (%60), deneyim uygunluğu (%25; "junior/yeni mezun/0–2 yıl" artı, "5+ yıl/senior/lead" eksi), çalışma şekli (%15). Puanın nedeni her zaman yazılı gösterilir.
+
+**Şehir:** profilde "şehir değiştirmeye açığım" seçiliyse şehir puanı düşürmez. İlanda maaş yazıyorsa gösterilir ve maaşa göre sıralanabilir (çoğu Türkçe ilanda maaş yazmaz).
+
+## 6. CV
+
+- CV dosyaları depoda tutulmaz; Profil → CV dosyaları'ndan bilgisayardaki TR ve EN PDF'ler seçilir. Mailin ekine ilan diline göre biri konur.
+- CV'nin hazırlanışı ve kişisel bilgiler `docs/KISISEL_NOTLAR.md` içinde (depoya girmez).
+
+## 7. Tasarım
+
+alcsoftware.com.tr'den:
+- **Paletler:** petrol (varsayılan; zemin `#0d2b2f`, yüzey `#123a3f`, vurgu `#c3b5ff`, ikinci `#9fd3c7`, yazı `#f1ece2`), mürdüm, gece. Hepsi sitedeki `temel.css` değerleriyle birebir.
+- **Yazı tipleri:** başlık **Syne**, gövde **Schibsted Grotesk** (uygulamaya gömülü, SIL OFL).
+- ALC logosu sitedeki SVG'den.
+- Renk, yazı ve ölçüler yalnızca `lib/core/tema/` içinden; ekranlarda sabit renk yok.
+
+## 8. Aşamalar
+
+Her aşama çalışır, testli ve bir deneme listesiyle teslim edilir; onaysız sonraki aşamaya geçilmez.
+
+| Aşama | Kapsam |
+|---|---|
+| **0** | CV güncellemesi (TR + EN) — *hazır* (depoda değil) |
+| **1** | ALC Software kabuğu: tema ve paletler, pencere çubuğu, ana sayfa, sol menü, modül sözleşmesi, ayarlar, yerel veritabanı, yedek. Kariyer Masası iskeleti + **Profil** ekranı. — *teslim edildi, deneme bekliyor* (kod: `app/`) |
+| **2** | İlan toplama: kaynak sağlayıcılar (uzaktan kaynaklar + Türkiye kaynakları), İlanlar ekranı, süzgeçler, "İlan ekle", eşleşme puanı. |
+| **3** | Firma keşfi: teknopark rehberleri, Firmalar ekranı, uygunluk puanı. E-posta bulma (ilanlar ve firmalar için). |
+| **4** | Mail yazımı (Claude Code → Gemini → şablon), Taslaklar ekranı. |
+| **5** | Gmail ile gönderim, günlük sınır, Başvurularım, hatırlatma taslakları, Özet ekranı. |
+| **6** | Gelen kutusu izleme (IMAP), Windows kurulum dosyası. |
+
+## 9. Kapsam dışı
+
+- Kariyer.net / LinkedIn hesabına giriş yapıp onların düğmesiyle otomatik başvurmak (hesap kapatılma riski, kullanım şartları).
+- Onaysız otomatik gönderim.
+- Android / web sürümü (gerekirse sonra).
+
+## 10. Kişisel bilgiler
+
+Proje sahibinin kişisel tercihleri (gönderen adres, şehir, İngilizce seviyesi, CV) ve verileri depoya girmez: `docs/KISISEL_NOTLAR.md`, `cv/`, `yedekler/` ve veritabanı dosyaları `.gitignore`'da. Program ilk açılışta boş bir profille başlar; kişisel bilgi koda yazılmaz.
+
+Proje klasörü: `c:\projeler\alc_program`.

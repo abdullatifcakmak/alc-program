@@ -1,0 +1,32 @@
+# ALC Software
+
+Kendi işlerim için yazdığım Windows masaüstü programı. Program bir kabuk: açılınca modüller kart olarak görünür, yeni bir modül tek bir kayıtla menüye ve ana sayfaya eklenir.
+
+**İlk modül: Kariyer Masası.** İş ilanlarını ve yazılım firmalarını bulur, her ilana eşleşme puanı verir, başvuru maili taslağı hazırlar, onaylanırsa CV ekiyle gönderir ve başvuruları takip eder. Hiçbir mail onaysız gitmez.
+
+- **Teknoloji:** Flutter (Windows), Dart, Riverpod, go_router, drift (SQLite)
+- **Veriler:** Yalnızca bilgisayarda, yerel SQLite dosyasında. Sunucu ve hesap yok; yedek alınıp geri yüklenebilir.
+- **Görünüm:** [alcsoftware.com.tr](https://alcsoftware.com.tr) ile aynı paletler (petrol, mürdüm, gece) ve yazı tipleri (Syne, Schibsted Grotesk)
+- **Süreç:** Önce karar belgesi ([docs/PROJE_BRIFI.md](docs/PROJE_BRIFI.md)), sonra aşama aşama ve otomatik testlerle teslim
+
+## Durum
+
+| Aşama | Kapsam | Durum |
+|---|---|---|
+| 1 | Kabuk, tema, ayarlar, yerel veritabanı, yedek; Kariyer Masası Profil ekranı | Tamam |
+| 2 | İlan toplama, eşleşme puanı | Sırada |
+| 3 | Firma keşfi, e-posta bulma | |
+| 4 | Mail yazımı (Claude Code → Gemini → şablon) | |
+| 5 | Gmail ile gönderim, başvuru takibi | |
+| 6 | Gelen kutusu izleme, kurulum dosyası | |
+
+## Çalıştırma
+
+```powershell
+cd app
+flutter pub get
+flutter run -d windows
+flutter test
+```
+
+Ayrıntılar: [app/README.md](app/README.md)

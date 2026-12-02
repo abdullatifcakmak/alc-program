@@ -1,0 +1,123 @@
+import 'dart:io';
+
+import 'package:alc_program/core/tema/palet_secimi.dart';
+import 'package:alc_program/core/tema/renkler.dart';
+import 'package:alc_program/core/veritabani/veritabani.dart';
+import 'package:alc_program/core/veritabani/veritabani_saglayici.dart';
+import 'package:alc_program/core/yedek/yedek.dart';
+import 'package:alc_program/features/kariyer/profil/profil_veri.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqlite3/sqlite3.dart' as sql;
+
+/// Yedekleme gerçek dosyalarla, geçici bir klasörde denenir.
+void main() {
+  late Directory klasor;
+  late ProviderContainer k;
+  late String dbYolu;
+
+  setUp(() async {
+    klasor = await Directory.systemTemp.createTemp('alc_yedek_test');
+    dbYolu = p.join(klasor.path, 'alc_program.sqlite');
+    k = ProviderContainer(overrides: [veritabaniYoluProvider.overrideWithValue(dbYolu)]);
+  });
+
+  tearDown(() async {
+    k.dispose();
+    // Arka plandaki bağlantı kapanırken dosya kısa süre kilitli kalabilir.
+    for (var i = 0; i < 10; i++) {
+      try {
+        await klasor.delete(recursive: true);
+        break;
+      } catch (_) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    }
+  });
+
+  Veritabani db() => k.read(veritabaniProvider);
+  YedekServisi servis() => k.read(yedekServisiProvider);
+  Future<String> ad() async => (await ProfilDeposu(db()).profil().first)!.adSoyad;
+  Future<void> adYaz(String s) => ProfilDeposu(db()).profiliKaydet(KariyerProfiliCompanion(adSoyad: Value(s)));
+
+  test('önerilen yedek adı tarih taşır', () {
+    expect(YedekServisi.oneriAdi(DateTime(2026, 3, 5)), 'alc-yedek-2026-03-05.sqlite');
+  });
+
+  test('alınan yedek geçerli bir ALC yedeğidir', () async {
+    await adYaz('Yedekteki Ad');
+    final yedek = p.join(klasor.path, 'yedek.sqlite');
+    await servis().yedekAl(yedek);
+
+    expect(File(yedek).existsSync(), isTrue);
+    expect(YedekServisi.yedegiDenetle(yedek), isNull);
+  });
+
+  test('var olan dosyanın üzerine yedek yazılabilir', () async {
+    final yedek = p.join(klasor.path, 'yedek.sqlite');
+    await File(yedek).writeAsString('eski');
+    await servis().yedekAl(yedek);
+    expect(YedekServisi.yedegiDenetle(yedek), isNull);
+  });
+
+  test('yedek, programın kendi dosyasının üzerine yazılamaz', () async {
+    await db().ayarOku('x');
+    expect(() => servis().yedekAl(dbYolu), throwsA(isA<YedekHatasi>()));
+  });
+
+  test('geri yükleme eski veriyi getirir, öncesini saklar ve paleti yeniler', () async {
+    await adYaz('Eski Ad');
+    await k.read(paletProvider.notifier).sec(PaletAdi.gece);
+    final yedek = p.join(klasor.path, 'yedek.sqlite');
+    await servis().yedekAl(yedek);
+
+    await adYaz('Yeni Ad');
+    await k.read(paletProvider.notifier).sec(PaletAdi.murdum);
+    expect(await ad(), 'Yeni Ad');
+
+    await servis().geriYukle(yedek);
+
+    expect(await ad(), 'Eski Ad');
+    await k.read(paletProvider.notifier).yukle();
+    expect(k.read(paletProvider), PaletAdi.gece);
+
+    // Geri yüklemeden önceki veri yanında duruyor.
+    final onceki = p.join(klasor.path, YedekServisi.oncekiDosyaAdi);
+    expect(YedekServisi.yedegiDenetle(onceki), isNull);
+    final d = sql.sqlite3.open(onceki, mode: sql.OpenMode.readOnly);
+    addTearDown(d.close);
+    expect(d.select('SELECT ad_soyad FROM kariyer_profil').first['ad_soyad'], 'Yeni Ad');
+  });
+
+  test('SQLite olmayan dosya reddedilir', () async {
+    final f = File(p.join(klasor.path, 'not.sqlite'));
+    await f.writeAsString('bu bir veritabanı değil');
+    expect(YedekServisi.yedegiDenetle(f.path), contains('SQLite'));
+    await expectLater(servis().geriYukle(f.path), throwsA(isA<YedekHatasi>()));
+  });
+
+  test('başka bir programın SQLite dosyası reddedilir', () async {
+    final yol = p.join(klasor.path, 'baska.sqlite');
+    final d = sql.sqlite3.open(yol)..execute('CREATE TABLE notlar (id INTEGER)');
+    d.close();
+    expect(YedekServisi.yedegiDenetle(yol), 'Bu dosya bir ALC Software yedeği değil.');
+  });
+
+  test('daha yeni sürümden alınmış yedek reddedilir', () async {
+    final yedek = p.join(klasor.path, 'yeni.sqlite');
+    await servis().yedekAl(yedek);
+    final d = sql.sqlite3.open(yedek)..userVersion = Veritabani.semaSurumu + 1;
+    d.close();
+    expect(YedekServisi.yedegiDenetle(yedek), contains('daha yeni'));
+  });
+
+  test('olmayan dosya ve programın kendi dosyası geri yüklenemez', () async {
+    expect(YedekServisi.yedegiDenetle(p.join(klasor.path, 'yok.sqlite')), 'Dosya bulunamadı.');
+    await db().ayarYaz('x', 'y');
+    await expectLater(servis().geriYukle(dbYolu), throwsA(isA<YedekHatasi>()));
+    // Veritabanı hâlâ açık ve çalışıyor.
+    expect(await db().ayarOku('x'), 'y');
+  });
+}

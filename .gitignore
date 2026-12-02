@@ -1,0 +1,13 @@
+# Kişisel bilgiler ve veriler depoya girmez (docs/PROJE_BRIFI.md bölüm 10)
+/cv/
+/cv.pdf
+/yedekler/
+/docs/KISISEL_NOTLAR.md
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.db
+
+# Araç dosyaları
+/.claude/
+/.vscode/

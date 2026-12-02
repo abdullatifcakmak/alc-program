@@ -1,0 +1,82 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+
+import '../../features/kariyer/veri/kariyer_ilk_veriler.dart';
+import '../../features/kariyer/veri/kariyer_tablolari.dart';
+
+part 'veritabani.g.dart';
+
+/// Genel ayarlar (palet gibi): anahtar → değer.
+@DataClassName('AyarSatiri')
+class Ayarlar extends Table {
+  TextColumn get anahtar => text()();
+  TextColumn get deger => text()();
+
+  @override
+  Set<Column> get primaryKey => {anahtar};
+}
+
+/// Metin listesini tek sütunda JSON olarak saklar (["Flutter","Dart"]).
+class MetinListesi extends TypeConverter<List<String>, String> {
+  const MetinListesi();
+
+  @override
+  List<String> fromSql(String fromDb) {
+    try {
+      return (jsonDecode(fromDb) as List).map((e) => '$e').toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  @override
+  String toSql(List<String> value) => jsonEncode(value);
+}
+
+/// Uygulamanın tek veritabanı (A2: bilgisayarda yerel SQLite).
+///
+/// Yeni bir modülün tabloları `features/<modul>/veri/` içinde tanımlanır ve aşağıdaki
+/// listeye eklenir; şema değişince [schemaVersion] artırılıp [migration]'a adım yazılır.
+@DriftDatabase(tables: [Ayarlar, KariyerProfili, KariyerBecerileri, KariyerProjeleri])
+class Veritabani extends _$Veritabani {
+  Veritabani(super.e);
+
+  /// Bilgisayardaki dosya; sorgular arka planda ayrı bir iş parçacığında çalışır.
+  factory Veritabani.dosyadan(File dosya) => Veritabani(NativeDatabase.createInBackground(dosya));
+
+  /// Testlerde.
+  factory Veritabani.bellekte() => Veritabani(NativeDatabase.memory());
+
+  /// Geri yüklenen bir yedeğin bu sürümle açılabilmesi için en fazla bu şema sürümünde olması gerekir.
+  static const semaSurumu = 1;
+
+  /// Geri yüklenen dosyada bulunması gereken tablolar.
+  static const zorunluTablolar = ['ayarlar', 'kariyer_profil'];
+
+  @override
+  int get schemaVersion => semaSurumu;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+      await kariyerIlkVerileriniYaz(this);
+    },
+  );
+
+  Future<String?> ayarOku(String anahtar) async =>
+      (await (select(ayarlar)..where((a) => a.anahtar.equals(anahtar))).getSingleOrNull())?.deger;
+
+  Future<void> ayarYaz(String anahtar, String deger) =>
+      into(ayarlar).insertOnConflictUpdate(AyarlarCompanion.insert(anahtar: anahtar, deger: deger));
+
+  /// Veritabanının tutarlı bir kopyasını [hedef] dosyasına yazar (dosya varsa önce silinir).
+  Future<void> kopyasiniYaz(String hedef) async {
+    final f = File(hedef);
+    if (await f.exists()) await f.delete();
+    await customStatement('VACUUM INTO ?', [hedef]);
+  }
+}
