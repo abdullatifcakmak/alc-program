@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:html/parser.dart' as html;
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/saat.dart';
@@ -15,6 +16,9 @@ import '../../../shared/dugmeler.dart';
 import '../../../shared/etiket_girisi.dart';
 import '../../../shared/masaustu.dart';
 import '../../../shared/sayfa.dart';
+import '../basvurular/basvuru_veri.dart';
+import '../basvurular/basvurular_ekrani.dart';
+import '../basvurular/gonderim.dart';
 import '../firmalar/firma_veri.dart';
 import '../taslaklar/taslak_diyaloglari.dart';
 import '../taslaklar/taslak_veri.dart';
@@ -45,6 +49,7 @@ class _IlanAyrintisi extends ConsumerWidget {
     final simdi = ref.watch(saatProvider)();
     final depo = ref.read(ilanDeposuProvider);
     final firma = i.epostalar.isEmpty ? ref.watch(firmaDiziniProvider).bul(i.firma) : null;
+    final basvuru = ref.watch(basvurulanIlanlarProvider)[i.id];
 
     Widget baslik(String m) => Padding(
       padding: const EdgeInsets.only(top: 18, bottom: 8),
@@ -60,6 +65,22 @@ class _IlanAyrintisi extends ConsumerWidget {
           Text(ilanAltSatiri(i, s), style: Yazi.govde.copyWith(color: Renk.soluk)),
           const SizedBox(height: 4),
           Text('${kaynakAdi(i.kaynak)} · ${tarihMetni(i, simdi)}', style: Yazi.yardimci),
+          if (basvuru != null) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(LucideIcons.circleCheck, size: 16, color: Renk.ikinci),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Başvuruldu: ${DateFormat('d MMMM y', 'tr').format(basvuru.tarih)} · '
+                    '${BasvuruYontemi.adindan(basvuru.yontem).ad.toLowerCase()} · ${BasvuruDurumu.adindan(basvuru.durum).ad}',
+                    style: Yazi.govdeKalin.copyWith(color: Renk.ikinci),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 16),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,11 +180,34 @@ class _IlanAyrintisi extends ConsumerWidget {
             tur: DugmeTuru.ikincil,
             onPressed: () => ref.read(masaustuProvider).ac(i.baglanti),
           ),
-        TaslakDugmesi(
-          anahtar: 'ilan:${i.id}',
-          taslak: (ref.watch(taslaklarProvider).value ?? const <Taslak>[]).where((t) => t.ilanId == i.id).firstOrNull,
-          yaz: () => ref.read(taslakYaziciProvider.notifier).ilanIcin(i.id),
-        ),
+        if (basvuru != null)
+          Dugme(metin: 'Başvuruyu aç', simge: LucideIcons.send, onPressed: () => basvuruAyrintisi(context, basvuru.id))
+        else ...[
+          Dugme(
+            metin: 'Başvurdum',
+            simge: LucideIcons.circleCheck,
+            tur: DugmeTuru.sade,
+            onPressed: () async {
+              final evet = await onayIste(
+                context,
+                baslik: 'Başvurunu kaydedeyim mi?',
+                metin: 'Bu ilana kaynağındaki bağlantıdan başvurduğunu Başvurularım\'a kaydeder. '
+                    'İlanın taslağı varsa metni ön yazı olarak saklanır, taslak listeden kalkar.',
+                onayMetni: 'Başvurdum',
+              );
+              if (!evet) return;
+              final (_, mesaj) = await ref.read(gonderimKuyruguProvider.notifier).linktenBasvuruKaydet(ilan: i);
+              if (context.mounted) bildir(context, mesaj);
+            },
+          ),
+          TaslakDugmesi(
+            anahtar: 'ilan:${i.id}',
+            taslak: (ref.watch(taslaklarProvider).value ?? const <Taslak>[])
+                .where((t) => t.ilanId == i.id && t.tur == TaslakTuru.ilan.name)
+                .firstOrNull,
+            yaz: () => ref.read(taslakYaziciProvider.notifier).ilanIcin(i.id),
+          ),
+        ],
       ],
     );
   }

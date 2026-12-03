@@ -98,6 +98,7 @@ class IlanKarti extends StatelessWidget {
     required this.kaynagindaAc,
     required this.gizle,
     this.firmaEpostasi,
+    this.basvuru,
   });
 
   final PuanliIlan p;
@@ -111,6 +112,9 @@ class IlanKarti extends StatelessWidget {
 
   /// İlan metninde adres yoksa firmanın sitesinde bulunan adres.
   final FirmaEpostasi? firmaEpostasi;
+
+  /// Bu ilana yapılan başvuru.
+  final Basvuru? basvuru;
 
   @override
   Widget build(BuildContext context) {
@@ -174,6 +178,7 @@ class IlanKarti extends StatelessWidget {
                           runSpacing: 6,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
+                            if (basvuru != null) _Bilgi(simge: LucideIcons.circleCheck, metin: 'Başvuruldu · ${BasvuruDurumu.adindan(basvuru!.durum).ad}', vurgulu: true),
                             _Bilgi(simge: LucideIcons.globe, metin: kaynakAdi(i.kaynak)),
                             _Bilgi(simge: LucideIcons.clock, metin: tarihMetni(i, simdi)),
                             if (i.epostalar.isNotEmpty)

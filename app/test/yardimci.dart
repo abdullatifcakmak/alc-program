@@ -2,6 +2,9 @@ import 'package:alc_program/core/saat.dart';
 import 'package:alc_program/core/veritabani/veritabani.dart';
 import 'package:alc_program/core/veritabani/veritabani_saglayici.dart';
 import 'package:alc_program/core/yonlendirme/router.dart';
+import 'package:alc_program/features/kariyer/basvurular/gonderim.dart';
+import 'package:alc_program/features/kariyer/basvurular/gonderim_ayarlari.dart';
+import 'package:alc_program/features/kariyer/basvurular/mail_gonderici.dart';
 import 'package:alc_program/features/kariyer/ilanlar/kaynaklar/kaynak_temeli.dart';
 import 'package:alc_program/features/kariyer/taslaklar/yazi_ayarlari.dart';
 import 'package:alc_program/features/kariyer/taslaklar/yazi_ureticiler.dart';
@@ -112,6 +115,8 @@ Future<AcikUygulama> uygulamayiAc(
   String? claudeYolu,
   KomutCalistirici? komut,
   BellekAnahtarDeposu? anahtarlar,
+  SahteGonderici? gonderici,
+  bool Function(String)? dosyaVarMi,
 }) async {
   await turkceyiHazirla();
   t.view.physicalSize = boyut;
@@ -133,6 +138,10 @@ Future<AcikUygulama> uygulamayiAc(
         claudeYoluProvider.overrideWith((ref) async => claudeYolu),
         komutCalistiriciProvider.overrideWithValue(komut ?? _komutYok),
         anahtarDeposuProvider.overrideWithValue(anahtarlar ?? BellekAnahtarDeposu()),
+        // Testte Gmail'e bağlanılmaz, mailler arasında beklenmez, CV dosyası var sayılır.
+        mailGondericiProvider.overrideWithValue(gonderici ?? SahteGonderici()),
+        beklemeProvider.overrideWithValue((_) async {}),
+        dosyaVarMiProvider.overrideWithValue(dosyaVarMi ?? (_) => true),
         ...ek,
       ],
       child: const AlcUygulamasi(),
@@ -189,3 +198,26 @@ class BellekAnahtarDeposu implements AnahtarDeposu {
 
 Future<KomutSonucu> _komutYok(String exe, List<String> args, {required String girdi, required Duration zamanAsimi}) =>
     throw StateError('Testte komut çalıştırılmaz');
+
+/// Gmail yerine: gönderilen mailleri saklar; [hata] verilirse onu fırlatır.
+class SahteGonderici implements MailGonderici {
+  final giden = <GidenMail>[];
+  final sifreler = <String>[];
+  GonderimHatasi? hata;
+
+  @override
+  Future<void> gonder(GidenMail mail, {required String sifre}) async {
+    if (hata != null) throw hata!;
+    giden.add(mail);
+    sifreler.add(sifre);
+  }
+}
+
+/// Gönderim ayarları hazır: uydurma Gmail adresi ve uygulama şifresi.
+const testGmail = 'deniz.yilmaz@example.com';
+
+Future<void> gonderimiAyarla(Veritabani db, BellekAnahtarDeposu anahtarlar, {int? sinir}) async {
+  await db.ayarYaz('kariyer.gonderim.eposta', testGmail);
+  if (sinir != null) await db.ayarYaz('kariyer.gonderim.gunluk_sinir', '$sinir');
+  anahtarlar.degerler[gmailSifresi] = 'abcdefghijklmnop';
+}

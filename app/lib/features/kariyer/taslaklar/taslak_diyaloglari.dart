@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/saat.dart';
 import '../../../core/tema/renkler.dart';
 import '../../../core/tema/yazi.dart';
 import '../../../core/veritabani/veritabani.dart';
@@ -11,6 +13,9 @@ import '../../../shared/diyaloglar.dart';
 import '../../../shared/dugmeler.dart';
 import '../../../shared/masaustu.dart';
 import '../../../shared/sayfa.dart';
+import '../basvurular/basvuru_veri.dart';
+import '../basvurular/gonderim.dart';
+import '../basvurular/gonderim_ayarlari.dart';
 import '../ilanlar/ilan_veri.dart';
 import '../profil/profil_veri.dart';
 import '../veri/kariyer_tablolari.dart';
@@ -56,6 +61,7 @@ class TaslakDugmesi extends ConsumerWidget {
 }
 
 const _dilAdlari = {MetinDili.turkce: 'Türkçe', MetinDili.ingilizce: 'İngilizce'};
+const _ekAdlari = {..._dilAdlari, '': 'Ek yok'};
 
 /// Taslağın tamamı: alıcı, konu, metin, imza, dil ve CV eki düzenlenir; yeniden yazılır, kopyalanır, silinir.
 Future<void> taslakAyrintisi(BuildContext context, int id) =>
@@ -164,6 +170,101 @@ class _TaslakAyrintisiState extends ConsumerState<_TaslakAyrintisi> {
     if (mounted) Navigator.pop(context);
   }
 
+  Future<void> _uyar(String baslik, String metin) => showDialog<void>(
+    context: context,
+    builder: (context) => Diyalog(
+      baslik: baslik,
+      genislik: 480,
+      icerik: Text(metin, style: Yazi.govde),
+      islemler: [Dugme(metin: 'Tamam', onPressed: () => Navigator.pop(context))],
+    ),
+  );
+
+  /// Değişiklikleri kaydeder, denetler, özetini gösterip onay ister; onaylanırsa gönderim sırasına koyar.
+  Future<void> _gonder() async {
+    if (_degisti) {
+      await _kaydet(kapat: false);
+      await _yukle();
+      if (!mounted) return;
+    }
+    final kuyruk = ref.read(gonderimKuyruguProvider.notifier);
+    final sorun = await kuyruk.denetle(widget.id);
+    if (!mounted) return;
+    if (sorun != null) return _uyar('Gönderilemez', sorun);
+
+    final t = _t!;
+    final a = await ref.read(gonderimAyarlariProvider.future);
+    final profil = ref.read(profilProvider).value;
+    final cv = t.cvDili.isEmpty || profil == null ? '' : (t.cvDili == MetinDili.turkce ? profil.cvTr : profil.cvEn);
+    final bugun = BasvuruKurallari.bugunGonderilen(await ref.read(basvuruDeposuProvider).tumu(), ref.read(saatProvider)());
+    final sirada = ref.read(gonderimKuyruguProvider).adet;
+    if (!mounted) return;
+    Widget satir(String ad, String deger) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 90, child: Text(ad, style: Yazi.yardimci.copyWith(fontWeight: FontWeight.w600))),
+          Expanded(child: Text(deger, style: Yazi.govde)),
+        ],
+      ),
+    );
+    final evet = await showDialog<bool>(
+      context: context,
+      builder: (context) => Diyalog(
+        baslik: 'Mail gönderilsin mi?',
+        genislik: 560,
+        icerik: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            satir('Kimden', a.gonderenAdi(profil).isEmpty ? a.eposta : '${a.gonderenAdi(profil)} <${a.eposta}>'),
+            satir('Kime', t.alici),
+            satir('Konu', t.konu),
+            satir('Ek', cv.isEmpty ? 'Yok' : p.basename(cv)),
+            const SizedBox(height: 10),
+            Text(
+              [
+                'Bugün ${bugun + sirada}/${a.gunlukSinir} gönderildi ya da sırada.',
+                if (sirada > 0) 'Sırada $sirada mail var; bu mail onlardan sonra, 1–3 dakika arayla gider.',
+                'Gönderilen mail Başvurularım\'a geçer, taslak listeden kalkar.',
+              ].join(' '),
+              style: Yazi.yardimci,
+            ),
+          ],
+        ),
+        islemler: [
+          Dugme(metin: 'Vazgeç', tur: DugmeTuru.sade, onPressed: () => Navigator.pop(context, false)),
+          Dugme(metin: 'Gönder', simge: LucideIcons.send, onPressed: () => Navigator.pop(context, true)),
+        ],
+      ),
+    );
+    if (evet != true || !mounted) return;
+    final hata = await kuyruk.ekle(widget.id);
+    if (!mounted) return;
+    if (hata != null) return _uyar('Gönderilemez', hata);
+    Navigator.pop(context);
+    bildir(context, sirada == 0 ? 'Mail gönderiliyor…' : 'Mail gönderim sırasına alındı.');
+  }
+
+  /// Linkten yapılan başvuruyu kaydeder.
+  Future<void> _basvurdum() async {
+    final evet = await onayIste(
+      context,
+      baslik: 'Başvurunu kaydedeyim mi?',
+      metin: 'İlanın bağlantısından başvurduğunu Başvurularım\'a kaydeder. Bu taslağın metni ön yazı olarak saklanır, taslak listeden kalkar.',
+      onayMetni: 'Başvurdum',
+    );
+    if (!evet || !mounted) return;
+    if (_degisti) await _kaydet(kapat: false);
+    final t = await ref.read(taslakDeposuProvider).bul(widget.id);
+    if (t == null || !mounted) return;
+    final (id, mesaj) = await ref.read(gonderimKuyruguProvider.notifier).linktenBasvuruKaydet(taslak: t);
+    if (!mounted) return;
+    if (id == null) return _uyar('Kaydedilmedi', mesaj);
+    Navigator.pop(context);
+    bildir(context, mesaj);
+  }
+
   void _kopyala(String imza) {
     final metin = [
       if (_alici.text.trim().isNotEmpty) 'Kime: ${_alici.text.trim()}',
@@ -182,8 +283,13 @@ class _TaslakAyrintisiState extends ConsumerState<_TaslakAyrintisi> {
     if (t == null) return const Center(child: CircularProgressIndicator());
     final yaziliyor = ref.watch(taslakYaziciProvider).contains('taslak:${t.id}');
     final profil = ref.watch(profilProvider).value;
-    final imza = profil == null ? '' : taslakImzasi(profil);
-    final cv = profil == null ? '' : (_cvDili == MetinDili.turkce ? profil.cvTr : profil.cvEn);
+    final gonderim = ref.watch(gonderimAyarlariProvider).value ?? const GonderimAyarlari();
+    final imza = gonderim.etkinImza(profil);
+    final cv = profil == null || _cvDili.isEmpty ? '' : (_cvDili == MetinDili.turkce ? profil.cvTr : profil.cvEn);
+    final tur = TaslakTuru.adindan(t.tur);
+    final kuyruk = ref.watch(gonderimKuyruguProvider);
+    final sirada = kuyruk.sira.indexOf(t.id);
+    final gonderiliyor = kuyruk.gonderilen == t.id;
     final kelime = kelimeSayisi(_govde.text);
 
     Widget baslik(String m) => Padding(
@@ -192,7 +298,11 @@ class _TaslakAyrintisiState extends ConsumerState<_TaslakAyrintisi> {
     );
 
     return Diyalog(
-      baslik: TaslakTuru.adindan(t.tur) == TaslakTuru.ilan ? 'Başvuru taslağı' : 'Açık başvuru taslağı',
+      baslik: switch (tur) {
+        TaslakTuru.ilan => 'Başvuru taslağı',
+        TaslakTuru.acikBasvuru => 'Açık başvuru taslağı',
+        TaslakTuru.hatirlatma => 'Hatırlatma taslağı',
+      },
       genislik: 820,
       icerik: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -239,43 +349,68 @@ class _TaslakAyrintisiState extends ConsumerState<_TaslakAyrintisi> {
             style: Yazi.govde.copyWith(color: Renk.soluk, height: 1.5),
           ),
           const SizedBox(height: 2),
-          Text('İmza Profil\'deki bilgilerden; gönderirken metnin sonuna eklenir.', style: Yazi.yardimci.copyWith(fontSize: 12)),
+          Text(
+            gonderim.imza.trim().isEmpty
+                ? 'İmza Profil\'deki bilgilerden; gönderirken metnin sonuna eklenir.'
+                : 'İmza Ayarlar → Gönderim\'den; gönderirken metnin sonuna eklenir.',
+            style: Yazi.yardimci.copyWith(fontSize: 12),
+          ),
           baslik('Dil ve ek'),
           Wrap(
             spacing: 10,
             runSpacing: 10,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              AcilirSecici<String>(
-                etiket: 'Mail dili',
-                deger: _dil,
-                secenekler: [for (final e in _dilAdlari.entries) (e.key, e.value)],
-                secildi: (v) => setState(() => _dil = v),
-              ),
+              if (tur != TaslakTuru.hatirlatma)
+                AcilirSecici<String>(
+                  etiket: 'Mail dili',
+                  deger: _dil,
+                  secenekler: [for (final e in _dilAdlari.entries) (e.key, e.value)],
+                  secildi: (v) => setState(() => _dil = v),
+                ),
               AcilirSecici<String>(
                 etiket: 'CV eki',
                 deger: _cvDili,
-                secenekler: [for (final e in _dilAdlari.entries) (e.key, e.value)],
+                secenekler: [for (final e in _ekAdlari.entries) (e.key, e.value)],
                 secildi: (v) => setState(() => _cvDili = v),
               ),
-              Text(
-                cv.isEmpty ? 'Profil\'de bu dilde CV seçilmemiş.' : cv.split(RegExp(r'[\\/]')).last,
-                style: Yazi.yardimci.copyWith(color: cv.isEmpty ? Renk.uyari : Renk.soluk),
-              ),
+              if (_cvDili.isNotEmpty)
+                Text(
+                  cv.isEmpty ? 'Profil\'de bu dilde CV seçilmemiş.' : p.basename(cv),
+                  style: Yazi.yardimci.copyWith(color: cv.isEmpty ? Renk.uyari : Renk.soluk),
+                ),
             ],
           ),
           if (_dil != t.dil) ...[
             const SizedBox(height: 8),
             Text('Mail dili değişti: metni o dilde yazdırmak için "Yeniden yaz".', style: Yazi.yardimci.copyWith(color: Renk.uyari)),
           ],
-          const SizedBox(height: 14),
-          Text('Gönderim 5. aşamada gelecek; şimdilik "Kopyala" ile kendi mail programından gönderebilirsin.', style: Yazi.yardimci),
+          if (gonderiliyor || sirada >= 0) ...[
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2, color: Renk.vurgu)),
+                const SizedBox(width: 10),
+                Text(
+                  gonderiliyor ? 'Gönderiliyor…' : 'Gönderim sırasında (${sirada + 1 + (kuyruk.gonderilen == null ? 0 : 1)}. sırada).',
+                  style: Yazi.govde,
+                ),
+              ],
+            ),
+          ] else if (!gonderim.hazir && t.alici.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(
+              'Göndermek için önce Ayarlar → Gönderim\'de Gmail adresini ve uygulama şifresini gir. "Kopyala" ile kendi mail programından da gönderebilirsin.',
+              style: Yazi.yardimci,
+            ),
+          ],
         ],
       ),
       solIslem: Row(
         children: [
-          Dugme(metin: 'Sil', simge: LucideIcons.trash2, tur: DugmeTuru.sade, onPressed: _sil),
-          PopupMenuButton<String>(
+          Dugme(metin: 'Sil', simge: LucideIcons.trash2, tur: DugmeTuru.sade, onPressed: gonderiliyor ? null : _sil),
+          if (tur != TaslakTuru.hatirlatma)
+            PopupMenuButton<String>(
             tooltip: 'Yeniden yaz',
             enabled: !yaziliyor,
             onSelected: (v) => _yenidenYaz(v.isEmpty ? null : v),
@@ -298,10 +433,25 @@ class _TaslakAyrintisiState extends ConsumerState<_TaslakAyrintisi> {
       islemler: [
         if (_baglanti != null && _baglanti!.isNotEmpty)
           Dugme(metin: 'İlanı aç', simge: LucideIcons.externalLink, tur: DugmeTuru.sade, onPressed: () => ref.read(masaustuProvider).ac(_baglanti!)),
-        Dugme(metin: 'Kopyala', simge: LucideIcons.copy, tur: DugmeTuru.ikincil, onPressed: () => _kopyala(imza)),
+        Dugme(metin: 'Kopyala', simge: LucideIcons.copy, tur: DugmeTuru.sade, onPressed: () => _kopyala(imza)),
         _degisti
-            ? Dugme(metin: 'Kaydet', simge: LucideIcons.check, onPressed: yaziliyor ? () {} : _kaydet)
-            : Dugme(metin: 'Kapat', onPressed: () => Navigator.pop(context)),
+            ? Dugme(metin: 'Kaydet', simge: LucideIcons.check, tur: DugmeTuru.ikincil, onPressed: yaziliyor ? () {} : _kaydet)
+            : Dugme(metin: 'Kapat', tur: DugmeTuru.ikincil, onPressed: () => Navigator.pop(context)),
+        if (sirada >= 0)
+          Dugme(
+            metin: 'Sıradan çıkar',
+            simge: LucideIcons.x,
+            onPressed: () => ref.read(gonderimKuyruguProvider.notifier).cikar(t.id),
+          )
+        else if (_alici.text.trim().isNotEmpty || gonderiliyor)
+          Dugme(
+            metin: gonderiliyor ? 'Gönderiliyor…' : 'Gönder',
+            simge: LucideIcons.send,
+            yukleniyor: gonderiliyor,
+            onPressed: yaziliyor ? null : _gonder,
+          )
+        else if (tur != TaslakTuru.hatirlatma)
+          Dugme(metin: 'Başvurdum', simge: LucideIcons.circleCheck, onPressed: _basvurdum),
       ],
     );
   }

@@ -182,7 +182,8 @@ class KariyerFirmalari extends Table {
   BoolColumn get acikPozisyon => boolean().withDefault(const Constant(false))();
 }
 
-/// Başvuru maili taslağı (bölüm 4.6): bir ilan için ya da bir firmaya açık başvuru. Gönderim 5. aşamada.
+/// Mail taslağı (bölüm 4.6–4.7): bir ilana başvuru, bir firmaya açık başvuru ya da cevap gelmeyen
+/// başvuru için hatırlatma. Gönderilince silinir, yerine [KariyerBasvurulari]'na kayıt düşer.
 @DataClassName('Taslak')
 class KariyerTaslaklari extends Table {
   @override
@@ -223,18 +224,89 @@ class KariyerTaslaklari extends Table {
   /// Önceki üreticiler çalışmadıysa nedeni ("Claude Code bulunamadı").
   TextColumn get uretimNotu => text().withDefault(const Constant(''))();
   BoolColumn get elleDegisti => boolean().withDefault(const Constant(false))();
+
+  /// Hatırlatma taslağında: hatırlatılan başvuru.
+  IntColumn get basvuruId => integer().nullable()();
   DateTimeColumn get olusturma => dateTime()();
   DateTimeColumn get guncelleme => dateTime()();
 }
 
 enum TaslakTuru {
   ilan('İlana başvuru'),
-  acikBasvuru('Açık başvuru');
+  acikBasvuru('Açık başvuru'),
+  hatirlatma('Hatırlatma');
 
   const TaslakTuru(this.ad);
   final String ad;
 
   static TaslakTuru adindan(String s) => values.where((t) => t.name == s).firstOrNull ?? ilan;
+}
+
+/// Yapılan başvuru (bölüm 4.2 · 5, 4.7–4.8): programdan gönderilen mail ya da linkten yapılıp
+/// "Başvurdum" denen başvuru. Durum elle değişir (gelen kutusu izleme 6. aşamada).
+@DataClassName('Basvuru')
+class KariyerBasvurulari extends Table {
+  @override
+  String get tableName => 'kariyer_basvuru';
+
+  IntColumn get id => integer().autoIncrement()();
+
+  /// [TaslakTuru] adı: `ilan` ya da `acikBasvuru`.
+  TextColumn get tur => text()();
+
+  /// [BasvuruYontemi] adı.
+  TextColumn get yontem => text()();
+  IntColumn get ilanId => integer().nullable()();
+  IntColumn get firmaId => integer().nullable()();
+  TextColumn get pozisyon => text().withDefault(const Constant(''))();
+  TextColumn get firmaAdi => text().withDefault(const Constant(''))();
+
+  /// Linkten başvuruda ilanın bağlantısı.
+  TextColumn get baglanti => text().withDefault(const Constant(''))();
+  TextColumn get alici => text().withDefault(const Constant(''))();
+  TextColumn get konu => text().withDefault(const Constant(''))();
+
+  /// Gönderilen metin (imza dahil).
+  TextColumn get govde => text().withDefault(const Constant(''))();
+
+  /// Eklenen CV dosyasının adı.
+  TextColumn get ek => text().withDefault(const Constant(''))();
+
+  /// Gönderilen mailin kimliği; hatırlatma aynı yazışmaya bağlanır.
+  TextColumn get mesajKimligi => text().withDefault(const Constant(''))();
+
+  /// [BasvuruDurumu] adı.
+  TextColumn get durum => text().withDefault(const Constant('gonderildi'))();
+  TextColumn get notlar => text().withDefault(const Constant(''))();
+  DateTimeColumn get tarih => dateTime()();
+  DateTimeColumn get durumTarihi => dateTime()();
+
+  /// Bu tarihe kadar cevap gelmezse hatırlatma önerilir; null ise önerilmez.
+  DateTimeColumn get hatirlatmaTarihi => dateTime().nullable()();
+  DateTimeColumn get hatirlatmaGonderildi => dateTime().nullable()();
+}
+
+enum BasvuruYontemi {
+  eposta('E-postayla'),
+  link('Linkten');
+
+  const BasvuruYontemi(this.ad);
+  final String ad;
+
+  static BasvuruYontemi adindan(String s) => values.where((v) => v.name == s).firstOrNull ?? eposta;
+}
+
+enum BasvuruDurumu {
+  gonderildi('Gönderildi'),
+  cevapGeldi('Cevap geldi'),
+  gorusme('Görüşme'),
+  olumsuz('Olumsuz'),
+  teklif('Teklif');
+
+  const BasvuruDurumu(this.ad);
+  final String ad;
+
+  static BasvuruDurumu adindan(String s) => values.where((v) => v.name == s).firstOrNull ?? gonderildi;
 }
 
 enum FirmaDurumu {

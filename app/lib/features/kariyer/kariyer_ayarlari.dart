@@ -8,6 +8,7 @@ import '../../core/tema/olculer.dart';
 import '../../core/tema/renkler.dart';
 import '../../core/tema/yazi.dart';
 import '../../shared/sayfa.dart';
+import 'basvurular/gonderim_ayarlari_karti.dart';
 import 'firmalar/firma_tarama.dart';
 import 'ilanlar/ilan_veri.dart';
 import 'ilanlar/kaynaklar/kaynak_temeli.dart';
@@ -20,57 +21,17 @@ import 'taslaklar/yazi_ayarlari_karti.dart';
 class KariyerAyarlari extends StatelessWidget {
   const KariyerAyarlari({super.key});
 
-  static const _gelecekler = <(IconData, String, String, int)>[
-    (LucideIcons.mail, 'Gönderen hesap', 'Gmail adresi ve Google uygulama şifresi (Windows güvenli deposunda).', 5),
-    (LucideIcons.penLine, 'İmza', 'Maillerin sonundaki telefon, GitHub, LinkedIn ve site satırı.', 5),
-    (LucideIcons.gauge, 'Günlük gönderim sınırı', 'Varsayılan 15 mail; mailler arasında 1–3 dakika bekleme.', 5),
-  ];
-
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => const Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const KaynakAyarlari(),
-      const SizedBox(height: Olcu.ogeArasi),
-      const RehberAyarlari(),
-      const SizedBox(height: Olcu.ogeArasi),
-      const YaziAyarlariKarti(),
-      const SizedBox(height: Olcu.ogeArasi),
-      BolumKarti(
-        baslik: 'Sonraki ayarlar',
-        aciklama: 'Bu ayarlar, kullanıldıkları bölümlerle birlikte gelecek.',
-        child: Column(
-          children: [
-            for (final (simge, ad, aciklama, asama) in _gelecekler)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(simge, size: 18, color: Renk.soluk),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(ad, style: Yazi.govdeKalin),
-                          const SizedBox(height: 2),
-                          Text(aciklama, style: Yazi.yardimci),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                      decoration: BoxDecoration(color: Renk.yuzey2, borderRadius: BorderRadius.circular(20)),
-                      child: Text('$asama. aşama', style: Yazi.yardimci.copyWith(fontSize: 12)),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
+      GonderimAyarlariKarti(),
+      SizedBox(height: Olcu.ogeArasi),
+      YaziAyarlariKarti(),
+      SizedBox(height: Olcu.ogeArasi),
+      KaynakAyarlari(),
+      SizedBox(height: Olcu.ogeArasi),
+      RehberAyarlari(),
     ],
   );
 }

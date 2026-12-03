@@ -20,8 +20,12 @@ class TaslakDeposu {
   Future<Taslak?> bul(int id) => (_db.select(_db.kariyerTaslaklari)..where((t) => t.id.equals(id))).getSingleOrNull();
   Stream<Taslak?> izle(int id) => (_db.select(_db.kariyerTaslaklari)..where((t) => t.id.equals(id))).watchSingleOrNull();
 
-  Future<Taslak?> ilanTaslagi(int ilanId) =>
-      (_db.select(_db.kariyerTaslaklari)..where((t) => t.ilanId.equals(ilanId))..limit(1)).getSingleOrNull();
+  Future<Taslak?> ilanTaslagi(int ilanId) => (_db.select(_db.kariyerTaslaklari)
+        ..where((t) => t.ilanId.equals(ilanId) & t.tur.equals(TaslakTuru.ilan.name))
+        ..limit(1))
+      .getSingleOrNull();
+  Future<Taslak?> hatirlatmaTaslagi(int basvuruId) =>
+      (_db.select(_db.kariyerTaslaklari)..where((t) => t.basvuruId.equals(basvuruId))..limit(1)).getSingleOrNull();
   Future<Taslak?> firmaTaslagi(int firmaId) => (_db.select(_db.kariyerTaslaklari)
         ..where((t) => t.firmaId.equals(firmaId) & t.tur.equals(TaslakTuru.acikBasvuru.name))
         ..limit(1))

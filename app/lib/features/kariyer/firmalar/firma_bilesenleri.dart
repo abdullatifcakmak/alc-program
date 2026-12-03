@@ -32,12 +32,15 @@ String firmaAltSatiri(Firma f) =>
 FirmaEpostasi? enIyiEposta(Firma f) => f.epostalar.isEmpty ? null : f.epostalar.first;
 
 class FirmaKarti extends StatelessWidget {
-  const FirmaKarti({super.key, required this.p, required this.ac, required this.durumDegistir, required this.siteyiAc});
+  const FirmaKarti({super.key, required this.p, required this.ac, required this.durumDegistir, required this.siteyiAc, this.basvuru});
 
   final PuanliFirma p;
   final VoidCallback ac;
   final ValueChanged<FirmaDurumu> durumDegistir;
   final VoidCallback? siteyiAc;
+
+  /// Bu firmaya yapılan son başvuru.
+  final Basvuru? basvuru;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +95,7 @@ class FirmaKarti extends StatelessWidget {
                           runSpacing: 6,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
+                            if (basvuru != null) _Bilgi(simge: LucideIcons.circleCheck, metin: 'Başvuruldu · ${BasvuruDurumu.adindan(basvuru!.durum).ad}', vurgulu: true),
                             if (eposta != null)
                               _Bilgi(simge: LucideIcons.mail, metin: eposta.adres, vurgulu: eposta.tur == EpostaTuru.kariyer.name),
                             if (p.ilanlar.isNotEmpty)

@@ -79,6 +79,7 @@ String taslakKonusu(TaslakTuru tur, String dil, String pozisyon, String adSoyad)
   final bas = switch (tur) {
     TaslakTuru.ilan => tr ? 'Başvuru' : 'Application',
     TaslakTuru.acikBasvuru => tr ? 'Açık başvuru' : 'Open application',
+    TaslakTuru.hatirlatma => tr ? 'Hatırlatma' : 'Follow-up',
   };
   return [
     '$bas: ${pozisyon.trim()}',
@@ -189,8 +190,8 @@ class SablonUretici extends YaziUretici {
     b.write('\n\n');
     b.write(
       switch ((i.tur, tr)) {
-        (TaslakTuru.ilan, true) => "CV'mi ekte bulabilirsiniz. Uygun görürseniz görüşmekten memnuniyet duyarım.",
-        (TaslakTuru.ilan, false) => 'My CV is attached. I would be glad to talk if my profile fits the role.',
+        (TaslakTuru.ilan || TaslakTuru.hatirlatma, true) => "CV'mi ekte bulabilirsiniz. Uygun görürseniz görüşmekten memnuniyet duyarım.",
+        (TaslakTuru.ilan || TaslakTuru.hatirlatma, false) => 'My CV is attached. I would be glad to talk if my profile fits the role.',
         (TaslakTuru.acikBasvuru, true) => "CV'mi ekte bulabilirsiniz. Şimdi ya da ileride uygun bir pozisyon olursa değerlendirmenizi rica ederim.",
         (TaslakTuru.acikBasvuru, false) => 'My CV is attached. I would appreciate it if you kept me in mind for a suitable role, now or later.',
       },

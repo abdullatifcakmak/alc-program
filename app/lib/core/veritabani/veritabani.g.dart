@@ -4379,6 +4379,17 @@ class $KariyerTaslaklariTable extends KariyerTaslaklari
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _basvuruIdMeta = const VerificationMeta(
+    'basvuruId',
+  );
+  @override
+  late final GeneratedColumn<int> basvuruId = GeneratedColumn<int>(
+    'basvuru_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _olusturmaMeta = const VerificationMeta(
     'olusturma',
   );
@@ -4418,6 +4429,7 @@ class $KariyerTaslaklariTable extends KariyerTaslaklari
     ureten,
     uretimNotu,
     elleDegisti,
+    basvuruId,
     olusturma,
     guncelleme,
   ];
@@ -4528,6 +4540,12 @@ class $KariyerTaslaklariTable extends KariyerTaslaklari
         ),
       );
     }
+    if (data.containsKey('basvuru_id')) {
+      context.handle(
+        _basvuruIdMeta,
+        basvuruId.isAcceptableOrUnknown(data['basvuru_id']!, _basvuruIdMeta),
+      );
+    }
     if (data.containsKey('olusturma')) {
       context.handle(
         _olusturmaMeta,
@@ -4613,6 +4631,10 @@ class $KariyerTaslaklariTable extends KariyerTaslaklari
         DriftSqlType.bool,
         data['${effectivePrefix}elle_degisti'],
       )!,
+      basvuruId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}basvuru_id'],
+      ),
       olusturma: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}olusturma'],
@@ -4666,6 +4688,9 @@ class Taslak extends DataClass implements Insertable<Taslak> {
   /// Önceki üreticiler çalışmadıysa nedeni ("Claude Code bulunamadı").
   final String uretimNotu;
   final bool elleDegisti;
+
+  /// Hatırlatma taslağında: hatırlatılan başvuru.
+  final int? basvuruId;
   final DateTime olusturma;
   final DateTime guncelleme;
   const Taslak({
@@ -4684,6 +4709,7 @@ class Taslak extends DataClass implements Insertable<Taslak> {
     required this.ureten,
     required this.uretimNotu,
     required this.elleDegisti,
+    this.basvuruId,
     required this.olusturma,
     required this.guncelleme,
   });
@@ -4709,6 +4735,9 @@ class Taslak extends DataClass implements Insertable<Taslak> {
     map['ureten'] = Variable<String>(ureten);
     map['uretim_notu'] = Variable<String>(uretimNotu);
     map['elle_degisti'] = Variable<bool>(elleDegisti);
+    if (!nullToAbsent || basvuruId != null) {
+      map['basvuru_id'] = Variable<int>(basvuruId);
+    }
     map['olusturma'] = Variable<DateTime>(olusturma);
     map['guncelleme'] = Variable<DateTime>(guncelleme);
     return map;
@@ -4735,6 +4764,9 @@ class Taslak extends DataClass implements Insertable<Taslak> {
       ureten: Value(ureten),
       uretimNotu: Value(uretimNotu),
       elleDegisti: Value(elleDegisti),
+      basvuruId: basvuruId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(basvuruId),
       olusturma: Value(olusturma),
       guncelleme: Value(guncelleme),
     );
@@ -4761,6 +4793,7 @@ class Taslak extends DataClass implements Insertable<Taslak> {
       ureten: serializer.fromJson<String>(json['ureten']),
       uretimNotu: serializer.fromJson<String>(json['uretimNotu']),
       elleDegisti: serializer.fromJson<bool>(json['elleDegisti']),
+      basvuruId: serializer.fromJson<int?>(json['basvuruId']),
       olusturma: serializer.fromJson<DateTime>(json['olusturma']),
       guncelleme: serializer.fromJson<DateTime>(json['guncelleme']),
     );
@@ -4784,6 +4817,7 @@ class Taslak extends DataClass implements Insertable<Taslak> {
       'ureten': serializer.toJson<String>(ureten),
       'uretimNotu': serializer.toJson<String>(uretimNotu),
       'elleDegisti': serializer.toJson<bool>(elleDegisti),
+      'basvuruId': serializer.toJson<int?>(basvuruId),
       'olusturma': serializer.toJson<DateTime>(olusturma),
       'guncelleme': serializer.toJson<DateTime>(guncelleme),
     };
@@ -4805,6 +4839,7 @@ class Taslak extends DataClass implements Insertable<Taslak> {
     String? ureten,
     String? uretimNotu,
     bool? elleDegisti,
+    Value<int?> basvuruId = const Value.absent(),
     DateTime? olusturma,
     DateTime? guncelleme,
   }) => Taslak(
@@ -4823,6 +4858,7 @@ class Taslak extends DataClass implements Insertable<Taslak> {
     ureten: ureten ?? this.ureten,
     uretimNotu: uretimNotu ?? this.uretimNotu,
     elleDegisti: elleDegisti ?? this.elleDegisti,
+    basvuruId: basvuruId.present ? basvuruId.value : this.basvuruId,
     olusturma: olusturma ?? this.olusturma,
     guncelleme: guncelleme ?? this.guncelleme,
   );
@@ -4849,6 +4885,7 @@ class Taslak extends DataClass implements Insertable<Taslak> {
       elleDegisti: data.elleDegisti.present
           ? data.elleDegisti.value
           : this.elleDegisti,
+      basvuruId: data.basvuruId.present ? data.basvuruId.value : this.basvuruId,
       olusturma: data.olusturma.present ? data.olusturma.value : this.olusturma,
       guncelleme: data.guncelleme.present
           ? data.guncelleme.value
@@ -4874,6 +4911,7 @@ class Taslak extends DataClass implements Insertable<Taslak> {
           ..write('ureten: $ureten, ')
           ..write('uretimNotu: $uretimNotu, ')
           ..write('elleDegisti: $elleDegisti, ')
+          ..write('basvuruId: $basvuruId, ')
           ..write('olusturma: $olusturma, ')
           ..write('guncelleme: $guncelleme')
           ..write(')'))
@@ -4897,6 +4935,7 @@ class Taslak extends DataClass implements Insertable<Taslak> {
     ureten,
     uretimNotu,
     elleDegisti,
+    basvuruId,
     olusturma,
     guncelleme,
   );
@@ -4919,6 +4958,7 @@ class Taslak extends DataClass implements Insertable<Taslak> {
           other.ureten == this.ureten &&
           other.uretimNotu == this.uretimNotu &&
           other.elleDegisti == this.elleDegisti &&
+          other.basvuruId == this.basvuruId &&
           other.olusturma == this.olusturma &&
           other.guncelleme == this.guncelleme);
 }
@@ -4939,6 +4979,7 @@ class KariyerTaslaklariCompanion extends UpdateCompanion<Taslak> {
   final Value<String> ureten;
   final Value<String> uretimNotu;
   final Value<bool> elleDegisti;
+  final Value<int?> basvuruId;
   final Value<DateTime> olusturma;
   final Value<DateTime> guncelleme;
   const KariyerTaslaklariCompanion({
@@ -4957,6 +4998,7 @@ class KariyerTaslaklariCompanion extends UpdateCompanion<Taslak> {
     this.ureten = const Value.absent(),
     this.uretimNotu = const Value.absent(),
     this.elleDegisti = const Value.absent(),
+    this.basvuruId = const Value.absent(),
     this.olusturma = const Value.absent(),
     this.guncelleme = const Value.absent(),
   });
@@ -4976,6 +5018,7 @@ class KariyerTaslaklariCompanion extends UpdateCompanion<Taslak> {
     this.ureten = const Value.absent(),
     this.uretimNotu = const Value.absent(),
     this.elleDegisti = const Value.absent(),
+    this.basvuruId = const Value.absent(),
     required DateTime olusturma,
     required DateTime guncelleme,
   }) : tur = Value(tur),
@@ -4997,6 +5040,7 @@ class KariyerTaslaklariCompanion extends UpdateCompanion<Taslak> {
     Expression<String>? ureten,
     Expression<String>? uretimNotu,
     Expression<bool>? elleDegisti,
+    Expression<int>? basvuruId,
     Expression<DateTime>? olusturma,
     Expression<DateTime>? guncelleme,
   }) {
@@ -5016,6 +5060,7 @@ class KariyerTaslaklariCompanion extends UpdateCompanion<Taslak> {
       if (ureten != null) 'ureten': ureten,
       if (uretimNotu != null) 'uretim_notu': uretimNotu,
       if (elleDegisti != null) 'elle_degisti': elleDegisti,
+      if (basvuruId != null) 'basvuru_id': basvuruId,
       if (olusturma != null) 'olusturma': olusturma,
       if (guncelleme != null) 'guncelleme': guncelleme,
     });
@@ -5037,6 +5082,7 @@ class KariyerTaslaklariCompanion extends UpdateCompanion<Taslak> {
     Value<String>? ureten,
     Value<String>? uretimNotu,
     Value<bool>? elleDegisti,
+    Value<int?>? basvuruId,
     Value<DateTime>? olusturma,
     Value<DateTime>? guncelleme,
   }) {
@@ -5056,6 +5102,7 @@ class KariyerTaslaklariCompanion extends UpdateCompanion<Taslak> {
       ureten: ureten ?? this.ureten,
       uretimNotu: uretimNotu ?? this.uretimNotu,
       elleDegisti: elleDegisti ?? this.elleDegisti,
+      basvuruId: basvuruId ?? this.basvuruId,
       olusturma: olusturma ?? this.olusturma,
       guncelleme: guncelleme ?? this.guncelleme,
     );
@@ -5109,6 +5156,9 @@ class KariyerTaslaklariCompanion extends UpdateCompanion<Taslak> {
     if (elleDegisti.present) {
       map['elle_degisti'] = Variable<bool>(elleDegisti.value);
     }
+    if (basvuruId.present) {
+      map['basvuru_id'] = Variable<int>(basvuruId.value);
+    }
     if (olusturma.present) {
       map['olusturma'] = Variable<DateTime>(olusturma.value);
     }
@@ -5136,8 +5186,1050 @@ class KariyerTaslaklariCompanion extends UpdateCompanion<Taslak> {
           ..write('ureten: $ureten, ')
           ..write('uretimNotu: $uretimNotu, ')
           ..write('elleDegisti: $elleDegisti, ')
+          ..write('basvuruId: $basvuruId, ')
           ..write('olusturma: $olusturma, ')
           ..write('guncelleme: $guncelleme')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $KariyerBasvurulariTable extends KariyerBasvurulari
+    with TableInfo<$KariyerBasvurulariTable, Basvuru> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KariyerBasvurulariTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _turMeta = const VerificationMeta('tur');
+  @override
+  late final GeneratedColumn<String> tur = GeneratedColumn<String>(
+    'tur',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _yontemMeta = const VerificationMeta('yontem');
+  @override
+  late final GeneratedColumn<String> yontem = GeneratedColumn<String>(
+    'yontem',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ilanIdMeta = const VerificationMeta('ilanId');
+  @override
+  late final GeneratedColumn<int> ilanId = GeneratedColumn<int>(
+    'ilan_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _firmaIdMeta = const VerificationMeta(
+    'firmaId',
+  );
+  @override
+  late final GeneratedColumn<int> firmaId = GeneratedColumn<int>(
+    'firma_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pozisyonMeta = const VerificationMeta(
+    'pozisyon',
+  );
+  @override
+  late final GeneratedColumn<String> pozisyon = GeneratedColumn<String>(
+    'pozisyon',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _firmaAdiMeta = const VerificationMeta(
+    'firmaAdi',
+  );
+  @override
+  late final GeneratedColumn<String> firmaAdi = GeneratedColumn<String>(
+    'firma_adi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _baglantiMeta = const VerificationMeta(
+    'baglanti',
+  );
+  @override
+  late final GeneratedColumn<String> baglanti = GeneratedColumn<String>(
+    'baglanti',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _aliciMeta = const VerificationMeta('alici');
+  @override
+  late final GeneratedColumn<String> alici = GeneratedColumn<String>(
+    'alici',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _konuMeta = const VerificationMeta('konu');
+  @override
+  late final GeneratedColumn<String> konu = GeneratedColumn<String>(
+    'konu',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _govdeMeta = const VerificationMeta('govde');
+  @override
+  late final GeneratedColumn<String> govde = GeneratedColumn<String>(
+    'govde',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _ekMeta = const VerificationMeta('ek');
+  @override
+  late final GeneratedColumn<String> ek = GeneratedColumn<String>(
+    'ek',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _mesajKimligiMeta = const VerificationMeta(
+    'mesajKimligi',
+  );
+  @override
+  late final GeneratedColumn<String> mesajKimligi = GeneratedColumn<String>(
+    'mesaj_kimligi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _durumMeta = const VerificationMeta('durum');
+  @override
+  late final GeneratedColumn<String> durum = GeneratedColumn<String>(
+    'durum',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('gonderildi'),
+  );
+  static const VerificationMeta _notlarMeta = const VerificationMeta('notlar');
+  @override
+  late final GeneratedColumn<String> notlar = GeneratedColumn<String>(
+    'notlar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _tarihMeta = const VerificationMeta('tarih');
+  @override
+  late final GeneratedColumn<DateTime> tarih = GeneratedColumn<DateTime>(
+    'tarih',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _durumTarihiMeta = const VerificationMeta(
+    'durumTarihi',
+  );
+  @override
+  late final GeneratedColumn<DateTime> durumTarihi = GeneratedColumn<DateTime>(
+    'durum_tarihi',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hatirlatmaTarihiMeta = const VerificationMeta(
+    'hatirlatmaTarihi',
+  );
+  @override
+  late final GeneratedColumn<DateTime> hatirlatmaTarihi =
+      GeneratedColumn<DateTime>(
+        'hatirlatma_tarihi',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _hatirlatmaGonderildiMeta =
+      const VerificationMeta('hatirlatmaGonderildi');
+  @override
+  late final GeneratedColumn<DateTime> hatirlatmaGonderildi =
+      GeneratedColumn<DateTime>(
+        'hatirlatma_gonderildi',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    tur,
+    yontem,
+    ilanId,
+    firmaId,
+    pozisyon,
+    firmaAdi,
+    baglanti,
+    alici,
+    konu,
+    govde,
+    ek,
+    mesajKimligi,
+    durum,
+    notlar,
+    tarih,
+    durumTarihi,
+    hatirlatmaTarihi,
+    hatirlatmaGonderildi,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'kariyer_basvuru';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Basvuru> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('tur')) {
+      context.handle(
+        _turMeta,
+        tur.isAcceptableOrUnknown(data['tur']!, _turMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_turMeta);
+    }
+    if (data.containsKey('yontem')) {
+      context.handle(
+        _yontemMeta,
+        yontem.isAcceptableOrUnknown(data['yontem']!, _yontemMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_yontemMeta);
+    }
+    if (data.containsKey('ilan_id')) {
+      context.handle(
+        _ilanIdMeta,
+        ilanId.isAcceptableOrUnknown(data['ilan_id']!, _ilanIdMeta),
+      );
+    }
+    if (data.containsKey('firma_id')) {
+      context.handle(
+        _firmaIdMeta,
+        firmaId.isAcceptableOrUnknown(data['firma_id']!, _firmaIdMeta),
+      );
+    }
+    if (data.containsKey('pozisyon')) {
+      context.handle(
+        _pozisyonMeta,
+        pozisyon.isAcceptableOrUnknown(data['pozisyon']!, _pozisyonMeta),
+      );
+    }
+    if (data.containsKey('firma_adi')) {
+      context.handle(
+        _firmaAdiMeta,
+        firmaAdi.isAcceptableOrUnknown(data['firma_adi']!, _firmaAdiMeta),
+      );
+    }
+    if (data.containsKey('baglanti')) {
+      context.handle(
+        _baglantiMeta,
+        baglanti.isAcceptableOrUnknown(data['baglanti']!, _baglantiMeta),
+      );
+    }
+    if (data.containsKey('alici')) {
+      context.handle(
+        _aliciMeta,
+        alici.isAcceptableOrUnknown(data['alici']!, _aliciMeta),
+      );
+    }
+    if (data.containsKey('konu')) {
+      context.handle(
+        _konuMeta,
+        konu.isAcceptableOrUnknown(data['konu']!, _konuMeta),
+      );
+    }
+    if (data.containsKey('govde')) {
+      context.handle(
+        _govdeMeta,
+        govde.isAcceptableOrUnknown(data['govde']!, _govdeMeta),
+      );
+    }
+    if (data.containsKey('ek')) {
+      context.handle(_ekMeta, ek.isAcceptableOrUnknown(data['ek']!, _ekMeta));
+    }
+    if (data.containsKey('mesaj_kimligi')) {
+      context.handle(
+        _mesajKimligiMeta,
+        mesajKimligi.isAcceptableOrUnknown(
+          data['mesaj_kimligi']!,
+          _mesajKimligiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('durum')) {
+      context.handle(
+        _durumMeta,
+        durum.isAcceptableOrUnknown(data['durum']!, _durumMeta),
+      );
+    }
+    if (data.containsKey('notlar')) {
+      context.handle(
+        _notlarMeta,
+        notlar.isAcceptableOrUnknown(data['notlar']!, _notlarMeta),
+      );
+    }
+    if (data.containsKey('tarih')) {
+      context.handle(
+        _tarihMeta,
+        tarih.isAcceptableOrUnknown(data['tarih']!, _tarihMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tarihMeta);
+    }
+    if (data.containsKey('durum_tarihi')) {
+      context.handle(
+        _durumTarihiMeta,
+        durumTarihi.isAcceptableOrUnknown(
+          data['durum_tarihi']!,
+          _durumTarihiMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_durumTarihiMeta);
+    }
+    if (data.containsKey('hatirlatma_tarihi')) {
+      context.handle(
+        _hatirlatmaTarihiMeta,
+        hatirlatmaTarihi.isAcceptableOrUnknown(
+          data['hatirlatma_tarihi']!,
+          _hatirlatmaTarihiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('hatirlatma_gonderildi')) {
+      context.handle(
+        _hatirlatmaGonderildiMeta,
+        hatirlatmaGonderildi.isAcceptableOrUnknown(
+          data['hatirlatma_gonderildi']!,
+          _hatirlatmaGonderildiMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Basvuru map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Basvuru(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      tur: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tur'],
+      )!,
+      yontem: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}yontem'],
+      )!,
+      ilanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ilan_id'],
+      ),
+      firmaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}firma_id'],
+      ),
+      pozisyon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pozisyon'],
+      )!,
+      firmaAdi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}firma_adi'],
+      )!,
+      baglanti: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}baglanti'],
+      )!,
+      alici: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alici'],
+      )!,
+      konu: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}konu'],
+      )!,
+      govde: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}govde'],
+      )!,
+      ek: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ek'],
+      )!,
+      mesajKimligi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mesaj_kimligi'],
+      )!,
+      durum: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}durum'],
+      )!,
+      notlar: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notlar'],
+      )!,
+      tarih: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}tarih'],
+      )!,
+      durumTarihi: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}durum_tarihi'],
+      )!,
+      hatirlatmaTarihi: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}hatirlatma_tarihi'],
+      ),
+      hatirlatmaGonderildi: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}hatirlatma_gonderildi'],
+      ),
+    );
+  }
+
+  @override
+  $KariyerBasvurulariTable createAlias(String alias) {
+    return $KariyerBasvurulariTable(attachedDatabase, alias);
+  }
+}
+
+class Basvuru extends DataClass implements Insertable<Basvuru> {
+  final int id;
+
+  /// [TaslakTuru] adı: `ilan` ya da `acikBasvuru`.
+  final String tur;
+
+  /// [BasvuruYontemi] adı.
+  final String yontem;
+  final int? ilanId;
+  final int? firmaId;
+  final String pozisyon;
+  final String firmaAdi;
+
+  /// Linkten başvuruda ilanın bağlantısı.
+  final String baglanti;
+  final String alici;
+  final String konu;
+
+  /// Gönderilen metin (imza dahil).
+  final String govde;
+
+  /// Eklenen CV dosyasının adı.
+  final String ek;
+
+  /// Gönderilen mailin kimliği; hatırlatma aynı yazışmaya bağlanır.
+  final String mesajKimligi;
+
+  /// [BasvuruDurumu] adı.
+  final String durum;
+  final String notlar;
+  final DateTime tarih;
+  final DateTime durumTarihi;
+
+  /// Bu tarihe kadar cevap gelmezse hatırlatma önerilir; null ise önerilmez.
+  final DateTime? hatirlatmaTarihi;
+  final DateTime? hatirlatmaGonderildi;
+  const Basvuru({
+    required this.id,
+    required this.tur,
+    required this.yontem,
+    this.ilanId,
+    this.firmaId,
+    required this.pozisyon,
+    required this.firmaAdi,
+    required this.baglanti,
+    required this.alici,
+    required this.konu,
+    required this.govde,
+    required this.ek,
+    required this.mesajKimligi,
+    required this.durum,
+    required this.notlar,
+    required this.tarih,
+    required this.durumTarihi,
+    this.hatirlatmaTarihi,
+    this.hatirlatmaGonderildi,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['tur'] = Variable<String>(tur);
+    map['yontem'] = Variable<String>(yontem);
+    if (!nullToAbsent || ilanId != null) {
+      map['ilan_id'] = Variable<int>(ilanId);
+    }
+    if (!nullToAbsent || firmaId != null) {
+      map['firma_id'] = Variable<int>(firmaId);
+    }
+    map['pozisyon'] = Variable<String>(pozisyon);
+    map['firma_adi'] = Variable<String>(firmaAdi);
+    map['baglanti'] = Variable<String>(baglanti);
+    map['alici'] = Variable<String>(alici);
+    map['konu'] = Variable<String>(konu);
+    map['govde'] = Variable<String>(govde);
+    map['ek'] = Variable<String>(ek);
+    map['mesaj_kimligi'] = Variable<String>(mesajKimligi);
+    map['durum'] = Variable<String>(durum);
+    map['notlar'] = Variable<String>(notlar);
+    map['tarih'] = Variable<DateTime>(tarih);
+    map['durum_tarihi'] = Variable<DateTime>(durumTarihi);
+    if (!nullToAbsent || hatirlatmaTarihi != null) {
+      map['hatirlatma_tarihi'] = Variable<DateTime>(hatirlatmaTarihi);
+    }
+    if (!nullToAbsent || hatirlatmaGonderildi != null) {
+      map['hatirlatma_gonderildi'] = Variable<DateTime>(hatirlatmaGonderildi);
+    }
+    return map;
+  }
+
+  KariyerBasvurulariCompanion toCompanion(bool nullToAbsent) {
+    return KariyerBasvurulariCompanion(
+      id: Value(id),
+      tur: Value(tur),
+      yontem: Value(yontem),
+      ilanId: ilanId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ilanId),
+      firmaId: firmaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(firmaId),
+      pozisyon: Value(pozisyon),
+      firmaAdi: Value(firmaAdi),
+      baglanti: Value(baglanti),
+      alici: Value(alici),
+      konu: Value(konu),
+      govde: Value(govde),
+      ek: Value(ek),
+      mesajKimligi: Value(mesajKimligi),
+      durum: Value(durum),
+      notlar: Value(notlar),
+      tarih: Value(tarih),
+      durumTarihi: Value(durumTarihi),
+      hatirlatmaTarihi: hatirlatmaTarihi == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hatirlatmaTarihi),
+      hatirlatmaGonderildi: hatirlatmaGonderildi == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hatirlatmaGonderildi),
+    );
+  }
+
+  factory Basvuru.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Basvuru(
+      id: serializer.fromJson<int>(json['id']),
+      tur: serializer.fromJson<String>(json['tur']),
+      yontem: serializer.fromJson<String>(json['yontem']),
+      ilanId: serializer.fromJson<int?>(json['ilanId']),
+      firmaId: serializer.fromJson<int?>(json['firmaId']),
+      pozisyon: serializer.fromJson<String>(json['pozisyon']),
+      firmaAdi: serializer.fromJson<String>(json['firmaAdi']),
+      baglanti: serializer.fromJson<String>(json['baglanti']),
+      alici: serializer.fromJson<String>(json['alici']),
+      konu: serializer.fromJson<String>(json['konu']),
+      govde: serializer.fromJson<String>(json['govde']),
+      ek: serializer.fromJson<String>(json['ek']),
+      mesajKimligi: serializer.fromJson<String>(json['mesajKimligi']),
+      durum: serializer.fromJson<String>(json['durum']),
+      notlar: serializer.fromJson<String>(json['notlar']),
+      tarih: serializer.fromJson<DateTime>(json['tarih']),
+      durumTarihi: serializer.fromJson<DateTime>(json['durumTarihi']),
+      hatirlatmaTarihi: serializer.fromJson<DateTime?>(
+        json['hatirlatmaTarihi'],
+      ),
+      hatirlatmaGonderildi: serializer.fromJson<DateTime?>(
+        json['hatirlatmaGonderildi'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'tur': serializer.toJson<String>(tur),
+      'yontem': serializer.toJson<String>(yontem),
+      'ilanId': serializer.toJson<int?>(ilanId),
+      'firmaId': serializer.toJson<int?>(firmaId),
+      'pozisyon': serializer.toJson<String>(pozisyon),
+      'firmaAdi': serializer.toJson<String>(firmaAdi),
+      'baglanti': serializer.toJson<String>(baglanti),
+      'alici': serializer.toJson<String>(alici),
+      'konu': serializer.toJson<String>(konu),
+      'govde': serializer.toJson<String>(govde),
+      'ek': serializer.toJson<String>(ek),
+      'mesajKimligi': serializer.toJson<String>(mesajKimligi),
+      'durum': serializer.toJson<String>(durum),
+      'notlar': serializer.toJson<String>(notlar),
+      'tarih': serializer.toJson<DateTime>(tarih),
+      'durumTarihi': serializer.toJson<DateTime>(durumTarihi),
+      'hatirlatmaTarihi': serializer.toJson<DateTime?>(hatirlatmaTarihi),
+      'hatirlatmaGonderildi': serializer.toJson<DateTime?>(
+        hatirlatmaGonderildi,
+      ),
+    };
+  }
+
+  Basvuru copyWith({
+    int? id,
+    String? tur,
+    String? yontem,
+    Value<int?> ilanId = const Value.absent(),
+    Value<int?> firmaId = const Value.absent(),
+    String? pozisyon,
+    String? firmaAdi,
+    String? baglanti,
+    String? alici,
+    String? konu,
+    String? govde,
+    String? ek,
+    String? mesajKimligi,
+    String? durum,
+    String? notlar,
+    DateTime? tarih,
+    DateTime? durumTarihi,
+    Value<DateTime?> hatirlatmaTarihi = const Value.absent(),
+    Value<DateTime?> hatirlatmaGonderildi = const Value.absent(),
+  }) => Basvuru(
+    id: id ?? this.id,
+    tur: tur ?? this.tur,
+    yontem: yontem ?? this.yontem,
+    ilanId: ilanId.present ? ilanId.value : this.ilanId,
+    firmaId: firmaId.present ? firmaId.value : this.firmaId,
+    pozisyon: pozisyon ?? this.pozisyon,
+    firmaAdi: firmaAdi ?? this.firmaAdi,
+    baglanti: baglanti ?? this.baglanti,
+    alici: alici ?? this.alici,
+    konu: konu ?? this.konu,
+    govde: govde ?? this.govde,
+    ek: ek ?? this.ek,
+    mesajKimligi: mesajKimligi ?? this.mesajKimligi,
+    durum: durum ?? this.durum,
+    notlar: notlar ?? this.notlar,
+    tarih: tarih ?? this.tarih,
+    durumTarihi: durumTarihi ?? this.durumTarihi,
+    hatirlatmaTarihi: hatirlatmaTarihi.present
+        ? hatirlatmaTarihi.value
+        : this.hatirlatmaTarihi,
+    hatirlatmaGonderildi: hatirlatmaGonderildi.present
+        ? hatirlatmaGonderildi.value
+        : this.hatirlatmaGonderildi,
+  );
+  Basvuru copyWithCompanion(KariyerBasvurulariCompanion data) {
+    return Basvuru(
+      id: data.id.present ? data.id.value : this.id,
+      tur: data.tur.present ? data.tur.value : this.tur,
+      yontem: data.yontem.present ? data.yontem.value : this.yontem,
+      ilanId: data.ilanId.present ? data.ilanId.value : this.ilanId,
+      firmaId: data.firmaId.present ? data.firmaId.value : this.firmaId,
+      pozisyon: data.pozisyon.present ? data.pozisyon.value : this.pozisyon,
+      firmaAdi: data.firmaAdi.present ? data.firmaAdi.value : this.firmaAdi,
+      baglanti: data.baglanti.present ? data.baglanti.value : this.baglanti,
+      alici: data.alici.present ? data.alici.value : this.alici,
+      konu: data.konu.present ? data.konu.value : this.konu,
+      govde: data.govde.present ? data.govde.value : this.govde,
+      ek: data.ek.present ? data.ek.value : this.ek,
+      mesajKimligi: data.mesajKimligi.present
+          ? data.mesajKimligi.value
+          : this.mesajKimligi,
+      durum: data.durum.present ? data.durum.value : this.durum,
+      notlar: data.notlar.present ? data.notlar.value : this.notlar,
+      tarih: data.tarih.present ? data.tarih.value : this.tarih,
+      durumTarihi: data.durumTarihi.present
+          ? data.durumTarihi.value
+          : this.durumTarihi,
+      hatirlatmaTarihi: data.hatirlatmaTarihi.present
+          ? data.hatirlatmaTarihi.value
+          : this.hatirlatmaTarihi,
+      hatirlatmaGonderildi: data.hatirlatmaGonderildi.present
+          ? data.hatirlatmaGonderildi.value
+          : this.hatirlatmaGonderildi,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Basvuru(')
+          ..write('id: $id, ')
+          ..write('tur: $tur, ')
+          ..write('yontem: $yontem, ')
+          ..write('ilanId: $ilanId, ')
+          ..write('firmaId: $firmaId, ')
+          ..write('pozisyon: $pozisyon, ')
+          ..write('firmaAdi: $firmaAdi, ')
+          ..write('baglanti: $baglanti, ')
+          ..write('alici: $alici, ')
+          ..write('konu: $konu, ')
+          ..write('govde: $govde, ')
+          ..write('ek: $ek, ')
+          ..write('mesajKimligi: $mesajKimligi, ')
+          ..write('durum: $durum, ')
+          ..write('notlar: $notlar, ')
+          ..write('tarih: $tarih, ')
+          ..write('durumTarihi: $durumTarihi, ')
+          ..write('hatirlatmaTarihi: $hatirlatmaTarihi, ')
+          ..write('hatirlatmaGonderildi: $hatirlatmaGonderildi')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    tur,
+    yontem,
+    ilanId,
+    firmaId,
+    pozisyon,
+    firmaAdi,
+    baglanti,
+    alici,
+    konu,
+    govde,
+    ek,
+    mesajKimligi,
+    durum,
+    notlar,
+    tarih,
+    durumTarihi,
+    hatirlatmaTarihi,
+    hatirlatmaGonderildi,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Basvuru &&
+          other.id == this.id &&
+          other.tur == this.tur &&
+          other.yontem == this.yontem &&
+          other.ilanId == this.ilanId &&
+          other.firmaId == this.firmaId &&
+          other.pozisyon == this.pozisyon &&
+          other.firmaAdi == this.firmaAdi &&
+          other.baglanti == this.baglanti &&
+          other.alici == this.alici &&
+          other.konu == this.konu &&
+          other.govde == this.govde &&
+          other.ek == this.ek &&
+          other.mesajKimligi == this.mesajKimligi &&
+          other.durum == this.durum &&
+          other.notlar == this.notlar &&
+          other.tarih == this.tarih &&
+          other.durumTarihi == this.durumTarihi &&
+          other.hatirlatmaTarihi == this.hatirlatmaTarihi &&
+          other.hatirlatmaGonderildi == this.hatirlatmaGonderildi);
+}
+
+class KariyerBasvurulariCompanion extends UpdateCompanion<Basvuru> {
+  final Value<int> id;
+  final Value<String> tur;
+  final Value<String> yontem;
+  final Value<int?> ilanId;
+  final Value<int?> firmaId;
+  final Value<String> pozisyon;
+  final Value<String> firmaAdi;
+  final Value<String> baglanti;
+  final Value<String> alici;
+  final Value<String> konu;
+  final Value<String> govde;
+  final Value<String> ek;
+  final Value<String> mesajKimligi;
+  final Value<String> durum;
+  final Value<String> notlar;
+  final Value<DateTime> tarih;
+  final Value<DateTime> durumTarihi;
+  final Value<DateTime?> hatirlatmaTarihi;
+  final Value<DateTime?> hatirlatmaGonderildi;
+  const KariyerBasvurulariCompanion({
+    this.id = const Value.absent(),
+    this.tur = const Value.absent(),
+    this.yontem = const Value.absent(),
+    this.ilanId = const Value.absent(),
+    this.firmaId = const Value.absent(),
+    this.pozisyon = const Value.absent(),
+    this.firmaAdi = const Value.absent(),
+    this.baglanti = const Value.absent(),
+    this.alici = const Value.absent(),
+    this.konu = const Value.absent(),
+    this.govde = const Value.absent(),
+    this.ek = const Value.absent(),
+    this.mesajKimligi = const Value.absent(),
+    this.durum = const Value.absent(),
+    this.notlar = const Value.absent(),
+    this.tarih = const Value.absent(),
+    this.durumTarihi = const Value.absent(),
+    this.hatirlatmaTarihi = const Value.absent(),
+    this.hatirlatmaGonderildi = const Value.absent(),
+  });
+  KariyerBasvurulariCompanion.insert({
+    this.id = const Value.absent(),
+    required String tur,
+    required String yontem,
+    this.ilanId = const Value.absent(),
+    this.firmaId = const Value.absent(),
+    this.pozisyon = const Value.absent(),
+    this.firmaAdi = const Value.absent(),
+    this.baglanti = const Value.absent(),
+    this.alici = const Value.absent(),
+    this.konu = const Value.absent(),
+    this.govde = const Value.absent(),
+    this.ek = const Value.absent(),
+    this.mesajKimligi = const Value.absent(),
+    this.durum = const Value.absent(),
+    this.notlar = const Value.absent(),
+    required DateTime tarih,
+    required DateTime durumTarihi,
+    this.hatirlatmaTarihi = const Value.absent(),
+    this.hatirlatmaGonderildi = const Value.absent(),
+  }) : tur = Value(tur),
+       yontem = Value(yontem),
+       tarih = Value(tarih),
+       durumTarihi = Value(durumTarihi);
+  static Insertable<Basvuru> custom({
+    Expression<int>? id,
+    Expression<String>? tur,
+    Expression<String>? yontem,
+    Expression<int>? ilanId,
+    Expression<int>? firmaId,
+    Expression<String>? pozisyon,
+    Expression<String>? firmaAdi,
+    Expression<String>? baglanti,
+    Expression<String>? alici,
+    Expression<String>? konu,
+    Expression<String>? govde,
+    Expression<String>? ek,
+    Expression<String>? mesajKimligi,
+    Expression<String>? durum,
+    Expression<String>? notlar,
+    Expression<DateTime>? tarih,
+    Expression<DateTime>? durumTarihi,
+    Expression<DateTime>? hatirlatmaTarihi,
+    Expression<DateTime>? hatirlatmaGonderildi,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tur != null) 'tur': tur,
+      if (yontem != null) 'yontem': yontem,
+      if (ilanId != null) 'ilan_id': ilanId,
+      if (firmaId != null) 'firma_id': firmaId,
+      if (pozisyon != null) 'pozisyon': pozisyon,
+      if (firmaAdi != null) 'firma_adi': firmaAdi,
+      if (baglanti != null) 'baglanti': baglanti,
+      if (alici != null) 'alici': alici,
+      if (konu != null) 'konu': konu,
+      if (govde != null) 'govde': govde,
+      if (ek != null) 'ek': ek,
+      if (mesajKimligi != null) 'mesaj_kimligi': mesajKimligi,
+      if (durum != null) 'durum': durum,
+      if (notlar != null) 'notlar': notlar,
+      if (tarih != null) 'tarih': tarih,
+      if (durumTarihi != null) 'durum_tarihi': durumTarihi,
+      if (hatirlatmaTarihi != null) 'hatirlatma_tarihi': hatirlatmaTarihi,
+      if (hatirlatmaGonderildi != null)
+        'hatirlatma_gonderildi': hatirlatmaGonderildi,
+    });
+  }
+
+  KariyerBasvurulariCompanion copyWith({
+    Value<int>? id,
+    Value<String>? tur,
+    Value<String>? yontem,
+    Value<int?>? ilanId,
+    Value<int?>? firmaId,
+    Value<String>? pozisyon,
+    Value<String>? firmaAdi,
+    Value<String>? baglanti,
+    Value<String>? alici,
+    Value<String>? konu,
+    Value<String>? govde,
+    Value<String>? ek,
+    Value<String>? mesajKimligi,
+    Value<String>? durum,
+    Value<String>? notlar,
+    Value<DateTime>? tarih,
+    Value<DateTime>? durumTarihi,
+    Value<DateTime?>? hatirlatmaTarihi,
+    Value<DateTime?>? hatirlatmaGonderildi,
+  }) {
+    return KariyerBasvurulariCompanion(
+      id: id ?? this.id,
+      tur: tur ?? this.tur,
+      yontem: yontem ?? this.yontem,
+      ilanId: ilanId ?? this.ilanId,
+      firmaId: firmaId ?? this.firmaId,
+      pozisyon: pozisyon ?? this.pozisyon,
+      firmaAdi: firmaAdi ?? this.firmaAdi,
+      baglanti: baglanti ?? this.baglanti,
+      alici: alici ?? this.alici,
+      konu: konu ?? this.konu,
+      govde: govde ?? this.govde,
+      ek: ek ?? this.ek,
+      mesajKimligi: mesajKimligi ?? this.mesajKimligi,
+      durum: durum ?? this.durum,
+      notlar: notlar ?? this.notlar,
+      tarih: tarih ?? this.tarih,
+      durumTarihi: durumTarihi ?? this.durumTarihi,
+      hatirlatmaTarihi: hatirlatmaTarihi ?? this.hatirlatmaTarihi,
+      hatirlatmaGonderildi: hatirlatmaGonderildi ?? this.hatirlatmaGonderildi,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (tur.present) {
+      map['tur'] = Variable<String>(tur.value);
+    }
+    if (yontem.present) {
+      map['yontem'] = Variable<String>(yontem.value);
+    }
+    if (ilanId.present) {
+      map['ilan_id'] = Variable<int>(ilanId.value);
+    }
+    if (firmaId.present) {
+      map['firma_id'] = Variable<int>(firmaId.value);
+    }
+    if (pozisyon.present) {
+      map['pozisyon'] = Variable<String>(pozisyon.value);
+    }
+    if (firmaAdi.present) {
+      map['firma_adi'] = Variable<String>(firmaAdi.value);
+    }
+    if (baglanti.present) {
+      map['baglanti'] = Variable<String>(baglanti.value);
+    }
+    if (alici.present) {
+      map['alici'] = Variable<String>(alici.value);
+    }
+    if (konu.present) {
+      map['konu'] = Variable<String>(konu.value);
+    }
+    if (govde.present) {
+      map['govde'] = Variable<String>(govde.value);
+    }
+    if (ek.present) {
+      map['ek'] = Variable<String>(ek.value);
+    }
+    if (mesajKimligi.present) {
+      map['mesaj_kimligi'] = Variable<String>(mesajKimligi.value);
+    }
+    if (durum.present) {
+      map['durum'] = Variable<String>(durum.value);
+    }
+    if (notlar.present) {
+      map['notlar'] = Variable<String>(notlar.value);
+    }
+    if (tarih.present) {
+      map['tarih'] = Variable<DateTime>(tarih.value);
+    }
+    if (durumTarihi.present) {
+      map['durum_tarihi'] = Variable<DateTime>(durumTarihi.value);
+    }
+    if (hatirlatmaTarihi.present) {
+      map['hatirlatma_tarihi'] = Variable<DateTime>(hatirlatmaTarihi.value);
+    }
+    if (hatirlatmaGonderildi.present) {
+      map['hatirlatma_gonderildi'] = Variable<DateTime>(
+        hatirlatmaGonderildi.value,
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KariyerBasvurulariCompanion(')
+          ..write('id: $id, ')
+          ..write('tur: $tur, ')
+          ..write('yontem: $yontem, ')
+          ..write('ilanId: $ilanId, ')
+          ..write('firmaId: $firmaId, ')
+          ..write('pozisyon: $pozisyon, ')
+          ..write('firmaAdi: $firmaAdi, ')
+          ..write('baglanti: $baglanti, ')
+          ..write('alici: $alici, ')
+          ..write('konu: $konu, ')
+          ..write('govde: $govde, ')
+          ..write('ek: $ek, ')
+          ..write('mesajKimligi: $mesajKimligi, ')
+          ..write('durum: $durum, ')
+          ..write('notlar: $notlar, ')
+          ..write('tarih: $tarih, ')
+          ..write('durumTarihi: $durumTarihi, ')
+          ..write('hatirlatmaTarihi: $hatirlatmaTarihi, ')
+          ..write('hatirlatmaGonderildi: $hatirlatmaGonderildi')
           ..write(')'))
         .toString();
   }
@@ -5163,6 +6255,8 @@ abstract class _$Veritabani extends GeneratedDatabase {
   );
   late final $KariyerTaslaklariTable kariyerTaslaklari =
       $KariyerTaslaklariTable(this);
+  late final $KariyerBasvurulariTable kariyerBasvurulari =
+      $KariyerBasvurulariTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5176,6 +6270,7 @@ abstract class _$Veritabani extends GeneratedDatabase {
     kariyerKaynaklari,
     kariyerFirmalari,
     kariyerTaslaklari,
+    kariyerBasvurulari,
   ];
 }
 
@@ -7325,6 +8420,7 @@ typedef $$KariyerTaslaklariTableCreateCompanionBuilder =
       Value<String> ureten,
       Value<String> uretimNotu,
       Value<bool> elleDegisti,
+      Value<int?> basvuruId,
       required DateTime olusturma,
       required DateTime guncelleme,
     });
@@ -7345,6 +8441,7 @@ typedef $$KariyerTaslaklariTableUpdateCompanionBuilder =
       Value<String> ureten,
       Value<String> uretimNotu,
       Value<bool> elleDegisti,
+      Value<int?> basvuruId,
       Value<DateTime> olusturma,
       Value<DateTime> guncelleme,
     });
@@ -7430,6 +8527,11 @@ class $$KariyerTaslaklariTableFilterComposer
 
   ColumnFilters<bool> get elleDegisti => $composableBuilder(
     column: $table.elleDegisti,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get basvuruId => $composableBuilder(
+    column: $table.basvuruId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7528,6 +8630,11 @@ class $$KariyerTaslaklariTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get basvuruId => $composableBuilder(
+    column: $table.basvuruId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get olusturma => $composableBuilder(
     column: $table.olusturma,
     builder: (column) => ColumnOrderings(column),
@@ -7599,6 +8706,9 @@ class $$KariyerTaslaklariTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get basvuruId =>
+      $composableBuilder(column: $table.basvuruId, builder: (column) => column);
+
   GeneratedColumn<DateTime> get olusturma =>
       $composableBuilder(column: $table.olusturma, builder: (column) => column);
 
@@ -7659,6 +8769,7 @@ class $$KariyerTaslaklariTableTableManager
                 Value<String> ureten = const Value.absent(),
                 Value<String> uretimNotu = const Value.absent(),
                 Value<bool> elleDegisti = const Value.absent(),
+                Value<int?> basvuruId = const Value.absent(),
                 Value<DateTime> olusturma = const Value.absent(),
                 Value<DateTime> guncelleme = const Value.absent(),
               }) => KariyerTaslaklariCompanion(
@@ -7677,6 +8788,7 @@ class $$KariyerTaslaklariTableTableManager
                 ureten: ureten,
                 uretimNotu: uretimNotu,
                 elleDegisti: elleDegisti,
+                basvuruId: basvuruId,
                 olusturma: olusturma,
                 guncelleme: guncelleme,
               ),
@@ -7697,6 +8809,7 @@ class $$KariyerTaslaklariTableTableManager
                 Value<String> ureten = const Value.absent(),
                 Value<String> uretimNotu = const Value.absent(),
                 Value<bool> elleDegisti = const Value.absent(),
+                Value<int?> basvuruId = const Value.absent(),
                 required DateTime olusturma,
                 required DateTime guncelleme,
               }) => KariyerTaslaklariCompanion.insert(
@@ -7715,6 +8828,7 @@ class $$KariyerTaslaklariTableTableManager
                 ureten: ureten,
                 uretimNotu: uretimNotu,
                 elleDegisti: elleDegisti,
+                basvuruId: basvuruId,
                 olusturma: olusturma,
                 guncelleme: guncelleme,
               ),
@@ -7749,6 +8863,488 @@ typedef $$KariyerTaslaklariTableProcessedTableManager =
       Taslak,
       PrefetchHooks Function()
     >;
+typedef $$KariyerBasvurulariTableCreateCompanionBuilder =
+    KariyerBasvurulariCompanion Function({
+      Value<int> id,
+      required String tur,
+      required String yontem,
+      Value<int?> ilanId,
+      Value<int?> firmaId,
+      Value<String> pozisyon,
+      Value<String> firmaAdi,
+      Value<String> baglanti,
+      Value<String> alici,
+      Value<String> konu,
+      Value<String> govde,
+      Value<String> ek,
+      Value<String> mesajKimligi,
+      Value<String> durum,
+      Value<String> notlar,
+      required DateTime tarih,
+      required DateTime durumTarihi,
+      Value<DateTime?> hatirlatmaTarihi,
+      Value<DateTime?> hatirlatmaGonderildi,
+    });
+typedef $$KariyerBasvurulariTableUpdateCompanionBuilder =
+    KariyerBasvurulariCompanion Function({
+      Value<int> id,
+      Value<String> tur,
+      Value<String> yontem,
+      Value<int?> ilanId,
+      Value<int?> firmaId,
+      Value<String> pozisyon,
+      Value<String> firmaAdi,
+      Value<String> baglanti,
+      Value<String> alici,
+      Value<String> konu,
+      Value<String> govde,
+      Value<String> ek,
+      Value<String> mesajKimligi,
+      Value<String> durum,
+      Value<String> notlar,
+      Value<DateTime> tarih,
+      Value<DateTime> durumTarihi,
+      Value<DateTime?> hatirlatmaTarihi,
+      Value<DateTime?> hatirlatmaGonderildi,
+    });
+
+class $$KariyerBasvurulariTableFilterComposer
+    extends Composer<_$Veritabani, $KariyerBasvurulariTable> {
+  $$KariyerBasvurulariTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tur => $composableBuilder(
+    column: $table.tur,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get yontem => $composableBuilder(
+    column: $table.yontem,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ilanId => $composableBuilder(
+    column: $table.ilanId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get firmaId => $composableBuilder(
+    column: $table.firmaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pozisyon => $composableBuilder(
+    column: $table.pozisyon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get firmaAdi => $composableBuilder(
+    column: $table.firmaAdi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baglanti => $composableBuilder(
+    column: $table.baglanti,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get alici => $composableBuilder(
+    column: $table.alici,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get konu => $composableBuilder(
+    column: $table.konu,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get govde => $composableBuilder(
+    column: $table.govde,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ek => $composableBuilder(
+    column: $table.ek,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mesajKimligi => $composableBuilder(
+    column: $table.mesajKimligi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get durum => $composableBuilder(
+    column: $table.durum,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notlar => $composableBuilder(
+    column: $table.notlar,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get tarih => $composableBuilder(
+    column: $table.tarih,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get durumTarihi => $composableBuilder(
+    column: $table.durumTarihi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get hatirlatmaTarihi => $composableBuilder(
+    column: $table.hatirlatmaTarihi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get hatirlatmaGonderildi => $composableBuilder(
+    column: $table.hatirlatmaGonderildi,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$KariyerBasvurulariTableOrderingComposer
+    extends Composer<_$Veritabani, $KariyerBasvurulariTable> {
+  $$KariyerBasvurulariTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tur => $composableBuilder(
+    column: $table.tur,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get yontem => $composableBuilder(
+    column: $table.yontem,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ilanId => $composableBuilder(
+    column: $table.ilanId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get firmaId => $composableBuilder(
+    column: $table.firmaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pozisyon => $composableBuilder(
+    column: $table.pozisyon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get firmaAdi => $composableBuilder(
+    column: $table.firmaAdi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baglanti => $composableBuilder(
+    column: $table.baglanti,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get alici => $composableBuilder(
+    column: $table.alici,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get konu => $composableBuilder(
+    column: $table.konu,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get govde => $composableBuilder(
+    column: $table.govde,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ek => $composableBuilder(
+    column: $table.ek,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mesajKimligi => $composableBuilder(
+    column: $table.mesajKimligi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get durum => $composableBuilder(
+    column: $table.durum,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notlar => $composableBuilder(
+    column: $table.notlar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get tarih => $composableBuilder(
+    column: $table.tarih,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get durumTarihi => $composableBuilder(
+    column: $table.durumTarihi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get hatirlatmaTarihi => $composableBuilder(
+    column: $table.hatirlatmaTarihi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get hatirlatmaGonderildi => $composableBuilder(
+    column: $table.hatirlatmaGonderildi,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$KariyerBasvurulariTableAnnotationComposer
+    extends Composer<_$Veritabani, $KariyerBasvurulariTable> {
+  $$KariyerBasvurulariTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tur =>
+      $composableBuilder(column: $table.tur, builder: (column) => column);
+
+  GeneratedColumn<String> get yontem =>
+      $composableBuilder(column: $table.yontem, builder: (column) => column);
+
+  GeneratedColumn<int> get ilanId =>
+      $composableBuilder(column: $table.ilanId, builder: (column) => column);
+
+  GeneratedColumn<int> get firmaId =>
+      $composableBuilder(column: $table.firmaId, builder: (column) => column);
+
+  GeneratedColumn<String> get pozisyon =>
+      $composableBuilder(column: $table.pozisyon, builder: (column) => column);
+
+  GeneratedColumn<String> get firmaAdi =>
+      $composableBuilder(column: $table.firmaAdi, builder: (column) => column);
+
+  GeneratedColumn<String> get baglanti =>
+      $composableBuilder(column: $table.baglanti, builder: (column) => column);
+
+  GeneratedColumn<String> get alici =>
+      $composableBuilder(column: $table.alici, builder: (column) => column);
+
+  GeneratedColumn<String> get konu =>
+      $composableBuilder(column: $table.konu, builder: (column) => column);
+
+  GeneratedColumn<String> get govde =>
+      $composableBuilder(column: $table.govde, builder: (column) => column);
+
+  GeneratedColumn<String> get ek =>
+      $composableBuilder(column: $table.ek, builder: (column) => column);
+
+  GeneratedColumn<String> get mesajKimligi => $composableBuilder(
+    column: $table.mesajKimligi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get durum =>
+      $composableBuilder(column: $table.durum, builder: (column) => column);
+
+  GeneratedColumn<String> get notlar =>
+      $composableBuilder(column: $table.notlar, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get tarih =>
+      $composableBuilder(column: $table.tarih, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get durumTarihi => $composableBuilder(
+    column: $table.durumTarihi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get hatirlatmaTarihi => $composableBuilder(
+    column: $table.hatirlatmaTarihi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get hatirlatmaGonderildi => $composableBuilder(
+    column: $table.hatirlatmaGonderildi,
+    builder: (column) => column,
+  );
+}
+
+class $$KariyerBasvurulariTableTableManager
+    extends
+        RootTableManager<
+          _$Veritabani,
+          $KariyerBasvurulariTable,
+          Basvuru,
+          $$KariyerBasvurulariTableFilterComposer,
+          $$KariyerBasvurulariTableOrderingComposer,
+          $$KariyerBasvurulariTableAnnotationComposer,
+          $$KariyerBasvurulariTableCreateCompanionBuilder,
+          $$KariyerBasvurulariTableUpdateCompanionBuilder,
+          (
+            Basvuru,
+            BaseReferences<_$Veritabani, $KariyerBasvurulariTable, Basvuru>,
+          ),
+          Basvuru,
+          PrefetchHooks Function()
+        > {
+  $$KariyerBasvurulariTableTableManager(
+    _$Veritabani db,
+    $KariyerBasvurulariTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KariyerBasvurulariTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KariyerBasvurulariTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KariyerBasvurulariTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> tur = const Value.absent(),
+                Value<String> yontem = const Value.absent(),
+                Value<int?> ilanId = const Value.absent(),
+                Value<int?> firmaId = const Value.absent(),
+                Value<String> pozisyon = const Value.absent(),
+                Value<String> firmaAdi = const Value.absent(),
+                Value<String> baglanti = const Value.absent(),
+                Value<String> alici = const Value.absent(),
+                Value<String> konu = const Value.absent(),
+                Value<String> govde = const Value.absent(),
+                Value<String> ek = const Value.absent(),
+                Value<String> mesajKimligi = const Value.absent(),
+                Value<String> durum = const Value.absent(),
+                Value<String> notlar = const Value.absent(),
+                Value<DateTime> tarih = const Value.absent(),
+                Value<DateTime> durumTarihi = const Value.absent(),
+                Value<DateTime?> hatirlatmaTarihi = const Value.absent(),
+                Value<DateTime?> hatirlatmaGonderildi = const Value.absent(),
+              }) => KariyerBasvurulariCompanion(
+                id: id,
+                tur: tur,
+                yontem: yontem,
+                ilanId: ilanId,
+                firmaId: firmaId,
+                pozisyon: pozisyon,
+                firmaAdi: firmaAdi,
+                baglanti: baglanti,
+                alici: alici,
+                konu: konu,
+                govde: govde,
+                ek: ek,
+                mesajKimligi: mesajKimligi,
+                durum: durum,
+                notlar: notlar,
+                tarih: tarih,
+                durumTarihi: durumTarihi,
+                hatirlatmaTarihi: hatirlatmaTarihi,
+                hatirlatmaGonderildi: hatirlatmaGonderildi,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String tur,
+                required String yontem,
+                Value<int?> ilanId = const Value.absent(),
+                Value<int?> firmaId = const Value.absent(),
+                Value<String> pozisyon = const Value.absent(),
+                Value<String> firmaAdi = const Value.absent(),
+                Value<String> baglanti = const Value.absent(),
+                Value<String> alici = const Value.absent(),
+                Value<String> konu = const Value.absent(),
+                Value<String> govde = const Value.absent(),
+                Value<String> ek = const Value.absent(),
+                Value<String> mesajKimligi = const Value.absent(),
+                Value<String> durum = const Value.absent(),
+                Value<String> notlar = const Value.absent(),
+                required DateTime tarih,
+                required DateTime durumTarihi,
+                Value<DateTime?> hatirlatmaTarihi = const Value.absent(),
+                Value<DateTime?> hatirlatmaGonderildi = const Value.absent(),
+              }) => KariyerBasvurulariCompanion.insert(
+                id: id,
+                tur: tur,
+                yontem: yontem,
+                ilanId: ilanId,
+                firmaId: firmaId,
+                pozisyon: pozisyon,
+                firmaAdi: firmaAdi,
+                baglanti: baglanti,
+                alici: alici,
+                konu: konu,
+                govde: govde,
+                ek: ek,
+                mesajKimligi: mesajKimligi,
+                durum: durum,
+                notlar: notlar,
+                tarih: tarih,
+                durumTarihi: durumTarihi,
+                hatirlatmaTarihi: hatirlatmaTarihi,
+                hatirlatmaGonderildi: hatirlatmaGonderildi,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$KariyerBasvurulariTable, Basvuru>(table),
+                  BaseReferences<
+                    _$Veritabani,
+                    $KariyerBasvurulariTable,
+                    Basvuru
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$KariyerBasvurulariTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Veritabani,
+      $KariyerBasvurulariTable,
+      Basvuru,
+      $$KariyerBasvurulariTableFilterComposer,
+      $$KariyerBasvurulariTableOrderingComposer,
+      $$KariyerBasvurulariTableAnnotationComposer,
+      $$KariyerBasvurulariTableCreateCompanionBuilder,
+      $$KariyerBasvurulariTableUpdateCompanionBuilder,
+      (
+        Basvuru,
+        BaseReferences<_$Veritabani, $KariyerBasvurulariTable, Basvuru>,
+      ),
+      Basvuru,
+      PrefetchHooks Function()
+    >;
 
 class $VeritabaniManager {
   final _$Veritabani _db;
@@ -7769,4 +9365,6 @@ class $VeritabaniManager {
       $$KariyerFirmalariTableTableManager(_db, _db.kariyerFirmalari);
   $$KariyerTaslaklariTableTableManager get kariyerTaslaklari =>
       $$KariyerTaslaklariTableTableManager(_db, _db.kariyerTaslaklari);
+  $$KariyerBasvurulariTableTableManager get kariyerBasvurulari =>
+      $$KariyerBasvurulariTableTableManager(_db, _db.kariyerBasvurulari);
 }

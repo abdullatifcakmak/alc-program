@@ -1,6 +1,6 @@
 # ALC Software · Proje Brifi
 
-> Durum: **onaylandı (2 Aralık 2026).** 1–4. aşamalar teslim edildi; 4. aşama deneme bekliyor.
+> Durum: **onaylandı (2 Aralık 2026).** 1–5. aşamalar teslim edildi; 4. ve 5. aşamalar deneme bekliyor.
 > Son güncelleme: 3 Aralık 2026
 
 ## 1. Amaç
@@ -157,7 +157,7 @@ Uygulamada (4. aşama, 3 Aralık 2026):
 - **Taslak ekranı:**
   - "Yeniden yaz" sıradaki üreticiyle ya da seçilen üreticiyle yazar. Elle değiştirilmiş metin yeniden yazılmadan önce sorulur.
   - 150 kelimeyi geçen metin uyarı verir.
-  - Gönderim 5. aşamada gelir; o zamana kadar taslak "Kopyala" ile kopyalanıp kendi mail programından gönderilebilir.
+  - "Kopyala" taslağı panoya alır; kendi mail programından göndermek isteyen için.
 
 ### 4.7 Gönderim
 
@@ -166,10 +166,21 @@ Uygulamada (4. aşama, 3 Aralık 2026):
 - **Günlük sınır:** varsayılan 15 mail, Ayarlar'dan değişir. Ücretsiz katmanlar buna yeter: Gmail kişisel hesapta günde 500'e kadar izin verir; Claude aboneliği ve Gemini ücretsiz katmanı günde 15 mail yazımını rahat karşılar. Sınırın asıl nedeni spam sayılmamak ve hesabı korumak. Mailler arasında rastgele 1–3 dakika bekleme.
 - Aynı adrese aynı pozisyon için ikinci mail gönderilmez; program uyarır.
 
+Uygulamada (5. aşama, 3 Aralık 2026):
+- **Ayarlar → Gönderim:** Gmail adresi, uygulama şifresi, gönderen adı (boşsa Profil'deki ad), günlük sınır (1–100), imza (boşsa Profil'deki ad, telefon, GitHub, LinkedIn ve siteden kurulur). Uygulama şifresi Gemini anahtarı gibi Windows'un korumalı deposunda durur; veritabanına ve yedeğe girmez, boşlukları atılır. "Kendine deneme maili gönder" ayarı dener; "Uygulama şifresi al" Google'ın sayfasını açar.
+- **Gönder:** taslak penceresinde. Önce değişiklikler kaydedilir ve kurallar denetlenir; sorun varsa nedeni söylenir. Sonra Kimden, Kime, Konu, Ek ve bugünkü sayıyla onay sorulur. Hiçbir mail onaysız gitmez.
+- **Gönderim sırası:** onaylanan mailler sıraya girer; ilki hemen, sonrakiler bir önceki gönderimden 1–3 dakika (rastgele) sonra gider. Sıradaki taslak "Sıradan çıkar" ile, bütün sıra "Sırayı durdur" ile bırakılır; taslaklar yerinde kalır. Gmail girişi reddedilirse sıra boşaltılır. Program kapanırsa sıradakiler taslak olarak kalır.
+- **Kurallar** (sıraya alırken ve göndermeden hemen önce yeniden): Gmail ayarlı; alıcı geçerli bir adres; konu ve metin dolu; CV eki seçildiyse dosya bilgisayarda var ("Ek yok" seçilebilir); bugün giden + sıradaki < günlük sınır (hatırlatmalar dahil); aynı ilana, aynı adrese aynı pozisyon için ikinci mail yok; aynı firmaya 90 gün içinde ikinci açık başvuru yok.
+- Mail düz metin: gövde + boş satır + imza; CV ilan diline göre (taslakta değiştirilebilir) PDF olarak eklenir. Gönderilen taslak silinir, yerine Başvurularım'a kayıt düşer (gönderilen metin ve ekin adı saklanır).
+- **"Başvurdum":** alıcısı olmayan taslakta ve ilan ayrıntısında. Linkten yapılan başvuruyu kaydeder; ilanın taslağı varsa metni ön yazı olarak saklanır ve taslak silinir. Başvurulan ilan ve firmalar listede "Başvuruldu" rozetiyle görünür; ilan ayrıntısında "Taslak hazırla" yerine "Başvuruyu aç" çıkar.
+- Kendi Message-ID başlığımız yazılmıyor (mail kütüphanesi bu başlığı geçerli biçimde yazamıyor); hatırlatma aynı yazışmaya "Re: <konu>" ile bağlanır. Gmail'in verdiği kimlik 6. aşamada gelen kutusu izlenirken okunabilir.
+
 ### 4.8 Takip
 
-- Durumlar elle değiştirilir.
-- (5. aşama) Gmail gelen kutusu **IMAP ile salt okunur** izlenir: başvuru yapılan adresten cevap gelince başvuru "cevap geldi" olur ve bildirim gösterilir. Mail içerikleri programa kopyalanmaz; yalnızca "kimden, ne zaman, konu".
+- Durumlar elle değiştirilir: gönderildi · cevap geldi · görüşme · olumsuz · teklif; değiştiği tarih saklanır. Her başvuruya not yazılır.
+- **Hatırlatma:** e-postayla gönderilen başvuruya 7 gün sonrası için hatırlatma tarihi konur ("3 gün sonra", "7 gün sonra" ya da "Hatırlatma önerme" ile değişir). Tarih gelir de cevap gelmemişse (durum hâlâ "gönderildi") Başvurularım ve Özet "Hatırlatma zamanı" der. "Hatırlatma taslağı" kısa, kibar bir metni şablonla yazar (ilk mailin dilinde; konu "Re: <ilk konu>", ek yok); taslak her mail gibi onayla gönderilir ve başvuruya işlenir. Her başvuruya bir hatırlatma; linkten başvurulara hatırlatma maili yok.
+- **Özet:** bugün bulunan ilan, onay bekleyen taslak, bu hafta başvuru, cevap gelen (görüşme ve teklif sayısıyla), bugün gönderilen/sınır; zamanı gelen hatırlatmalar, bugünün en uygun 5 ilanı (başvurulanlar hariç), onay bekleyen taslaklar. Profil (ad, CV) eksikse ya da gönderim ayarlanmamışsa uyarır.
+- (6. aşama) Gmail gelen kutusu **IMAP ile salt okunur** izlenir: başvuru yapılan adresten cevap gelince başvuru "cevap geldi" olur ve bildirim gösterilir. Mail içerikleri programa kopyalanmaz; yalnızca "kimden, ne zaman, konu".
 
 ## 5. Eşleşme puanı
 
@@ -205,7 +216,7 @@ Her aşama çalışır, testli ve bir deneme listesiyle teslim edilir; onaysız 
 | **2** | İlan toplama: kaynak sağlayıcılar (uzaktan kaynaklar + Türkiye kaynakları), İlanlar ekranı, süzgeçler, "İlan ekle", eşleşme puanı. — *teslim edildi* |
 | **3** | Firma keşfi: teknopark rehberleri, Firmalar ekranı, uygunluk puanı. E-posta bulma (ilanlar ve firmalar için). — *teslim edildi* |
 | **4** | Mail yazımı (Claude Code → Gemini → şablon), Taslaklar ekranı. — *teslim edildi, deneme bekliyor* |
-| **5** | Gmail ile gönderim, günlük sınır, Başvurularım, hatırlatma taslakları, Özet ekranı. |
+| **5** | Gmail ile gönderim, günlük sınır, Başvurularım, hatırlatma taslakları, Özet ekranı. — *teslim edildi, deneme bekliyor* |
 | **6** | Gelen kutusu izleme (IMAP), Windows kurulum dosyası. |
 
 ## 9. Kapsam dışı

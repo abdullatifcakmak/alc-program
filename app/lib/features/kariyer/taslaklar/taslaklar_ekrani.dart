@@ -11,6 +11,8 @@ import '../../../core/veritabani/veritabani.dart';
 import '../../../shared/dugmeler.dart';
 import '../../../shared/hareket.dart';
 import '../../../shared/sayfa.dart';
+import '../basvurular/gonderim.dart';
+import '../basvurular/gonderim_cubugu.dart';
 import '../veri/kariyer_tablolari.dart';
 import 'taslak_diyaloglari.dart';
 import 'taslak_veri.dart';
@@ -26,6 +28,7 @@ class TaslaklarEkrani extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final liste = ref.watch(taslaklarProvider);
     final yazilan = ref.watch(taslakYaziciProvider);
+    final kuyruk = ref.watch(gonderimKuyruguProvider);
     final taslaklar = liste.value ?? const <Taslak>[];
 
     return SayfaIskeleti(
@@ -40,6 +43,7 @@ class TaslaklarEkrani extends ConsumerWidget {
         ),
       ],
       icerik: [
+        const GonderimCubugu(),
         if (yazilan.isNotEmpty)
           Row(
             children: [
@@ -69,16 +73,24 @@ class TaslaklarEkrani extends ConsumerWidget {
       ogeSayisi: taslaklar.length,
       ogeOlustur: (context, n) {
         final t = taslaklar[n];
-        return TaslakKarti(key: ValueKey(t.id), t: t, ac: () => taslakAyrintisi(context, t.id));
+        return TaslakKarti(
+          key: ValueKey(t.id),
+          t: t,
+          gonderim: kuyruk.gonderilen == t.id ? 'Gönderiliyor' : (kuyruk.sira.contains(t.id) ? 'Gönderim sırasında' : null),
+          ac: () => taslakAyrintisi(context, t.id),
+        );
       },
     );
   }
 }
 
 class TaslakKarti extends StatelessWidget {
-  const TaslakKarti({super.key, required this.t, required this.ac});
+  const TaslakKarti({super.key, required this.t, required this.ac, this.gonderim});
   final Taslak t;
   final VoidCallback ac;
+
+  /// Gönderim sırasındaysa durumu.
+  final String? gonderim;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +126,7 @@ class TaslakKarti extends StatelessWidget {
               spacing: 6,
               runSpacing: 6,
               children: [
+                if (gonderim != null) _Bilgi(simge: LucideIcons.send, metin: gonderim!, vurgulu: true),
                 t.alici.isEmpty
                     ? const _Bilgi(simge: LucideIcons.link, metin: 'Linkten başvur')
                     : _Bilgi(simge: LucideIcons.mail, metin: t.alici, vurgulu: true),

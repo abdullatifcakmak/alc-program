@@ -17,6 +17,7 @@ class MetinAlani extends StatelessWidget {
     this.satir = 1,
     this.yardim,
     this.otomatikOdak = false,
+    this.gizli = false,
   });
 
   final String etiket;
@@ -31,6 +32,9 @@ class MetinAlani extends StatelessWidget {
   final String? yardim;
   final bool otomatikOdak;
 
+  /// Şifre gibi: yazılan görünmez.
+  final bool gizli;
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -41,6 +45,9 @@ class MetinAlani extends StatelessWidget {
         controller: controller,
         validator: dogrula,
         autofocus: otomatikOdak,
+        obscureText: gizli,
+        enableSuggestions: !gizli,
+        autocorrect: !gizli,
         minLines: satir,
         maxLines: satir == 1 ? 1 : satir + 6,
         style: Yazi.govde,

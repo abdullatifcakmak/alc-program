@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../basvurular/basvuru_veri.dart';
 import '../../../core/saat.dart';
 import '../../../core/tema/olculer.dart';
 import '../../../core/tema/renkler.dart';
@@ -83,6 +84,7 @@ class _IlanlarEkraniState extends ConsumerState<IlanlarEkrani> {
     ];
 
     final dizin = ref.watch(firmaDiziniProvider);
+    final basvurulan = ref.watch(basvurulanIlanlarProvider);
 
     return SayfaIskeleti(
       baslik: 'Kariyer Masası',
@@ -103,6 +105,7 @@ class _IlanlarEkraniState extends ConsumerState<IlanlarEkrani> {
           ac: () => ilanAyrintisi(context, ref, p),
           kaynagindaAc: p.ilan.baglanti.isEmpty ? null : () => masaustu.ac(p.ilan.baglanti),
           firmaEpostasi: p.ilan.epostalar.isEmpty ? ilanFirmaEpostasi(dizin, p.ilan) : null,
+          basvuru: basvurulan[p.ilan.id],
           gizle: () async {
             final gizlenecek = !p.ilan.gizli;
             await depo.gizle(p.ilan.id, gizli: gizlenecek);

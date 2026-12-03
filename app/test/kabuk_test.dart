@@ -22,7 +22,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(u.konum, '/modul/kariyer');
-    expect(find.text('Özet 5. aşamada gelecek'), findsOneWidget);
+    expect(find.text('Bugün bulunan ilan'), findsOneWidget);
     final satir = t.widget<MenuSatiri>(find.widgetWithText(MenuSatiri, 'Kariyer Masası'));
     expect(satir.secili, isTrue);
   });

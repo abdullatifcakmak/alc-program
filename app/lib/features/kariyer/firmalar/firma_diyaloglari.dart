@@ -13,6 +13,7 @@ import '../../../shared/dugmeler.dart';
 import '../../../shared/etiket_girisi.dart';
 import '../../../shared/masaustu.dart';
 import '../../../shared/sayfa.dart';
+import '../basvurular/basvuru_veri.dart';
 import '../ilanlar/ilan_bilesenleri.dart';
 import '../ilanlar/kaynaklar/kaynaklar.dart';
 import '../taslaklar/taslak_diyaloglari.dart';
@@ -84,6 +85,7 @@ class _FirmaAyrintisiState extends ConsumerState<_FirmaAyrintisi> {
     final f = p.firma, s = p.sonuc;
     final depo = ref.read(firmaDeposuProvider);
     final masaustu = ref.read(masaustuProvider);
+    final basvuru = ref.watch(basvurulanFirmalarProvider)[f.id];
 
     Widget baslik(String m) => Padding(
       padding: const EdgeInsets.only(top: 18, bottom: 8),
@@ -201,9 +203,13 @@ class _FirmaAyrintisiState extends ConsumerState<_FirmaAyrintisi> {
               ),
           ],
           if (f.aciklama.isNotEmpty) ...[baslik('Tanıtım'), SelectableText(f.aciklama, style: Yazi.govde.copyWith(height: 1.5))],
-          if (p.durum == FirmaDurumu.ilgileniyorum) ...[
+          if (basvuru != null) ...[
             const SizedBox(height: 18),
-            Text('Açık başvuru maili taslağı 4. aşamada gelecek.', style: Yazi.yardimci),
+            Text(
+              'Bu firmaya ${DateFormat('d MMMM y', 'tr').format(basvuru.tarih)} tarihinde başvurdun '
+              '(${TaslakTuru.adindan(basvuru.tur).ad.toLowerCase()} · ${BasvuruDurumu.adindan(basvuru.durum).ad}).',
+              style: Yazi.govde.copyWith(color: Renk.ikinci),
+            ),
           ],
         ],
       ),

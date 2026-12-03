@@ -5,6 +5,7 @@ import 'package:alc_program/core/tema/renkler.dart';
 import 'package:alc_program/core/veritabani/veritabani.dart';
 import 'package:alc_program/core/veritabani/veritabani_saglayici.dart';
 import 'package:alc_program/core/yedek/yedek.dart';
+import 'package:alc_program/features/kariyer/basvurular/basvuru_veri.dart';
 import 'package:alc_program/features/kariyer/firmalar/firma_veri.dart';
 import 'package:alc_program/features/kariyer/ilanlar/ilan_veri.dart';
 import 'package:alc_program/features/kariyer/ilanlar/kaynaklar/kaynak_temeli.dart';
@@ -154,6 +155,7 @@ void main() {
     await servis().yedekAl(yedek);
     final d = sql.sqlite3.open(yedek)
       ..execute('DROP TABLE kariyer_taslak')
+      ..execute('DROP TABLE kariyer_basvuru')
       ..userVersion = 3;
     d.close();
 
@@ -176,6 +178,7 @@ void main() {
     final d = sql.sqlite3.open(yedek)
       ..execute('DROP TABLE kariyer_firma')
       ..execute('DROP TABLE kariyer_taslak')
+      ..execute('DROP TABLE kariyer_basvuru')
       ..userVersion = 2;
     d.close();
     expect(YedekServisi.yedegiDenetle(yedek), isNull);
@@ -190,6 +193,35 @@ void main() {
     expect(surum.data.values.first, Veritabani.semaSurumu);
   });
 
+  test('4. sürümden (başvurulardan önce) alınmış yedek geri yüklenir; taslaklar kalır, başvuru tablosu eklenir', () async {
+    await TaslakDeposu(db(), DateTime.now).ekle(
+      KariyerTaslaklariCompanion.insert(tur: 'ilan', konu: const Value('Eski taslak'), olusturma: DateTime(0), guncelleme: DateTime(0)),
+    );
+    final yedek = p.join(klasor.path, 'v4.sqlite');
+    await servis().yedekAl(yedek);
+    final d = sql.sqlite3.open(yedek)
+      ..execute('DROP TABLE kariyer_basvuru')
+      ..execute('ALTER TABLE kariyer_taslak DROP COLUMN basvuru_id')
+      ..userVersion = 4;
+    d.close();
+    expect(YedekServisi.yedegiDenetle(yedek), isNull);
+
+    await servis().geriYukle(yedek);
+
+    final taslaklar = TaslakDeposu(db(), DateTime.now);
+    final eski = (await taslaklar.tumu()).single;
+    expect((eski.konu, eski.basvuruId), ('Eski taslak', null));
+    final simdi = DateTime(2026, 12, 3);
+    final id = await BasvuruDeposu(db(), () => simdi).ekle(
+      KariyerBasvurulariCompanion.insert(tur: 'ilan', yontem: 'eposta', konu: const Value('Başvuru'), tarih: simdi, durumTarihi: simdi),
+    );
+    await taslaklar.ekle(
+      KariyerTaslaklariCompanion.insert(tur: 'hatirlatma', basvuruId: Value(id), olusturma: DateTime(0), guncelleme: DateTime(0)),
+    );
+    expect((await taslaklar.hatirlatmaTaslagi(id))?.tur, 'hatirlatma');
+    final surum = await db().customSelect('PRAGMA user_version').getSingle();
+    expect(surum.data.values.first, Veritabani.semaSurumu);
+  });
 }
 
 /// İlk sürümün (0.1.0) şeması: ilan tabloları yok.

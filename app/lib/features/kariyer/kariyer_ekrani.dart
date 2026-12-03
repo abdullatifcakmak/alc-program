@@ -5,43 +5,30 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/tema/olculer.dart';
 import '../../core/tema/renkler.dart';
 import '../../core/tema/yazi.dart';
-import '../../shared/dugmeler.dart';
 import '../../shared/hareket.dart';
 import '../../shared/sayfa.dart';
+import 'basvurular/basvurular_ekrani.dart';
 import 'firmalar/firmalar_ekrani.dart';
 import 'ilanlar/ilanlar_ekrani.dart';
 import 'kariyer_ayarlari.dart';
+import 'ozet/ozet_ekrani.dart';
 import 'profil/profil_ekrani.dart';
 import 'taslaklar/taslaklar_ekrani.dart';
 
-/// Kariyer Masası'nın ekranları (bölüm 4.2). Hazır olmayanlar hangi aşamada geleceğini söyler.
+/// Kariyer Masası'nın ekranları (bölüm 4.2).
 enum KariyerSekmesi {
-  ozet(
-    'Özet',
-    LucideIcons.layoutDashboard,
-    5,
-    'Bugün bulunan ilanlar, onay bekleyen taslaklar, bu hafta gönderilenler ve cevap gelenler burada özetlenecek.',
-  ),
-  ilanlar('İlanlar', LucideIcons.listChecks, null, ''),
-  taslaklar('Taslaklar', LucideIcons.fileText, null, ''),
-  basvurular(
-    'Başvurularım',
-    LucideIcons.send,
-    5,
-    'Gönderilen her başvuru ve durumu (gönderildi, cevap geldi, görüşme, olumsuz, teklif), notlar ve hatırlatma taslakları.',
-  ),
-  firmalar('Firmalar', LucideIcons.building2, null, ''),
-  profil('Profil', LucideIcons.user, null, ''),
-  ayarlar('Ayarlar', LucideIcons.settings, null, '');
+  ozet('Özet', LucideIcons.layoutDashboard),
+  ilanlar('İlanlar', LucideIcons.listChecks),
+  taslaklar('Taslaklar', LucideIcons.fileText),
+  basvurular('Başvurularım', LucideIcons.send),
+  firmalar('Firmalar', LucideIcons.building2),
+  profil('Profil', LucideIcons.user),
+  ayarlar('Ayarlar', LucideIcons.settings);
 
-  const KariyerSekmesi(this.ad, this.simge, this.asama, this.gelecek);
+  const KariyerSekmesi(this.ad, this.simge);
 
   final String ad;
   final IconData simge;
-
-  /// Hazır değilse geleceği aşama (docs/PROJE_BRIFI.md bölüm 8).
-  final int? asama;
-  final String gelecek;
 
   static KariyerSekmesi adindan(String? ad) => values.where((s) => s.name == ad).firstOrNull ?? ozet;
 }
@@ -61,12 +48,9 @@ class KariyerEkrani extends StatelessWidget {
       KariyerSekmesi.ilanlar => IlanlarEkrani(ustBolum: cubuk),
       KariyerSekmesi.firmalar => FirmalarEkrani(ustBolum: cubuk),
       KariyerSekmesi.taslaklar => TaslaklarEkrani(ustBolum: cubuk),
+      KariyerSekmesi.basvurular => BasvurularEkrani(ustBolum: cubuk),
+      KariyerSekmesi.ozet => OzetEkrani(ustBolum: cubuk),
       KariyerSekmesi.ayarlar => SayfaIskeleti(baslik: baslik, ustBolum: cubuk, icerik: const [KariyerAyarlari()]),
-      _ => SayfaIskeleti(
-        baslik: baslik,
-        ustBolum: cubuk,
-        icerik: [YakindaKarti(sekme: sekme)],
-      ),
     };
   }
 }
@@ -140,50 +124,6 @@ class _Sekme extends StatelessWidget {
           ),
         );
       },
-    ),
-  );
-}
-
-/// Henüz yapılmamış bölüm: ne olacağı ve hangi aşamada geleceği.
-class YakindaKarti extends StatelessWidget {
-  const YakindaKarti({super.key, required this.sekme});
-  final KariyerSekmesi sekme;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(36),
-    decoration: BoxDecoration(
-      color: Renk.yuzey,
-      borderRadius: BorderRadius.circular(Olcu.kartKosesi),
-      border: Border.all(color: Renk.cizgi),
-    ),
-    child: Column(
-      children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(color: Renk.vurgu.withValues(alpha: 0.14), shape: BoxShape.circle),
-          child: Icon(sekme.simge, size: 24, color: Renk.vurgu),
-        ),
-        const SizedBox(height: 16),
-        Text('${sekme.ad} ${sekme.asama}. aşamada gelecek', style: Yazi.kartBasligi, textAlign: TextAlign.center),
-        const SizedBox(height: 8),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: Text(
-            sekme.gelecek,
-            style: Yazi.govde.copyWith(color: Renk.soluk),
-            textAlign: TextAlign.center,
-          ),
-        ),
-        const SizedBox(height: 22),
-        Dugme(
-          metin: 'Profili düzenle',
-          simge: LucideIcons.user,
-          tur: DugmeTuru.ikincil,
-          onPressed: () => context.go('/modul/kariyer?sekme=profil'),
-        ),
-      ],
     ),
   );
 }

@@ -17,8 +17,8 @@ Kendi işlerim için yazdığım Windows masaüstü programı. Program bir kabuk
 | 2 | İlan toplama (7 kaynak), İlanlar ekranı, süzgeçler, "İlan ekle", eşleşme puanı | Tamam |
 | 3 | Firma keşfi (5 teknopark rehberi), Firmalar ekranı, uygunluk puanı, e-posta bulma | Tamam |
 | 4 | Mail yazımı (Claude Code → Gemini → şablon), Taslaklar ekranı, açık başvuru taslakları | Tamam |
-| 5 | Gmail ile gönderim, başvuru takibi | Sırada |
-| 6 | Gelen kutusu izleme, kurulum dosyası | |
+| 5 | Gmail ile gönderim (onay, günlük sınır, sıra), Başvurularım, hatırlatma taslakları, Özet | Tamam |
+| 6 | Gelen kutusu izleme, kurulum dosyası | Sırada |
 
 ## Çalıştırma
 

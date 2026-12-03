@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../basvurular/basvuru_veri.dart';
 import '../../../core/tema/olculer.dart';
 import '../../../core/tema/renkler.dart';
 import '../../../core/tema/yazi.dart';
@@ -33,6 +34,7 @@ class FirmalarEkrani extends ConsumerWidget {
     final firmalar = liste.value ?? const <PuanliFirma>[];
     final depo = ref.read(firmaDeposuProvider);
     final masaustu = ref.read(masaustuProvider);
+    final basvurulan = ref.watch(basvurulanFirmalarProvider);
 
     Future<void> tara() async {
       final ozet = await ref.read(firmaTaramaProvider.notifier).tara();
@@ -84,6 +86,7 @@ class FirmalarEkrani extends ConsumerWidget {
           key: ValueKey(p.firma.id),
           p: p,
           ac: () => firmaAyrintisi(context, p.firma.id),
+          basvuru: basvurulan[p.firma.id],
           siteyiAc: p.firma.webSitesi.isEmpty ? null : () => masaustu.ac(p.firma.webSitesi),
           durumDegistir: (d) async {
             final onceki = p.durum;
