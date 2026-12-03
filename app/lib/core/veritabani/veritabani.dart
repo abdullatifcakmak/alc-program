@@ -40,7 +40,7 @@ class MetinListesi extends TypeConverter<List<String>, String> {
 ///
 /// Yeni bir modülün tabloları `features/<modul>/veri/` içinde tanımlanır ve aşağıdaki
 /// listeye eklenir; şema değişince [schemaVersion] artırılıp [migration]'a adım yazılır.
-@DriftDatabase(tables: [Ayarlar, KariyerProfili, KariyerBecerileri, KariyerProjeleri, KariyerIlanlari, KariyerKaynaklari])
+@DriftDatabase(tables: [Ayarlar, KariyerProfili, KariyerBecerileri, KariyerProjeleri, KariyerIlanlari, KariyerKaynaklari, KariyerFirmalari])
 class Veritabani extends _$Veritabani {
   Veritabani(super.e);
 
@@ -51,8 +51,8 @@ class Veritabani extends _$Veritabani {
   factory Veritabani.bellekte() => Veritabani(NativeDatabase.memory());
 
   /// Geri yüklenen bir yedeğin bu sürümle açılabilmesi için en fazla bu şema sürümünde olması gerekir.
-  /// 1: kabuk ve profil · 2: ilanlar ve kaynaklar.
-  static const semaSurumu = 2;
+  /// 1: kabuk ve profil · 2: ilanlar ve kaynaklar · 3: firmalar.
+  static const semaSurumu = 3;
 
   /// Geri yüklenen dosyada bulunması gereken tablolar.
   static const zorunluTablolar = ['ayarlar', 'kariyer_profil'];
@@ -71,6 +71,7 @@ class Veritabani extends _$Veritabani {
         await m.createTable(kariyerIlanlari);
         await m.createTable(kariyerKaynaklari);
       }
+      if (eski < 3) await m.createTable(kariyerFirmalari);
     },
   );
 

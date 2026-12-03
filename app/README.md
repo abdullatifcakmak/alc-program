@@ -21,12 +21,20 @@ flutter build windows --release                  # program: build\windows\x64\ru
 - `lib/core/yedek/`: yedek alma ve geri yükleme.
 - `lib/features/<modul>/`: her modül kendi klasöründe.
 - `lib/features/kariyer/ilanlar/`: ilan toplama. `kaynaklar/` içinde her site bir sınıf (`IlanKaynagi`); `tarama.dart` zamanı gelen kaynakları tarar, `eslesme.dart` puanı hesaplar.
+- `lib/features/kariyer/firmalar/`: firma keşfi. `firma_rehberleri.dart` teknopark rehberleri, `site_inceleme.dart` firma sitesinden e-posta, teknoloji ve kariyer sayfası, `firma_puani.dart` uygunluk puanı, `firma_tarama.dart` rehber ve site taraması.
+- `lib/features/kariyer/otomatik_tarama.dart`: program açıkken 6 saatte bir önce ilan, sonra firma taraması.
 
 ## Yeni ilan kaynağı eklemek
 
 1. `lib/features/kariyer/ilanlar/kaynaklar/` içinde `IlanKaynagi`'ndan bir sınıf yaz: `kimlik`, `ad`, `aciklama`, `enAzAralik` (sitenin izin verdiği en kısa tarama aralığı) ve `getir`.
 2. İstekleri `sayfaGetir` ile yap (programın adını User-Agent'ta söyler); birden çok sayfa okuyorsan aralarında `nazikBekle` çağır. Giriş isteyen ya da bot korumalı sayfalar taranmaz.
 3. `kaynaklar.dart`'taki `tumKaynaklar` listesine bir satır ekle; çözümleyiciye uydurma örnek yanıtla test yaz (`test/kaynak_test.dart`).
+
+## Yeni firma rehberi eklemek
+
+1. `lib/features/kariyer/firmalar/firma_rehberleri.dart` içinde `FirmaRehberi`'nden bir sınıf yaz: `kimlik` (`rehber_` ile başlasın), `ad`, `aciklama`, `sehir` ve `getir`. Liste web sitesini vermiyorsa `siteyiBul` ile firmanın rehberdeki ayrıntısından bul.
+2. Sayfaları `sayfaGetir` ile oku, sayfalar arasında `nazikBekle` çağır. Bot korumalı ya da `robots.txt`'te yasaklı rehber eklenmez.
+3. `tumRehberler` listesine bir satır ekle; çözümleyiciye uydurma örnek sayfayla test yaz (`test/firma_test.dart`).
 
 ## Yeni modül eklemek
 

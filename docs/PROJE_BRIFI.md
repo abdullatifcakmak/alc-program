@@ -1,7 +1,7 @@
 # ALC Software · Proje Brifi
 
-> Durum: **onaylandı (2 Aralık 2026).** 1. ve 2. aşamalar teslim edildi, deneme bekliyor.
-> Son güncelleme: 2 Aralık 2026
+> Durum: **onaylandı (2 Aralık 2026).** 1., 2. ve 3. aşamalar teslim edildi; 3. aşama deneme bekliyor.
+> Son güncelleme: 3 Aralık 2026
 
 ## 1. Amaç
 
@@ -81,6 +81,12 @@ Sırasıyla:
 
 Bulunan her adresin **nereden bulunduğu** gösterilir (sayfa linki). Tahmin edilen (sitede görünmeyen) adres kullanılmaz.
 
+Uygulamada (3. aşama):
+- Sitede ana sayfa ile en uygun kariyer ve iletişim bağlantısı okunur (aynı alan adında, en fazla 3 sayfa, aralarında bekleme). `robots.txt`'in yasakladığı sayfaya girilmez.
+- Düz yazılan, `mailto:` bağlantısındaki, `[at]` / `(dot)` ile gizlenen ve Cloudflare'in gizlediği adresler bulunur.
+- Yalnızca kariyer adresleri (ik, kariyer, hr, careers, jobs, cv, basvuru…) ve genel adresler (info, iletisim, contact, hello…) saklanır. Kişi adresleri (ad.soyad@) ve satış/destek adresleri saklanmaz.
+- İlanın metninde adres yoksa ilanın firması Firmalar listesinde aranır; firmanın sitesinde adres bulunduysa ilanda o gösterilir ("Firmanın sitesinde · kariyer adresi"). İkisi de yoksa ilan "Linkten başvur" olarak işaretlenir. İlanlar'daki "E-postası olan" süzgeci iki yolu da sayar.
+
 ### 4.5 Firma keşfi ve açık başvuru
 
 Program yalnızca ilan beklemez; **yazılım firmalarını kendisi araştırır** ve proje sahibine uygun olanları önerir. Türkiye'de genç geliştiriciler için açık başvuru işe yarıyor.
@@ -91,6 +97,29 @@ Program yalnızca ilan beklemez; **yazılım firmalarını kendisi araştırır*
 - Proje sahibi firmayı "ilgileniyorum" ya da "geç" diye işaretler; ilgilenilen firmaya "açık başvuru" maili taslağı hazırlanır.
 - **Aynı firmaya 90 gün içinde ikinci kez açık başvuru gönderilmez.**
 - Rehberler yavaş ve az istekle taranır (sayfa başına bekleme); sonuçlar veritabanında saklanır, her seferinde yeniden taranmaz.
+
+**Rehberler** (3 Aralık 2026'da denendi):
+
+| Rehber | Ne veriyor | Not |
+|---|---|---|
+| ODTÜ Teknokent | ~390 firma, ad + web sitesi | Sitenin kendi liste dosyası |
+| Bilkent Cyberpark | ~310 firma, ad + sektör + site | Yazılım dışı sektörler alınmaz |
+| Hacettepe Teknokent | Bilgisayar ve iletişim teknolojileri bölümü (~45) | Site, ayrıntı sayfasından ya da kurumsal e-postanın alan adından |
+| İTÜ ARI Teknokent | ~300 yazılım/bilişim firması, ad + sektör | Site, firmanın ayrıntısından (inceleme sırasında) |
+| Yıldız Teknopark | ~680 firma, ad + site | |
+| Teknopark İstanbul | — | Programların okumasına izin vermiyor (403); aşılmaz, firma "Firma ekle" ile eklenir |
+
+**Kararlar (3. aşama):**
+- Rehberler ayda bir okunur. Firma siteleri her taramada **25'er** incelenir. Önce ilgilenilen firmalar, sonra ilanı olanlar, sonra adı ya da sektörü yazılım diyenler incelenir. İncelenen site 60 gün sonra yeniden incelenir.
+- Program açıkken 6 saatte bir önce ilan, sonra firma taraması yapılır. Firmalar ekranındaki "Tara" da aynı işi yapar. Tek firma için "Siteyi incele" vardır.
+- Aynı firma (aynı alan adı ya da aynı ad) iki rehberde geçerse tek kayıt olur.
+- Türkiye ilanlarındaki (LinkedIn, eleman.net, elle eklenen) firmalar listeye eklenir. Sitesi bilinmiyorsa firmanın ayrıntısından elle girilir.
+- **Uygunluk puanı:**
+  - Becerilerin sitede geçmesi %50 (en az üç beceri üzerinden).
+  - Yazılım geliştirdiği %30.
+  - Açık ilanı ya da kariyer sayfasında pozisyonu %20.
+  - Şehir değiştirmeye kapalıysan ve firma seçtiğin şehirlerde değilse puan %40 düşer.
+- "Geç" denen firma listeden çıkar ("Geri al" ve "Durum: Geçildi" süzgeci ile görünür) ve sitesi incelenmez.
 
 ### 4.6 Mail yazımı (ücretsiz, en kaliteli)
 
@@ -145,8 +174,8 @@ Her aşama çalışır, testli ve bir deneme listesiyle teslim edilir; onaysız 
 |---|---|
 | **0** | CV güncellemesi (TR + EN) — *hazır* (depoda değil) |
 | **1** | ALC Software kabuğu: tema ve paletler, pencere çubuğu, ana sayfa, sol menü, modül sözleşmesi, ayarlar, yerel veritabanı, yedek. Kariyer Masası iskeleti + **Profil** ekranı. — *teslim edildi* (kod: `app/`) |
-| **2** | İlan toplama: kaynak sağlayıcılar (uzaktan kaynaklar + Türkiye kaynakları), İlanlar ekranı, süzgeçler, "İlan ekle", eşleşme puanı. — *teslim edildi, deneme bekliyor* |
-| **3** | Firma keşfi: teknopark rehberleri, Firmalar ekranı, uygunluk puanı. E-posta bulma (ilanlar ve firmalar için). |
+| **2** | İlan toplama: kaynak sağlayıcılar (uzaktan kaynaklar + Türkiye kaynakları), İlanlar ekranı, süzgeçler, "İlan ekle", eşleşme puanı. — *teslim edildi* |
+| **3** | Firma keşfi: teknopark rehberleri, Firmalar ekranı, uygunluk puanı. E-posta bulma (ilanlar ve firmalar için). — *teslim edildi, deneme bekliyor* |
 | **4** | Mail yazımı (Claude Code → Gemini → şablon), Taslaklar ekranı. |
 | **5** | Gmail ile gönderim, günlük sınır, Başvurularım, hatırlatma taslakları, Özet ekranı. |
 | **6** | Gelen kutusu izleme (IMAP), Windows kurulum dosyası. |

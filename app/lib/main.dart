@@ -13,7 +13,7 @@ import 'core/tema/renkler.dart';
 import 'core/tema/tema.dart';
 import 'core/veritabani/veritabani_saglayici.dart';
 import 'core/yonlendirme/router.dart';
-import 'features/kariyer/ilanlar/tarama.dart';
+import 'features/kariyer/otomatik_tarama.dart';
 import 'shared/logo.dart';
 import 'shared/pencere_cubugu.dart';
 
@@ -34,7 +34,7 @@ Future<void> main() async {
   Renk.palet = kapsayici.read(paletProvider).palet;
 
   if (Platform.isWindows) await pencereyiHazirla();
-  // İlan kaynakları açılışta ve açık kaldıkça 6 saatte bir taranır.
+  // İlan kaynakları ve firmalar açılışta ve açık kaldıkça 6 saatte bir taranır.
   kapsayici.listen(otomatikTaramaProvider, (_, _) {});
   runApp(UncontrolledProviderScope(container: kapsayici, child: const AlcUygulamasi()));
 }

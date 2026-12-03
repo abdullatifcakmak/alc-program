@@ -5,7 +5,9 @@ import 'package:alc_program/core/tema/renkler.dart';
 import 'package:alc_program/core/veritabani/veritabani.dart';
 import 'package:alc_program/core/veritabani/veritabani_saglayici.dart';
 import 'package:alc_program/core/yedek/yedek.dart';
+import 'package:alc_program/features/kariyer/firmalar/firma_veri.dart';
 import 'package:alc_program/features/kariyer/ilanlar/ilan_veri.dart';
+import 'package:alc_program/features/kariyer/ilanlar/kaynaklar/kaynak_temeli.dart';
 import 'package:alc_program/features/kariyer/profil/profil_veri.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -140,6 +142,27 @@ void main() {
     expect(await depo.tumu(), isEmpty);
     await depo.kaynagiAc('remotive', false);
     expect((await depo.kaynakDurumlariniGetir()).single.acik, isFalse);
+    final surum = await db().customSelect('PRAGMA user_version').getSingle();
+    expect(surum.data.values.first, Veritabani.semaSurumu);
+    expect(await FirmaDeposu(db(), DateTime.now).tumu(), isEmpty);
+  });
+
+  test('2. sürümden (firmalardan önce) alınmış yedek geri yüklenir; ilanlar kalır, firma tablosu eklenir', () async {
+    await IlanDeposu(db(), DateTime.now).kaydet('remotive', const [HamIlan(kaynakIlanId: '1', baslik: 'Flutter Developer')]);
+    final yedek = p.join(klasor.path, 'v2.sqlite');
+    await servis().yedekAl(yedek);
+    final d = sql.sqlite3.open(yedek)
+      ..execute('DROP TABLE kariyer_firma')
+      ..userVersion = 2;
+    d.close();
+    expect(YedekServisi.yedegiDenetle(yedek), isNull);
+
+    await servis().geriYukle(yedek);
+
+    expect((await IlanDeposu(db(), DateTime.now).tumu()).single.baslik, 'Flutter Developer');
+    final firmalar = FirmaDeposu(db(), DateTime.now);
+    await firmalar.elleEkle(ad: 'Acme', webSitesi: 'acme.io');
+    expect((await firmalar.tumu()).single.alanAdi, 'acme.io');
     final surum = await db().customSelect('PRAGMA user_version').getSingle();
     expect(surum.data.values.first, Veritabani.semaSurumu);
   });

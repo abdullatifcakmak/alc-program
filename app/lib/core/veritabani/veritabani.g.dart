@@ -3132,6 +3132,1082 @@ class KariyerKaynaklariCompanion extends UpdateCompanion<KaynakDurumu> {
   }
 }
 
+class $KariyerFirmalariTable extends KariyerFirmalari
+    with TableInfo<$KariyerFirmalariTable, Firma> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KariyerFirmalariTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _adMeta = const VerificationMeta('ad');
+  @override
+  late final GeneratedColumn<String> ad = GeneratedColumn<String>(
+    'ad',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _normalAdMeta = const VerificationMeta(
+    'normalAd',
+  );
+  @override
+  late final GeneratedColumn<String> normalAd = GeneratedColumn<String>(
+    'normal_ad',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _webSitesiMeta = const VerificationMeta(
+    'webSitesi',
+  );
+  @override
+  late final GeneratedColumn<String> webSitesi = GeneratedColumn<String>(
+    'web_sitesi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _alanAdiMeta = const VerificationMeta(
+    'alanAdi',
+  );
+  @override
+  late final GeneratedColumn<String> alanAdi = GeneratedColumn<String>(
+    'alan_adi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _sehirMeta = const VerificationMeta('sehir');
+  @override
+  late final GeneratedColumn<String> sehir = GeneratedColumn<String>(
+    'sehir',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _sektorMeta = const VerificationMeta('sektor');
+  @override
+  late final GeneratedColumn<String> sektor = GeneratedColumn<String>(
+    'sektor',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _aciklamaMeta = const VerificationMeta(
+    'aciklama',
+  );
+  @override
+  late final GeneratedColumn<String> aciklama = GeneratedColumn<String>(
+    'aciklama',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> kaynaklar =
+      GeneratedColumn<String>(
+        'kaynaklar',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<String>>($KariyerFirmalariTable.$converterkaynaklar);
+  static const VerificationMeta _rehberAyrintisiMeta = const VerificationMeta(
+    'rehberAyrintisi',
+  );
+  @override
+  late final GeneratedColumn<String> rehberAyrintisi = GeneratedColumn<String>(
+    'rehber_ayrintisi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _durumMeta = const VerificationMeta('durum');
+  @override
+  late final GeneratedColumn<String> durum = GeneratedColumn<String>(
+    'durum',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('yeni'),
+  );
+  static const VerificationMeta _eklenmeTarihiMeta = const VerificationMeta(
+    'eklenmeTarihi',
+  );
+  @override
+  late final GeneratedColumn<DateTime> eklenmeTarihi =
+      GeneratedColumn<DateTime>(
+        'eklenme_tarihi',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _incelemeTarihiMeta = const VerificationMeta(
+    'incelemeTarihi',
+  );
+  @override
+  late final GeneratedColumn<DateTime> incelemeTarihi =
+      GeneratedColumn<DateTime>(
+        'inceleme_tarihi',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _incelemeHatasiMeta = const VerificationMeta(
+    'incelemeHatasi',
+  );
+  @override
+  late final GeneratedColumn<String> incelemeHatasi = GeneratedColumn<String>(
+    'inceleme_hatasi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<FirmaEpostasi>, String>
+  epostalar =
+      GeneratedColumn<String>(
+        'epostalar',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<FirmaEpostasi>>(
+        $KariyerFirmalariTable.$converterepostalar,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+  teknolojiler = GeneratedColumn<String>(
+    'teknolojiler',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  ).withConverter<List<String>>($KariyerFirmalariTable.$converterteknolojiler);
+  static const VerificationMeta _yazilimFirmasiMeta = const VerificationMeta(
+    'yazilimFirmasi',
+  );
+  @override
+  late final GeneratedColumn<bool> yazilimFirmasi = GeneratedColumn<bool>(
+    'yazilim_firmasi',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("yazilim_firmasi" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _kariyerSayfasiMeta = const VerificationMeta(
+    'kariyerSayfasi',
+  );
+  @override
+  late final GeneratedColumn<String> kariyerSayfasi = GeneratedColumn<String>(
+    'kariyer_sayfasi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _acikPozisyonMeta = const VerificationMeta(
+    'acikPozisyon',
+  );
+  @override
+  late final GeneratedColumn<bool> acikPozisyon = GeneratedColumn<bool>(
+    'acik_pozisyon',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("acik_pozisyon" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ad,
+    normalAd,
+    webSitesi,
+    alanAdi,
+    sehir,
+    sektor,
+    aciklama,
+    kaynaklar,
+    rehberAyrintisi,
+    durum,
+    eklenmeTarihi,
+    incelemeTarihi,
+    incelemeHatasi,
+    epostalar,
+    teknolojiler,
+    yazilimFirmasi,
+    kariyerSayfasi,
+    acikPozisyon,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'kariyer_firma';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Firma> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('ad')) {
+      context.handle(_adMeta, ad.isAcceptableOrUnknown(data['ad']!, _adMeta));
+    } else if (isInserting) {
+      context.missing(_adMeta);
+    }
+    if (data.containsKey('normal_ad')) {
+      context.handle(
+        _normalAdMeta,
+        normalAd.isAcceptableOrUnknown(data['normal_ad']!, _normalAdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_normalAdMeta);
+    }
+    if (data.containsKey('web_sitesi')) {
+      context.handle(
+        _webSitesiMeta,
+        webSitesi.isAcceptableOrUnknown(data['web_sitesi']!, _webSitesiMeta),
+      );
+    }
+    if (data.containsKey('alan_adi')) {
+      context.handle(
+        _alanAdiMeta,
+        alanAdi.isAcceptableOrUnknown(data['alan_adi']!, _alanAdiMeta),
+      );
+    }
+    if (data.containsKey('sehir')) {
+      context.handle(
+        _sehirMeta,
+        sehir.isAcceptableOrUnknown(data['sehir']!, _sehirMeta),
+      );
+    }
+    if (data.containsKey('sektor')) {
+      context.handle(
+        _sektorMeta,
+        sektor.isAcceptableOrUnknown(data['sektor']!, _sektorMeta),
+      );
+    }
+    if (data.containsKey('aciklama')) {
+      context.handle(
+        _aciklamaMeta,
+        aciklama.isAcceptableOrUnknown(data['aciklama']!, _aciklamaMeta),
+      );
+    }
+    if (data.containsKey('rehber_ayrintisi')) {
+      context.handle(
+        _rehberAyrintisiMeta,
+        rehberAyrintisi.isAcceptableOrUnknown(
+          data['rehber_ayrintisi']!,
+          _rehberAyrintisiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('durum')) {
+      context.handle(
+        _durumMeta,
+        durum.isAcceptableOrUnknown(data['durum']!, _durumMeta),
+      );
+    }
+    if (data.containsKey('eklenme_tarihi')) {
+      context.handle(
+        _eklenmeTarihiMeta,
+        eklenmeTarihi.isAcceptableOrUnknown(
+          data['eklenme_tarihi']!,
+          _eklenmeTarihiMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_eklenmeTarihiMeta);
+    }
+    if (data.containsKey('inceleme_tarihi')) {
+      context.handle(
+        _incelemeTarihiMeta,
+        incelemeTarihi.isAcceptableOrUnknown(
+          data['inceleme_tarihi']!,
+          _incelemeTarihiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('inceleme_hatasi')) {
+      context.handle(
+        _incelemeHatasiMeta,
+        incelemeHatasi.isAcceptableOrUnknown(
+          data['inceleme_hatasi']!,
+          _incelemeHatasiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('yazilim_firmasi')) {
+      context.handle(
+        _yazilimFirmasiMeta,
+        yazilimFirmasi.isAcceptableOrUnknown(
+          data['yazilim_firmasi']!,
+          _yazilimFirmasiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('kariyer_sayfasi')) {
+      context.handle(
+        _kariyerSayfasiMeta,
+        kariyerSayfasi.isAcceptableOrUnknown(
+          data['kariyer_sayfasi']!,
+          _kariyerSayfasiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('acik_pozisyon')) {
+      context.handle(
+        _acikPozisyonMeta,
+        acikPozisyon.isAcceptableOrUnknown(
+          data['acik_pozisyon']!,
+          _acikPozisyonMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Firma map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Firma(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      ad: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ad'],
+      )!,
+      normalAd: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}normal_ad'],
+      )!,
+      webSitesi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}web_sitesi'],
+      )!,
+      alanAdi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alan_adi'],
+      )!,
+      sehir: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sehir'],
+      )!,
+      sektor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sektor'],
+      )!,
+      aciklama: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aciklama'],
+      )!,
+      kaynaklar: $KariyerFirmalariTable.$converterkaynaklar.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kaynaklar'],
+        )!,
+      ),
+      rehberAyrintisi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rehber_ayrintisi'],
+      )!,
+      durum: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}durum'],
+      )!,
+      eklenmeTarihi: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}eklenme_tarihi'],
+      )!,
+      incelemeTarihi: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}inceleme_tarihi'],
+      ),
+      incelemeHatasi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}inceleme_hatasi'],
+      )!,
+      epostalar: $KariyerFirmalariTable.$converterepostalar.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}epostalar'],
+        )!,
+      ),
+      teknolojiler: $KariyerFirmalariTable.$converterteknolojiler.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}teknolojiler'],
+        )!,
+      ),
+      yazilimFirmasi: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}yazilim_firmasi'],
+      ),
+      kariyerSayfasi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kariyer_sayfasi'],
+      )!,
+      acikPozisyon: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}acik_pozisyon'],
+      )!,
+    );
+  }
+
+  @override
+  $KariyerFirmalariTable createAlias(String alias) {
+    return $KariyerFirmalariTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<List<String>, String> $converterkaynaklar =
+      const MetinListesi();
+  static TypeConverter<List<FirmaEpostasi>, String> $converterepostalar =
+      const EpostaListesi();
+  static TypeConverter<List<String>, String> $converterteknolojiler =
+      const MetinListesi();
+}
+
+class Firma extends DataClass implements Insertable<Firma> {
+  final int id;
+  final String ad;
+
+  /// Aynı firmayı bulmak için sadeleştirilmiş ad ("alfa trend teknoloji").
+  final String normalAd;
+
+  /// "https://alfatrend.com.tr" biçiminde; bilinmiyorsa boş.
+  final String webSitesi;
+
+  /// "alfatrend.com.tr"; aynı firmayı bulmak için.
+  final String alanAdi;
+  final String sehir;
+  final String sektor;
+
+  /// Rehberdeki ya da sitedeki kısa tanıtım (düz metin).
+  final String aciklama;
+
+  /// Firmanın bulunduğu yerler: rehber kimlikleri, `ilan`, `elle`.
+  final List<String> kaynaklar;
+
+  /// Rehberdeki ayrıntı adresi ya da numarası (web sitesi orada yazıyorsa).
+  final String rehberAyrintisi;
+
+  /// [FirmaDurumu] adı.
+  final String durum;
+  final DateTime eklenmeTarihi;
+
+  /// Sitesi en son ne zaman incelendi; hiç incelenmediyse boş.
+  final DateTime? incelemeTarihi;
+  final String incelemeHatasi;
+  final List<FirmaEpostasi> epostalar;
+
+  /// Sitesinde geçen teknolojiler.
+  final List<String> teknolojiler;
+
+  /// Sitesinden anlaşılan: yazılım geliştiriyor mu? Bilinmiyorsa boş.
+  final bool? yazilimFirmasi;
+  final String kariyerSayfasi;
+
+  /// Kariyer sayfasında açık pozisyon belirtisi var mı.
+  final bool acikPozisyon;
+  const Firma({
+    required this.id,
+    required this.ad,
+    required this.normalAd,
+    required this.webSitesi,
+    required this.alanAdi,
+    required this.sehir,
+    required this.sektor,
+    required this.aciklama,
+    required this.kaynaklar,
+    required this.rehberAyrintisi,
+    required this.durum,
+    required this.eklenmeTarihi,
+    this.incelemeTarihi,
+    required this.incelemeHatasi,
+    required this.epostalar,
+    required this.teknolojiler,
+    this.yazilimFirmasi,
+    required this.kariyerSayfasi,
+    required this.acikPozisyon,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['ad'] = Variable<String>(ad);
+    map['normal_ad'] = Variable<String>(normalAd);
+    map['web_sitesi'] = Variable<String>(webSitesi);
+    map['alan_adi'] = Variable<String>(alanAdi);
+    map['sehir'] = Variable<String>(sehir);
+    map['sektor'] = Variable<String>(sektor);
+    map['aciklama'] = Variable<String>(aciklama);
+    {
+      map['kaynaklar'] = Variable<String>(
+        $KariyerFirmalariTable.$converterkaynaklar.toSql(kaynaklar),
+      );
+    }
+    map['rehber_ayrintisi'] = Variable<String>(rehberAyrintisi);
+    map['durum'] = Variable<String>(durum);
+    map['eklenme_tarihi'] = Variable<DateTime>(eklenmeTarihi);
+    if (!nullToAbsent || incelemeTarihi != null) {
+      map['inceleme_tarihi'] = Variable<DateTime>(incelemeTarihi);
+    }
+    map['inceleme_hatasi'] = Variable<String>(incelemeHatasi);
+    {
+      map['epostalar'] = Variable<String>(
+        $KariyerFirmalariTable.$converterepostalar.toSql(epostalar),
+      );
+    }
+    {
+      map['teknolojiler'] = Variable<String>(
+        $KariyerFirmalariTable.$converterteknolojiler.toSql(teknolojiler),
+      );
+    }
+    if (!nullToAbsent || yazilimFirmasi != null) {
+      map['yazilim_firmasi'] = Variable<bool>(yazilimFirmasi);
+    }
+    map['kariyer_sayfasi'] = Variable<String>(kariyerSayfasi);
+    map['acik_pozisyon'] = Variable<bool>(acikPozisyon);
+    return map;
+  }
+
+  KariyerFirmalariCompanion toCompanion(bool nullToAbsent) {
+    return KariyerFirmalariCompanion(
+      id: Value(id),
+      ad: Value(ad),
+      normalAd: Value(normalAd),
+      webSitesi: Value(webSitesi),
+      alanAdi: Value(alanAdi),
+      sehir: Value(sehir),
+      sektor: Value(sektor),
+      aciklama: Value(aciklama),
+      kaynaklar: Value(kaynaklar),
+      rehberAyrintisi: Value(rehberAyrintisi),
+      durum: Value(durum),
+      eklenmeTarihi: Value(eklenmeTarihi),
+      incelemeTarihi: incelemeTarihi == null && nullToAbsent
+          ? const Value.absent()
+          : Value(incelemeTarihi),
+      incelemeHatasi: Value(incelemeHatasi),
+      epostalar: Value(epostalar),
+      teknolojiler: Value(teknolojiler),
+      yazilimFirmasi: yazilimFirmasi == null && nullToAbsent
+          ? const Value.absent()
+          : Value(yazilimFirmasi),
+      kariyerSayfasi: Value(kariyerSayfasi),
+      acikPozisyon: Value(acikPozisyon),
+    );
+  }
+
+  factory Firma.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Firma(
+      id: serializer.fromJson<int>(json['id']),
+      ad: serializer.fromJson<String>(json['ad']),
+      normalAd: serializer.fromJson<String>(json['normalAd']),
+      webSitesi: serializer.fromJson<String>(json['webSitesi']),
+      alanAdi: serializer.fromJson<String>(json['alanAdi']),
+      sehir: serializer.fromJson<String>(json['sehir']),
+      sektor: serializer.fromJson<String>(json['sektor']),
+      aciklama: serializer.fromJson<String>(json['aciklama']),
+      kaynaklar: serializer.fromJson<List<String>>(json['kaynaklar']),
+      rehberAyrintisi: serializer.fromJson<String>(json['rehberAyrintisi']),
+      durum: serializer.fromJson<String>(json['durum']),
+      eklenmeTarihi: serializer.fromJson<DateTime>(json['eklenmeTarihi']),
+      incelemeTarihi: serializer.fromJson<DateTime?>(json['incelemeTarihi']),
+      incelemeHatasi: serializer.fromJson<String>(json['incelemeHatasi']),
+      epostalar: serializer.fromJson<List<FirmaEpostasi>>(json['epostalar']),
+      teknolojiler: serializer.fromJson<List<String>>(json['teknolojiler']),
+      yazilimFirmasi: serializer.fromJson<bool?>(json['yazilimFirmasi']),
+      kariyerSayfasi: serializer.fromJson<String>(json['kariyerSayfasi']),
+      acikPozisyon: serializer.fromJson<bool>(json['acikPozisyon']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'ad': serializer.toJson<String>(ad),
+      'normalAd': serializer.toJson<String>(normalAd),
+      'webSitesi': serializer.toJson<String>(webSitesi),
+      'alanAdi': serializer.toJson<String>(alanAdi),
+      'sehir': serializer.toJson<String>(sehir),
+      'sektor': serializer.toJson<String>(sektor),
+      'aciklama': serializer.toJson<String>(aciklama),
+      'kaynaklar': serializer.toJson<List<String>>(kaynaklar),
+      'rehberAyrintisi': serializer.toJson<String>(rehberAyrintisi),
+      'durum': serializer.toJson<String>(durum),
+      'eklenmeTarihi': serializer.toJson<DateTime>(eklenmeTarihi),
+      'incelemeTarihi': serializer.toJson<DateTime?>(incelemeTarihi),
+      'incelemeHatasi': serializer.toJson<String>(incelemeHatasi),
+      'epostalar': serializer.toJson<List<FirmaEpostasi>>(epostalar),
+      'teknolojiler': serializer.toJson<List<String>>(teknolojiler),
+      'yazilimFirmasi': serializer.toJson<bool?>(yazilimFirmasi),
+      'kariyerSayfasi': serializer.toJson<String>(kariyerSayfasi),
+      'acikPozisyon': serializer.toJson<bool>(acikPozisyon),
+    };
+  }
+
+  Firma copyWith({
+    int? id,
+    String? ad,
+    String? normalAd,
+    String? webSitesi,
+    String? alanAdi,
+    String? sehir,
+    String? sektor,
+    String? aciklama,
+    List<String>? kaynaklar,
+    String? rehberAyrintisi,
+    String? durum,
+    DateTime? eklenmeTarihi,
+    Value<DateTime?> incelemeTarihi = const Value.absent(),
+    String? incelemeHatasi,
+    List<FirmaEpostasi>? epostalar,
+    List<String>? teknolojiler,
+    Value<bool?> yazilimFirmasi = const Value.absent(),
+    String? kariyerSayfasi,
+    bool? acikPozisyon,
+  }) => Firma(
+    id: id ?? this.id,
+    ad: ad ?? this.ad,
+    normalAd: normalAd ?? this.normalAd,
+    webSitesi: webSitesi ?? this.webSitesi,
+    alanAdi: alanAdi ?? this.alanAdi,
+    sehir: sehir ?? this.sehir,
+    sektor: sektor ?? this.sektor,
+    aciklama: aciklama ?? this.aciklama,
+    kaynaklar: kaynaklar ?? this.kaynaklar,
+    rehberAyrintisi: rehberAyrintisi ?? this.rehberAyrintisi,
+    durum: durum ?? this.durum,
+    eklenmeTarihi: eklenmeTarihi ?? this.eklenmeTarihi,
+    incelemeTarihi: incelemeTarihi.present
+        ? incelemeTarihi.value
+        : this.incelemeTarihi,
+    incelemeHatasi: incelemeHatasi ?? this.incelemeHatasi,
+    epostalar: epostalar ?? this.epostalar,
+    teknolojiler: teknolojiler ?? this.teknolojiler,
+    yazilimFirmasi: yazilimFirmasi.present
+        ? yazilimFirmasi.value
+        : this.yazilimFirmasi,
+    kariyerSayfasi: kariyerSayfasi ?? this.kariyerSayfasi,
+    acikPozisyon: acikPozisyon ?? this.acikPozisyon,
+  );
+  Firma copyWithCompanion(KariyerFirmalariCompanion data) {
+    return Firma(
+      id: data.id.present ? data.id.value : this.id,
+      ad: data.ad.present ? data.ad.value : this.ad,
+      normalAd: data.normalAd.present ? data.normalAd.value : this.normalAd,
+      webSitesi: data.webSitesi.present ? data.webSitesi.value : this.webSitesi,
+      alanAdi: data.alanAdi.present ? data.alanAdi.value : this.alanAdi,
+      sehir: data.sehir.present ? data.sehir.value : this.sehir,
+      sektor: data.sektor.present ? data.sektor.value : this.sektor,
+      aciklama: data.aciklama.present ? data.aciklama.value : this.aciklama,
+      kaynaklar: data.kaynaklar.present ? data.kaynaklar.value : this.kaynaklar,
+      rehberAyrintisi: data.rehberAyrintisi.present
+          ? data.rehberAyrintisi.value
+          : this.rehberAyrintisi,
+      durum: data.durum.present ? data.durum.value : this.durum,
+      eklenmeTarihi: data.eklenmeTarihi.present
+          ? data.eklenmeTarihi.value
+          : this.eklenmeTarihi,
+      incelemeTarihi: data.incelemeTarihi.present
+          ? data.incelemeTarihi.value
+          : this.incelemeTarihi,
+      incelemeHatasi: data.incelemeHatasi.present
+          ? data.incelemeHatasi.value
+          : this.incelemeHatasi,
+      epostalar: data.epostalar.present ? data.epostalar.value : this.epostalar,
+      teknolojiler: data.teknolojiler.present
+          ? data.teknolojiler.value
+          : this.teknolojiler,
+      yazilimFirmasi: data.yazilimFirmasi.present
+          ? data.yazilimFirmasi.value
+          : this.yazilimFirmasi,
+      kariyerSayfasi: data.kariyerSayfasi.present
+          ? data.kariyerSayfasi.value
+          : this.kariyerSayfasi,
+      acikPozisyon: data.acikPozisyon.present
+          ? data.acikPozisyon.value
+          : this.acikPozisyon,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Firma(')
+          ..write('id: $id, ')
+          ..write('ad: $ad, ')
+          ..write('normalAd: $normalAd, ')
+          ..write('webSitesi: $webSitesi, ')
+          ..write('alanAdi: $alanAdi, ')
+          ..write('sehir: $sehir, ')
+          ..write('sektor: $sektor, ')
+          ..write('aciklama: $aciklama, ')
+          ..write('kaynaklar: $kaynaklar, ')
+          ..write('rehberAyrintisi: $rehberAyrintisi, ')
+          ..write('durum: $durum, ')
+          ..write('eklenmeTarihi: $eklenmeTarihi, ')
+          ..write('incelemeTarihi: $incelemeTarihi, ')
+          ..write('incelemeHatasi: $incelemeHatasi, ')
+          ..write('epostalar: $epostalar, ')
+          ..write('teknolojiler: $teknolojiler, ')
+          ..write('yazilimFirmasi: $yazilimFirmasi, ')
+          ..write('kariyerSayfasi: $kariyerSayfasi, ')
+          ..write('acikPozisyon: $acikPozisyon')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ad,
+    normalAd,
+    webSitesi,
+    alanAdi,
+    sehir,
+    sektor,
+    aciklama,
+    kaynaklar,
+    rehberAyrintisi,
+    durum,
+    eklenmeTarihi,
+    incelemeTarihi,
+    incelemeHatasi,
+    epostalar,
+    teknolojiler,
+    yazilimFirmasi,
+    kariyerSayfasi,
+    acikPozisyon,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Firma &&
+          other.id == this.id &&
+          other.ad == this.ad &&
+          other.normalAd == this.normalAd &&
+          other.webSitesi == this.webSitesi &&
+          other.alanAdi == this.alanAdi &&
+          other.sehir == this.sehir &&
+          other.sektor == this.sektor &&
+          other.aciklama == this.aciklama &&
+          other.kaynaklar == this.kaynaklar &&
+          other.rehberAyrintisi == this.rehberAyrintisi &&
+          other.durum == this.durum &&
+          other.eklenmeTarihi == this.eklenmeTarihi &&
+          other.incelemeTarihi == this.incelemeTarihi &&
+          other.incelemeHatasi == this.incelemeHatasi &&
+          other.epostalar == this.epostalar &&
+          other.teknolojiler == this.teknolojiler &&
+          other.yazilimFirmasi == this.yazilimFirmasi &&
+          other.kariyerSayfasi == this.kariyerSayfasi &&
+          other.acikPozisyon == this.acikPozisyon);
+}
+
+class KariyerFirmalariCompanion extends UpdateCompanion<Firma> {
+  final Value<int> id;
+  final Value<String> ad;
+  final Value<String> normalAd;
+  final Value<String> webSitesi;
+  final Value<String> alanAdi;
+  final Value<String> sehir;
+  final Value<String> sektor;
+  final Value<String> aciklama;
+  final Value<List<String>> kaynaklar;
+  final Value<String> rehberAyrintisi;
+  final Value<String> durum;
+  final Value<DateTime> eklenmeTarihi;
+  final Value<DateTime?> incelemeTarihi;
+  final Value<String> incelemeHatasi;
+  final Value<List<FirmaEpostasi>> epostalar;
+  final Value<List<String>> teknolojiler;
+  final Value<bool?> yazilimFirmasi;
+  final Value<String> kariyerSayfasi;
+  final Value<bool> acikPozisyon;
+  const KariyerFirmalariCompanion({
+    this.id = const Value.absent(),
+    this.ad = const Value.absent(),
+    this.normalAd = const Value.absent(),
+    this.webSitesi = const Value.absent(),
+    this.alanAdi = const Value.absent(),
+    this.sehir = const Value.absent(),
+    this.sektor = const Value.absent(),
+    this.aciklama = const Value.absent(),
+    this.kaynaklar = const Value.absent(),
+    this.rehberAyrintisi = const Value.absent(),
+    this.durum = const Value.absent(),
+    this.eklenmeTarihi = const Value.absent(),
+    this.incelemeTarihi = const Value.absent(),
+    this.incelemeHatasi = const Value.absent(),
+    this.epostalar = const Value.absent(),
+    this.teknolojiler = const Value.absent(),
+    this.yazilimFirmasi = const Value.absent(),
+    this.kariyerSayfasi = const Value.absent(),
+    this.acikPozisyon = const Value.absent(),
+  });
+  KariyerFirmalariCompanion.insert({
+    this.id = const Value.absent(),
+    required String ad,
+    required String normalAd,
+    this.webSitesi = const Value.absent(),
+    this.alanAdi = const Value.absent(),
+    this.sehir = const Value.absent(),
+    this.sektor = const Value.absent(),
+    this.aciklama = const Value.absent(),
+    this.kaynaklar = const Value.absent(),
+    this.rehberAyrintisi = const Value.absent(),
+    this.durum = const Value.absent(),
+    required DateTime eklenmeTarihi,
+    this.incelemeTarihi = const Value.absent(),
+    this.incelemeHatasi = const Value.absent(),
+    this.epostalar = const Value.absent(),
+    this.teknolojiler = const Value.absent(),
+    this.yazilimFirmasi = const Value.absent(),
+    this.kariyerSayfasi = const Value.absent(),
+    this.acikPozisyon = const Value.absent(),
+  }) : ad = Value(ad),
+       normalAd = Value(normalAd),
+       eklenmeTarihi = Value(eklenmeTarihi);
+  static Insertable<Firma> custom({
+    Expression<int>? id,
+    Expression<String>? ad,
+    Expression<String>? normalAd,
+    Expression<String>? webSitesi,
+    Expression<String>? alanAdi,
+    Expression<String>? sehir,
+    Expression<String>? sektor,
+    Expression<String>? aciklama,
+    Expression<String>? kaynaklar,
+    Expression<String>? rehberAyrintisi,
+    Expression<String>? durum,
+    Expression<DateTime>? eklenmeTarihi,
+    Expression<DateTime>? incelemeTarihi,
+    Expression<String>? incelemeHatasi,
+    Expression<String>? epostalar,
+    Expression<String>? teknolojiler,
+    Expression<bool>? yazilimFirmasi,
+    Expression<String>? kariyerSayfasi,
+    Expression<bool>? acikPozisyon,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ad != null) 'ad': ad,
+      if (normalAd != null) 'normal_ad': normalAd,
+      if (webSitesi != null) 'web_sitesi': webSitesi,
+      if (alanAdi != null) 'alan_adi': alanAdi,
+      if (sehir != null) 'sehir': sehir,
+      if (sektor != null) 'sektor': sektor,
+      if (aciklama != null) 'aciklama': aciklama,
+      if (kaynaklar != null) 'kaynaklar': kaynaklar,
+      if (rehberAyrintisi != null) 'rehber_ayrintisi': rehberAyrintisi,
+      if (durum != null) 'durum': durum,
+      if (eklenmeTarihi != null) 'eklenme_tarihi': eklenmeTarihi,
+      if (incelemeTarihi != null) 'inceleme_tarihi': incelemeTarihi,
+      if (incelemeHatasi != null) 'inceleme_hatasi': incelemeHatasi,
+      if (epostalar != null) 'epostalar': epostalar,
+      if (teknolojiler != null) 'teknolojiler': teknolojiler,
+      if (yazilimFirmasi != null) 'yazilim_firmasi': yazilimFirmasi,
+      if (kariyerSayfasi != null) 'kariyer_sayfasi': kariyerSayfasi,
+      if (acikPozisyon != null) 'acik_pozisyon': acikPozisyon,
+    });
+  }
+
+  KariyerFirmalariCompanion copyWith({
+    Value<int>? id,
+    Value<String>? ad,
+    Value<String>? normalAd,
+    Value<String>? webSitesi,
+    Value<String>? alanAdi,
+    Value<String>? sehir,
+    Value<String>? sektor,
+    Value<String>? aciklama,
+    Value<List<String>>? kaynaklar,
+    Value<String>? rehberAyrintisi,
+    Value<String>? durum,
+    Value<DateTime>? eklenmeTarihi,
+    Value<DateTime?>? incelemeTarihi,
+    Value<String>? incelemeHatasi,
+    Value<List<FirmaEpostasi>>? epostalar,
+    Value<List<String>>? teknolojiler,
+    Value<bool?>? yazilimFirmasi,
+    Value<String>? kariyerSayfasi,
+    Value<bool>? acikPozisyon,
+  }) {
+    return KariyerFirmalariCompanion(
+      id: id ?? this.id,
+      ad: ad ?? this.ad,
+      normalAd: normalAd ?? this.normalAd,
+      webSitesi: webSitesi ?? this.webSitesi,
+      alanAdi: alanAdi ?? this.alanAdi,
+      sehir: sehir ?? this.sehir,
+      sektor: sektor ?? this.sektor,
+      aciklama: aciklama ?? this.aciklama,
+      kaynaklar: kaynaklar ?? this.kaynaklar,
+      rehberAyrintisi: rehberAyrintisi ?? this.rehberAyrintisi,
+      durum: durum ?? this.durum,
+      eklenmeTarihi: eklenmeTarihi ?? this.eklenmeTarihi,
+      incelemeTarihi: incelemeTarihi ?? this.incelemeTarihi,
+      incelemeHatasi: incelemeHatasi ?? this.incelemeHatasi,
+      epostalar: epostalar ?? this.epostalar,
+      teknolojiler: teknolojiler ?? this.teknolojiler,
+      yazilimFirmasi: yazilimFirmasi ?? this.yazilimFirmasi,
+      kariyerSayfasi: kariyerSayfasi ?? this.kariyerSayfasi,
+      acikPozisyon: acikPozisyon ?? this.acikPozisyon,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (ad.present) {
+      map['ad'] = Variable<String>(ad.value);
+    }
+    if (normalAd.present) {
+      map['normal_ad'] = Variable<String>(normalAd.value);
+    }
+    if (webSitesi.present) {
+      map['web_sitesi'] = Variable<String>(webSitesi.value);
+    }
+    if (alanAdi.present) {
+      map['alan_adi'] = Variable<String>(alanAdi.value);
+    }
+    if (sehir.present) {
+      map['sehir'] = Variable<String>(sehir.value);
+    }
+    if (sektor.present) {
+      map['sektor'] = Variable<String>(sektor.value);
+    }
+    if (aciklama.present) {
+      map['aciklama'] = Variable<String>(aciklama.value);
+    }
+    if (kaynaklar.present) {
+      map['kaynaklar'] = Variable<String>(
+        $KariyerFirmalariTable.$converterkaynaklar.toSql(kaynaklar.value),
+      );
+    }
+    if (rehberAyrintisi.present) {
+      map['rehber_ayrintisi'] = Variable<String>(rehberAyrintisi.value);
+    }
+    if (durum.present) {
+      map['durum'] = Variable<String>(durum.value);
+    }
+    if (eklenmeTarihi.present) {
+      map['eklenme_tarihi'] = Variable<DateTime>(eklenmeTarihi.value);
+    }
+    if (incelemeTarihi.present) {
+      map['inceleme_tarihi'] = Variable<DateTime>(incelemeTarihi.value);
+    }
+    if (incelemeHatasi.present) {
+      map['inceleme_hatasi'] = Variable<String>(incelemeHatasi.value);
+    }
+    if (epostalar.present) {
+      map['epostalar'] = Variable<String>(
+        $KariyerFirmalariTable.$converterepostalar.toSql(epostalar.value),
+      );
+    }
+    if (teknolojiler.present) {
+      map['teknolojiler'] = Variable<String>(
+        $KariyerFirmalariTable.$converterteknolojiler.toSql(teknolojiler.value),
+      );
+    }
+    if (yazilimFirmasi.present) {
+      map['yazilim_firmasi'] = Variable<bool>(yazilimFirmasi.value);
+    }
+    if (kariyerSayfasi.present) {
+      map['kariyer_sayfasi'] = Variable<String>(kariyerSayfasi.value);
+    }
+    if (acikPozisyon.present) {
+      map['acik_pozisyon'] = Variable<bool>(acikPozisyon.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KariyerFirmalariCompanion(')
+          ..write('id: $id, ')
+          ..write('ad: $ad, ')
+          ..write('normalAd: $normalAd, ')
+          ..write('webSitesi: $webSitesi, ')
+          ..write('alanAdi: $alanAdi, ')
+          ..write('sehir: $sehir, ')
+          ..write('sektor: $sektor, ')
+          ..write('aciklama: $aciklama, ')
+          ..write('kaynaklar: $kaynaklar, ')
+          ..write('rehberAyrintisi: $rehberAyrintisi, ')
+          ..write('durum: $durum, ')
+          ..write('eklenmeTarihi: $eklenmeTarihi, ')
+          ..write('incelemeTarihi: $incelemeTarihi, ')
+          ..write('incelemeHatasi: $incelemeHatasi, ')
+          ..write('epostalar: $epostalar, ')
+          ..write('teknolojiler: $teknolojiler, ')
+          ..write('yazilimFirmasi: $yazilimFirmasi, ')
+          ..write('kariyerSayfasi: $kariyerSayfasi, ')
+          ..write('acikPozisyon: $acikPozisyon')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Veritabani extends GeneratedDatabase {
   _$Veritabani(QueryExecutor e) : super(e);
   $VeritabaniManager get managers => $VeritabaniManager(this);
@@ -3147,6 +4223,9 @@ abstract class _$Veritabani extends GeneratedDatabase {
   );
   late final $KariyerKaynaklariTable kariyerKaynaklari =
       $KariyerKaynaklariTable(this);
+  late final $KariyerFirmalariTable kariyerFirmalari = $KariyerFirmalariTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3158,6 +4237,7 @@ abstract class _$Veritabani extends GeneratedDatabase {
     kariyerProjeleri,
     kariyerIlanlari,
     kariyerKaynaklari,
+    kariyerFirmalari,
   ];
 }
 
@@ -4801,6 +5881,495 @@ typedef $$KariyerKaynaklariTableProcessedTableManager =
       KaynakDurumu,
       PrefetchHooks Function()
     >;
+typedef $$KariyerFirmalariTableCreateCompanionBuilder =
+    KariyerFirmalariCompanion Function({
+      Value<int> id,
+      required String ad,
+      required String normalAd,
+      Value<String> webSitesi,
+      Value<String> alanAdi,
+      Value<String> sehir,
+      Value<String> sektor,
+      Value<String> aciklama,
+      Value<List<String>> kaynaklar,
+      Value<String> rehberAyrintisi,
+      Value<String> durum,
+      required DateTime eklenmeTarihi,
+      Value<DateTime?> incelemeTarihi,
+      Value<String> incelemeHatasi,
+      Value<List<FirmaEpostasi>> epostalar,
+      Value<List<String>> teknolojiler,
+      Value<bool?> yazilimFirmasi,
+      Value<String> kariyerSayfasi,
+      Value<bool> acikPozisyon,
+    });
+typedef $$KariyerFirmalariTableUpdateCompanionBuilder =
+    KariyerFirmalariCompanion Function({
+      Value<int> id,
+      Value<String> ad,
+      Value<String> normalAd,
+      Value<String> webSitesi,
+      Value<String> alanAdi,
+      Value<String> sehir,
+      Value<String> sektor,
+      Value<String> aciklama,
+      Value<List<String>> kaynaklar,
+      Value<String> rehberAyrintisi,
+      Value<String> durum,
+      Value<DateTime> eklenmeTarihi,
+      Value<DateTime?> incelemeTarihi,
+      Value<String> incelemeHatasi,
+      Value<List<FirmaEpostasi>> epostalar,
+      Value<List<String>> teknolojiler,
+      Value<bool?> yazilimFirmasi,
+      Value<String> kariyerSayfasi,
+      Value<bool> acikPozisyon,
+    });
+
+class $$KariyerFirmalariTableFilterComposer
+    extends Composer<_$Veritabani, $KariyerFirmalariTable> {
+  $$KariyerFirmalariTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ad => $composableBuilder(
+    column: $table.ad,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get normalAd => $composableBuilder(
+    column: $table.normalAd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get webSitesi => $composableBuilder(
+    column: $table.webSitesi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get alanAdi => $composableBuilder(
+    column: $table.alanAdi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sehir => $composableBuilder(
+    column: $table.sehir,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sektor => $composableBuilder(
+    column: $table.sektor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get aciklama => $composableBuilder(
+    column: $table.aciklama,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get kaynaklar => $composableBuilder(
+    column: $table.kaynaklar,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get rehberAyrintisi => $composableBuilder(
+    column: $table.rehberAyrintisi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get durum => $composableBuilder(
+    column: $table.durum,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get eklenmeTarihi => $composableBuilder(
+    column: $table.eklenmeTarihi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get incelemeTarihi => $composableBuilder(
+    column: $table.incelemeTarihi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get incelemeHatasi => $composableBuilder(
+    column: $table.incelemeHatasi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    List<FirmaEpostasi>,
+    List<FirmaEpostasi>,
+    String
+  >
+  get epostalar => $composableBuilder(
+    column: $table.epostalar,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get teknolojiler => $composableBuilder(
+    column: $table.teknolojiler,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get yazilimFirmasi => $composableBuilder(
+    column: $table.yazilimFirmasi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kariyerSayfasi => $composableBuilder(
+    column: $table.kariyerSayfasi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get acikPozisyon => $composableBuilder(
+    column: $table.acikPozisyon,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$KariyerFirmalariTableOrderingComposer
+    extends Composer<_$Veritabani, $KariyerFirmalariTable> {
+  $$KariyerFirmalariTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ad => $composableBuilder(
+    column: $table.ad,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get normalAd => $composableBuilder(
+    column: $table.normalAd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get webSitesi => $composableBuilder(
+    column: $table.webSitesi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get alanAdi => $composableBuilder(
+    column: $table.alanAdi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sehir => $composableBuilder(
+    column: $table.sehir,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sektor => $composableBuilder(
+    column: $table.sektor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get aciklama => $composableBuilder(
+    column: $table.aciklama,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kaynaklar => $composableBuilder(
+    column: $table.kaynaklar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rehberAyrintisi => $composableBuilder(
+    column: $table.rehberAyrintisi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get durum => $composableBuilder(
+    column: $table.durum,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get eklenmeTarihi => $composableBuilder(
+    column: $table.eklenmeTarihi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get incelemeTarihi => $composableBuilder(
+    column: $table.incelemeTarihi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get incelemeHatasi => $composableBuilder(
+    column: $table.incelemeHatasi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get epostalar => $composableBuilder(
+    column: $table.epostalar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get teknolojiler => $composableBuilder(
+    column: $table.teknolojiler,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get yazilimFirmasi => $composableBuilder(
+    column: $table.yazilimFirmasi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kariyerSayfasi => $composableBuilder(
+    column: $table.kariyerSayfasi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get acikPozisyon => $composableBuilder(
+    column: $table.acikPozisyon,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$KariyerFirmalariTableAnnotationComposer
+    extends Composer<_$Veritabani, $KariyerFirmalariTable> {
+  $$KariyerFirmalariTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ad =>
+      $composableBuilder(column: $table.ad, builder: (column) => column);
+
+  GeneratedColumn<String> get normalAd =>
+      $composableBuilder(column: $table.normalAd, builder: (column) => column);
+
+  GeneratedColumn<String> get webSitesi =>
+      $composableBuilder(column: $table.webSitesi, builder: (column) => column);
+
+  GeneratedColumn<String> get alanAdi =>
+      $composableBuilder(column: $table.alanAdi, builder: (column) => column);
+
+  GeneratedColumn<String> get sehir =>
+      $composableBuilder(column: $table.sehir, builder: (column) => column);
+
+  GeneratedColumn<String> get sektor =>
+      $composableBuilder(column: $table.sektor, builder: (column) => column);
+
+  GeneratedColumn<String> get aciklama =>
+      $composableBuilder(column: $table.aciklama, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get kaynaklar =>
+      $composableBuilder(column: $table.kaynaklar, builder: (column) => column);
+
+  GeneratedColumn<String> get rehberAyrintisi => $composableBuilder(
+    column: $table.rehberAyrintisi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get durum =>
+      $composableBuilder(column: $table.durum, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get eklenmeTarihi => $composableBuilder(
+    column: $table.eklenmeTarihi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get incelemeTarihi => $composableBuilder(
+    column: $table.incelemeTarihi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get incelemeHatasi => $composableBuilder(
+    column: $table.incelemeHatasi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<FirmaEpostasi>, String> get epostalar =>
+      $composableBuilder(column: $table.epostalar, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get teknolojiler =>
+      $composableBuilder(
+        column: $table.teknolojiler,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<bool> get yazilimFirmasi => $composableBuilder(
+    column: $table.yazilimFirmasi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get kariyerSayfasi => $composableBuilder(
+    column: $table.kariyerSayfasi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get acikPozisyon => $composableBuilder(
+    column: $table.acikPozisyon,
+    builder: (column) => column,
+  );
+}
+
+class $$KariyerFirmalariTableTableManager
+    extends
+        RootTableManager<
+          _$Veritabani,
+          $KariyerFirmalariTable,
+          Firma,
+          $$KariyerFirmalariTableFilterComposer,
+          $$KariyerFirmalariTableOrderingComposer,
+          $$KariyerFirmalariTableAnnotationComposer,
+          $$KariyerFirmalariTableCreateCompanionBuilder,
+          $$KariyerFirmalariTableUpdateCompanionBuilder,
+          (Firma, BaseReferences<_$Veritabani, $KariyerFirmalariTable, Firma>),
+          Firma,
+          PrefetchHooks Function()
+        > {
+  $$KariyerFirmalariTableTableManager(
+    _$Veritabani db,
+    $KariyerFirmalariTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KariyerFirmalariTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KariyerFirmalariTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KariyerFirmalariTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> ad = const Value.absent(),
+                Value<String> normalAd = const Value.absent(),
+                Value<String> webSitesi = const Value.absent(),
+                Value<String> alanAdi = const Value.absent(),
+                Value<String> sehir = const Value.absent(),
+                Value<String> sektor = const Value.absent(),
+                Value<String> aciklama = const Value.absent(),
+                Value<List<String>> kaynaklar = const Value.absent(),
+                Value<String> rehberAyrintisi = const Value.absent(),
+                Value<String> durum = const Value.absent(),
+                Value<DateTime> eklenmeTarihi = const Value.absent(),
+                Value<DateTime?> incelemeTarihi = const Value.absent(),
+                Value<String> incelemeHatasi = const Value.absent(),
+                Value<List<FirmaEpostasi>> epostalar = const Value.absent(),
+                Value<List<String>> teknolojiler = const Value.absent(),
+                Value<bool?> yazilimFirmasi = const Value.absent(),
+                Value<String> kariyerSayfasi = const Value.absent(),
+                Value<bool> acikPozisyon = const Value.absent(),
+              }) => KariyerFirmalariCompanion(
+                id: id,
+                ad: ad,
+                normalAd: normalAd,
+                webSitesi: webSitesi,
+                alanAdi: alanAdi,
+                sehir: sehir,
+                sektor: sektor,
+                aciklama: aciklama,
+                kaynaklar: kaynaklar,
+                rehberAyrintisi: rehberAyrintisi,
+                durum: durum,
+                eklenmeTarihi: eklenmeTarihi,
+                incelemeTarihi: incelemeTarihi,
+                incelemeHatasi: incelemeHatasi,
+                epostalar: epostalar,
+                teknolojiler: teknolojiler,
+                yazilimFirmasi: yazilimFirmasi,
+                kariyerSayfasi: kariyerSayfasi,
+                acikPozisyon: acikPozisyon,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String ad,
+                required String normalAd,
+                Value<String> webSitesi = const Value.absent(),
+                Value<String> alanAdi = const Value.absent(),
+                Value<String> sehir = const Value.absent(),
+                Value<String> sektor = const Value.absent(),
+                Value<String> aciklama = const Value.absent(),
+                Value<List<String>> kaynaklar = const Value.absent(),
+                Value<String> rehberAyrintisi = const Value.absent(),
+                Value<String> durum = const Value.absent(),
+                required DateTime eklenmeTarihi,
+                Value<DateTime?> incelemeTarihi = const Value.absent(),
+                Value<String> incelemeHatasi = const Value.absent(),
+                Value<List<FirmaEpostasi>> epostalar = const Value.absent(),
+                Value<List<String>> teknolojiler = const Value.absent(),
+                Value<bool?> yazilimFirmasi = const Value.absent(),
+                Value<String> kariyerSayfasi = const Value.absent(),
+                Value<bool> acikPozisyon = const Value.absent(),
+              }) => KariyerFirmalariCompanion.insert(
+                id: id,
+                ad: ad,
+                normalAd: normalAd,
+                webSitesi: webSitesi,
+                alanAdi: alanAdi,
+                sehir: sehir,
+                sektor: sektor,
+                aciklama: aciklama,
+                kaynaklar: kaynaklar,
+                rehberAyrintisi: rehberAyrintisi,
+                durum: durum,
+                eklenmeTarihi: eklenmeTarihi,
+                incelemeTarihi: incelemeTarihi,
+                incelemeHatasi: incelemeHatasi,
+                epostalar: epostalar,
+                teknolojiler: teknolojiler,
+                yazilimFirmasi: yazilimFirmasi,
+                kariyerSayfasi: kariyerSayfasi,
+                acikPozisyon: acikPozisyon,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$KariyerFirmalariTable, Firma>(table),
+                  BaseReferences<_$Veritabani, $KariyerFirmalariTable, Firma>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$KariyerFirmalariTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Veritabani,
+      $KariyerFirmalariTable,
+      Firma,
+      $$KariyerFirmalariTableFilterComposer,
+      $$KariyerFirmalariTableOrderingComposer,
+      $$KariyerFirmalariTableAnnotationComposer,
+      $$KariyerFirmalariTableCreateCompanionBuilder,
+      $$KariyerFirmalariTableUpdateCompanionBuilder,
+      (Firma, BaseReferences<_$Veritabani, $KariyerFirmalariTable, Firma>),
+      Firma,
+      PrefetchHooks Function()
+    >;
 
 class $VeritabaniManager {
   final _$Veritabani _db;
@@ -4817,4 +6386,6 @@ class $VeritabaniManager {
       $$KariyerIlanlariTableTableManager(_db, _db.kariyerIlanlari);
   $$KariyerKaynaklariTableTableManager get kariyerKaynaklari =>
       $$KariyerKaynaklariTableTableManager(_db, _db.kariyerKaynaklari);
+  $$KariyerFirmalariTableTableManager get kariyerFirmalari =>
+      $$KariyerFirmalariTableTableManager(_db, _db.kariyerFirmalari);
 }

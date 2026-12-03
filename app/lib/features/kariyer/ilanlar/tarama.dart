@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
@@ -19,7 +17,10 @@ final httpIstemciProvider = Provider<http.Client>((ref) {
 });
 
 /// İstekler arası bekleme; testlerde beklemez.
-final bekleProvider = Provider<Future<void> Function(Duration)>((ref) => (d) => Future<void>.delayed(d));
+final bekleProvider = Provider<Future<void> Function(Duration)>(
+  (ref) =>
+      (d) => Future<void>.delayed(d),
+);
 
 /// Programın kendi tarama aralığı (bölüm 4.3): açılışta ve açık kaldıkça 6 saatte bir.
 const otomatikTaramaAraligi = Duration(hours: 6);
@@ -70,7 +71,7 @@ class TaramaYoneticisi extends Notifier<TaramaDurumu> {
   TaramaDurumu build() => const TaramaDurumu();
 
   /// Kaynağın bir sonraki taranabileceği an; hemen taranabiliyorsa null.
-  static DateTime? sonrakiTarama(IlanKaynagi k, KaynakDurumu? d, DateTime simdi) {
+  static DateTime? sonrakiTarama(TaranabilirKaynak k, KaynakDurumu? d, DateTime simdi) {
     final son = d?.sonTarama;
     if (son == null) return null;
     final sonraki = son.add(k.enAzAralik);
@@ -115,7 +116,9 @@ class TaramaYoneticisi extends Notifier<TaramaDurumu> {
         );
         try {
           final gelen = await k.getir(baglam);
-          final ilgili = gelen.where((h) => hesap.ilgiliMi(IlanMetni(baslik: h.baslik, aciklama: h.aciklama, etiketler: h.etiketler))).toList();
+          final ilgili = gelen
+              .where((h) => hesap.ilgiliMi(IlanMetni(baslik: h.baslik, aciklama: h.aciklama, etiketler: h.etiketler)))
+              .toList();
           final n = await depo.kaydet(k.kimlik, ilgili);
           yeni += n;
           await depo.taramaSonucunuYaz(k.kimlik, zaman: simdi(), bulunan: n);
@@ -149,15 +152,3 @@ class TaramaYoneticisi extends Notifier<TaramaDurumu> {
 }
 
 final taramaProvider = NotifierProvider<TaramaYoneticisi, TaramaDurumu>(TaramaYoneticisi.new);
-
-/// Açılışta ve açık kaldıkça [otomatikTaramaAraligi]'nda bir tarama başlatır. main() dinler;
-/// testlerde dinlenmediği için çalışmaz.
-final otomatikTaramaProvider = Provider<void>((ref) {
-  void baslat() => unawaited(ref.read(taramaProvider.notifier).tara());
-  final ilk = Timer(const Duration(seconds: 8), baslat);
-  final duzenli = Timer.periodic(otomatikTaramaAraligi, (_) => baslat());
-  ref.onDispose(() {
-    ilk.cancel();
-    duzenli.cancel();
-  });
-});

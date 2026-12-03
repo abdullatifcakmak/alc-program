@@ -13,6 +13,7 @@ import '../../../shared/hareket.dart';
 import '../../../shared/masaustu.dart';
 import '../../../shared/sayfa.dart';
 import '../profil/profil_veri.dart';
+import '../firmalar/firma_veri.dart';
 import '../veri/kariyer_tablolari.dart';
 import 'ilan_bilesenleri.dart';
 import 'ilan_diyaloglari.dart';
@@ -69,7 +70,10 @@ class _IlanlarEkraniState extends ConsumerState<IlanlarEkrani> {
       const _TaramaSatiri(),
       if (tumu.isNotEmpty) const _SuzgecCubugu(),
       if (liste.isLoading)
-        const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
+        const Padding(
+          padding: EdgeInsets.all(40),
+          child: Center(child: CircularProgressIndicator()),
+        )
       else if (liste.hasError)
         Text('İlanlar okunamadı: ${liste.error}', style: Yazi.govde.copyWith(color: Renk.uyari))
       else if (tumu.isEmpty)
@@ -77,6 +81,8 @@ class _IlanlarEkraniState extends ConsumerState<IlanlarEkrani> {
       else
         _SayiSatiri(gorunen: ilanlar.length, suzgec: suzgec),
     ];
+
+    final dizin = ref.watch(firmaDiziniProvider);
 
     return SayfaIskeleti(
       baslik: 'Kariyer Masası',
@@ -96,6 +102,7 @@ class _IlanlarEkraniState extends ConsumerState<IlanlarEkrani> {
           yeni: _bakisOkundu && !p.ilan.gizli && (_oncekiBakis == null || p.ilan.bulunmaTarihi.isAfter(_oncekiBakis!)),
           ac: () => ilanAyrintisi(context, ref, p),
           kaynagindaAc: p.ilan.baglanti.isEmpty ? null : () => masaustu.ac(p.ilan.baglanti),
+          firmaEpostasi: p.ilan.epostalar.isEmpty ? ilanFirmaEpostasi(dizin, p.ilan) : null,
           gizle: () async {
             final gizlenecek = !p.ilan.gizli;
             await depo.gizle(p.ilan.id, gizli: gizlenecek);
@@ -131,9 +138,15 @@ class _TaramaSatiri extends ConsumerWidget {
       metin = t.mesaj;
       simge = SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2, color: Renk.vurgu));
     } else {
-      final son = durumlar.values.map((d) => d.sonTarama).whereType<DateTime>().fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
-      metin = t.sonOzet?.metin ??
-          (son == null ? 'Kaynaklar henüz taranmadı. Program açıkken 6 saatte bir kendisi tarar.' : 'Son tarama: ${_once(son, simdi)}. Program açıkken 6 saatte bir kendisi tarar.');
+      final son = durumlar.values
+          .map((d) => d.sonTarama)
+          .whereType<DateTime>()
+          .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
+      metin =
+          t.sonOzet?.metin ??
+          (son == null
+              ? 'Kaynaklar henüz taranmadı. Program açıkken 6 saatte bir kendisi tarar.'
+              : 'Son tarama: ${_once(son, simdi)}. Program açıkken 6 saatte bir kendisi tarar.');
       simge = Icon(LucideIcons.radar, size: 16, color: Renk.soluk);
     }
     final hatalar = t.calisiyor ? const <String, String>{} : (t.sonOzet?.hatalar ?? const {});
@@ -218,64 +231,35 @@ class _SuzgecCubuguState extends ConsumerState<_SuzgecCubugu> {
             secili: s.sekiller.contains(c),
             degisti: (v) => y.degistir((s) => s.copyWith(sekiller: v ? {...s.sekiller, c} : ({...s.sekiller}..remove(c)))),
           ),
-        _Secici<String?>(
+        AcilirSecici<String?>(
           etiket: 'Kaynak',
           deger: s.kaynak,
           secenekler: [(null, 'Hepsi'), for (final k in tumKaynaklar) (k.kimlik, k.ad), (elleKaynak, kaynakAdi(elleKaynak))],
           secildi: (v) => y.degistir((s) => s.copyWith(kaynak: () => v)),
         ),
-        _Secici<int>(
+        AcilirSecici<int>(
           etiket: 'En az puan',
           deger: s.enAzPuan,
           secenekler: const [(0, 'Hepsi'), (40, '40+'), (60, '60+'), (75, '75+')],
           secildi: (v) => y.degistir((s) => s.copyWith(enAzPuan: v)),
         ),
-        SecimCipi(metin: 'E-postası olan', secili: s.epostalilar, degisti: (v) => y.degistir((s) => s.copyWith(epostalilar: v))),
-        SecimCipi(metin: 'Gizlenenler', secili: s.gizlenenler, degisti: (v) => y.degistir((s) => s.copyWith(gizlenenler: v))),
-        _Secici<IlanSiralamasi>(
+        SecimCipi(
+          metin: 'E-postası olan',
+          secili: s.epostalilar,
+          degisti: (v) => y.degistir((s) => s.copyWith(epostalilar: v)),
+        ),
+        SecimCipi(
+          metin: 'Gizlenenler',
+          secili: s.gizlenenler,
+          degisti: (v) => y.degistir((s) => s.copyWith(gizlenenler: v)),
+        ),
+        AcilirSecici<IlanSiralamasi>(
           etiket: 'Sıra',
           deger: s.siralama,
           secenekler: [for (final o in IlanSiralamasi.values) (o, o.ad)],
           secildi: (v) => y.degistir((s) => s.copyWith(siralama: v)),
         ),
       ],
-    );
-  }
-}
-
-/// Açılır seçim: "Kaynak: Hepsi ▾".
-class _Secici<T> extends StatelessWidget {
-  const _Secici({required this.etiket, required this.deger, required this.secenekler, required this.secildi});
-
-  final String etiket;
-  final T deger;
-  final List<(T, String)> secenekler;
-  final ValueChanged<T> secildi;
-
-  @override
-  Widget build(BuildContext context) {
-    final ad = secenekler.where((s) => s.$1 == deger).map((s) => s.$2).firstOrNull ?? '';
-    return PopupMenuButton<int>(
-      tooltip: etiket,
-      onSelected: (i) => secildi(secenekler[i].$1),
-      color: Renk.yuzey2,
-      itemBuilder: (_) => [
-        for (final (i, (_, a)) in secenekler.indexed)
-          PopupMenuItem(value: i, child: Text(a, style: Yazi.govde.copyWith(fontWeight: a == ad ? FontWeight.w700 : null))),
-      ],
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(Olcu.dugmeKosesi), border: Border.all(color: Renk.alanKenari)),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('$etiket: ', style: Yazi.govde.copyWith(color: Renk.soluk)),
-            Text(ad, style: Yazi.govdeKalin),
-            const SizedBox(width: 4),
-            Icon(LucideIcons.chevronDown, size: 15, color: Renk.soluk),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -14,6 +14,7 @@ import '../../../shared/dugmeler.dart';
 import '../../../shared/etiket_girisi.dart';
 import '../../../shared/masaustu.dart';
 import '../../../shared/sayfa.dart';
+import '../firmalar/firma_veri.dart';
 import '../veri/kariyer_tablolari.dart';
 import 'ilan_listesi.dart';
 import 'ilan_veri.dart';
@@ -39,6 +40,7 @@ class _IlanAyrintisi extends ConsumerWidget {
     final i = p.ilan, s = p.sonuc;
     final simdi = ref.watch(saatProvider)();
     final depo = ref.read(ilanDeposuProvider);
+    final firma = i.epostalar.isEmpty ? ref.watch(firmaDiziniProvider).bul(i.firma) : null;
 
     Widget baslik(String m) => Padding(
       padding: const EdgeInsets.only(top: 18, bottom: 8),
@@ -73,27 +75,35 @@ class _IlanAyrintisi extends ConsumerWidget {
           ],
           if (i.maas.isNotEmpty) ...[baslik('Ücret'), Text(i.maas, style: Yazi.govde)],
           baslik('E-posta'),
-          if (i.epostalar.isEmpty)
-            Text('İlan metninde e-posta adresi yok; başvuru kaynağındaki bağlantıdan yapılır.', style: Yazi.yardimci)
-          else
-            for (final e in i.epostalar)
-              Row(
-                children: [
-                  Icon(LucideIcons.mail, size: 15, color: Renk.ikinci),
-                  const SizedBox(width: 8),
-                  SelectableText(e, style: Yazi.govdeKalin),
-                  const SizedBox(width: 4),
-                  SimgeDugmesi(
-                    simge: LucideIcons.copy,
-                    ipucu: 'Kopyala',
-                    boyut: 28,
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: e));
-                      bildir(context, 'Adres kopyalandı.');
-                    },
-                  ),
-                ],
+          if (i.epostalar.isNotEmpty)
+            for (final e in i.epostalar) _EpostaSatiri(adres: e, aciklama: 'İlan metninde')
+          else if (firma != null && firma.epostalar.isNotEmpty) ...[
+            for (final e in firma.epostalar)
+              _EpostaSatiri(
+                adres: e.adres,
+                aciklama: e.tur == EpostaTuru.kariyer.name
+                    ? 'Firmanın sitesinde · kariyer adresi'
+                    : 'Firmanın sitesinde · genel adres (son çare)',
+                kariyer: e.tur == EpostaTuru.kariyer.name,
+                sayfa: e.sayfa,
               ),
+            const SizedBox(height: 4),
+            Text('İlan metninde adres yok; bu adres "${firma.ad}" firmasının sitesinden.', style: Yazi.yardimci),
+          ] else
+            Row(
+              children: [
+                Icon(LucideIcons.link, size: 15, color: Renk.soluk),
+                const SizedBox(width: 8),
+                Text('Linkten başvur', style: Yazi.govdeKalin),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'İlanda da firmanın sitesinde de e-posta adresi bulunmadı; başvuru kaynağındaki bağlantıdan yapılır.',
+                    style: Yazi.yardimci,
+                  ),
+                ),
+              ],
+            ),
           if (i.etiketler.isNotEmpty) ...[
             baslik('Etiketler'),
             Wrap(spacing: 6, runSpacing: 6, children: [for (final e in i.etiketler) EtiketCipi(metin: e)]),
@@ -139,11 +149,7 @@ class _IlanAyrintisi extends ConsumerWidget {
       islemler: [
         Dugme(metin: 'Kapat', tur: DugmeTuru.sade, onPressed: () => Navigator.pop(context)),
         if (i.baglanti.isNotEmpty)
-          Dugme(
-            metin: 'Kaynağında aç',
-            simge: LucideIcons.externalLink,
-            onPressed: () => ref.read(masaustuProvider).ac(i.baglanti),
-          ),
+          Dugme(metin: 'Kaynağında aç', simge: LucideIcons.externalLink, onPressed: () => ref.read(masaustuProvider).ac(i.baglanti)),
       ],
     );
   }
@@ -212,7 +218,8 @@ class _IlanEkleState extends ConsumerState<_IlanEkle> {
           ? 'Sayfada yalnızca başlık bulundu. İlan metnini sayfadan kopyalayıp aşağıya yapıştır.'
           : 'Sayfadaki ilan bilgisi dolduruldu; kontrol edip "Ekle"ye bas.';
     } on KaynakHatasi catch (e) {
-      bilgi = '${e.mesaj}\nBazı siteler (Kariyer.net gibi) programların okumasına izin vermiyor: ilanı tarayıcıda aç, metni kopyalayıp aşağıya yapıştır.';
+      bilgi =
+          '${e.mesaj}\nBazı siteler (Kariyer.net gibi) programların okumasına izin vermiyor: ilanı tarayıcıda aç, metni kopyalayıp aşağıya yapıştır.';
     }
     if (mounted) {
       setState(() {
@@ -225,20 +232,22 @@ class _IlanEkleState extends ConsumerState<_IlanEkle> {
   Future<void> _ekle() async {
     if (!_form.currentState!.validate()) return;
     final baglanti = Dogrula.adresiTamamla(_baglanti.text);
-    final sonuc = await ref.read(ilanDeposuProvider).elleEkle(
-      HamIlan(
-        kaynakIlanId: baglanti,
-        baslik: _baslik.text,
-        firma: _firma.text,
-        konum: _konum.text,
-        calismaSekli: _sekil?.name ?? '',
-        baglanti: baglanti,
-        aciklama: _aciklama.text,
-        maas: _maas,
-        etiketler: _etiketler,
-        yayinTarihi: _yayin,
-      ),
-    );
+    final sonuc = await ref
+        .read(ilanDeposuProvider)
+        .elleEkle(
+          HamIlan(
+            kaynakIlanId: baglanti,
+            baslik: _baslik.text,
+            firma: _firma.text,
+            konum: _konum.text,
+            calismaSekli: _sekil?.name ?? '',
+            baglanti: baglanti,
+            aciklama: _aciklama.text,
+            maas: _maas,
+            etiketler: _etiketler,
+            yayinTarihi: _yayin,
+          ),
+        );
     if (!mounted) return;
     Navigator.pop(context);
     bildir(context, sonuc.yeni ? 'İlan eklendi.' : 'Bu bağlantıdaki ilan zaten listede.');
@@ -263,24 +272,37 @@ class _IlanEkleState extends ConsumerState<_IlanEkle> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(
-                child: MetinAlani(etiket: 'Bağlantı', controller: _baglanti, ipucu: 'https://…', dogrula: Dogrula.adres, otomatikOdak: true),
+                child: MetinAlani(
+                  etiket: 'Bağlantı',
+                  controller: _baglanti,
+                  ipucu: 'https://…',
+                  dogrula: Dogrula.adres,
+                  otomatikOdak: true,
+                ),
               ),
               const SizedBox(width: 10),
-              Dugme(metin: 'Bağlantıdan doldur', simge: LucideIcons.download, tur: DugmeTuru.ikincil, yukleniyor: _okunuyor, onPressed: _doldur),
+              Dugme(
+                metin: 'Bağlantıdan doldur',
+                simge: LucideIcons.download,
+                tur: DugmeTuru.ikincil,
+                yukleniyor: _okunuyor,
+                onPressed: _doldur,
+              ),
             ],
           ),
-          if (_bilgi != null) ...[
-            const SizedBox(height: 10),
-            Text(_bilgi!, style: Yazi.yardimci.copyWith(color: Renk.ikinci)),
-          ],
+          if (_bilgi != null) ...[const SizedBox(height: 10), Text(_bilgi!, style: Yazi.yardimci.copyWith(color: Renk.ikinci))],
           const SizedBox(height: 16),
           MetinAlani(etiket: 'Pozisyon', controller: _baslik, dogrula: Dogrula.zorunlu, ipucu: 'Flutter Developer'),
           const SizedBox(height: 14),
           Row(
             children: [
-              Expanded(child: MetinAlani(etiket: 'Firma', controller: _firma)),
+              Expanded(
+                child: MetinAlani(etiket: 'Firma', controller: _firma),
+              ),
               const SizedBox(width: 14),
-              Expanded(child: MetinAlani(etiket: 'Konum', controller: _konum, ipucu: 'İstanbul')),
+              Expanded(
+                child: MetinAlani(etiket: 'Konum', controller: _konum, ipucu: 'İstanbul'),
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -322,7 +344,9 @@ Future<HamIlan> baglantidanOku(http.Client istemci, String adres) async {
 
   final belge = html.parse(govde);
   String meta(String ad) =>
-      belge.querySelector('meta[property="$ad"]')?.attributes['content'] ?? belge.querySelector('meta[name="$ad"]')?.attributes['content'] ?? '';
+      belge.querySelector('meta[property="$ad"]')?.attributes['content'] ??
+      belge.querySelector('meta[name="$ad"]')?.attributes['content'] ??
+      '';
 
   if (li != null) {
     String yazi(String secici) => MetinAraclari.htmlMetne(belge.querySelector(secici)?.innerHtml ?? '').replaceAll('\n', ' ');
@@ -338,4 +362,40 @@ Future<HamIlan> baglantidanOku(http.Client istemci, String adres) async {
 
   final baslik = meta('og:title').isNotEmpty ? meta('og:title') : (belge.querySelector('title')?.text ?? '');
   return HamIlan(kaynakIlanId: adres, baslik: MetinAraclari.htmlMetne(baslik), baglanti: adres);
+}
+
+/// Bir e-posta adresi: nereden bulunduğu, kopyalama ve bulunduğu sayfayı açma.
+class _EpostaSatiri extends ConsumerWidget {
+  const _EpostaSatiri({required this.adres, required this.aciklama, this.kariyer = true, this.sayfa = ''});
+  final String adres;
+  final String aciklama;
+  final bool kariyer;
+  final String sayfa;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
+    padding: const EdgeInsets.only(bottom: 2),
+    child: Row(
+      children: [
+        Icon(LucideIcons.mail, size: 15, color: kariyer ? Renk.ikinci : Renk.soluk),
+        const SizedBox(width: 8),
+        SelectableText(adres, style: Yazi.govdeKalin),
+        const SizedBox(width: 4),
+        SimgeDugmesi(
+          simge: LucideIcons.copy,
+          ipucu: 'Kopyala',
+          boyut: 28,
+          onPressed: () {
+            Clipboard.setData(ClipboardData(text: adres));
+            bildir(context, 'Adres kopyalandı.');
+          },
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(aciklama, style: Yazi.yardimci, overflow: TextOverflow.ellipsis),
+        ),
+        if (sayfa.isNotEmpty) Dugme(metin: 'Bulunduğu sayfa', tur: DugmeTuru.sade, onPressed: () => ref.read(masaustuProvider).ac(sayfa)),
+      ],
+    ),
+  );
 }

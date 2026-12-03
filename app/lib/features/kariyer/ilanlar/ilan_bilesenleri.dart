@@ -73,7 +73,10 @@ class PuanRozeti extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('$puan', style: Yazi.sayi.copyWith(color: renk, fontSize: buyuk ? 22 : 19, height: 1)),
+              Text(
+                '$puan',
+                style: Yazi.sayi.copyWith(color: renk, fontSize: buyuk ? 22 : 19, height: 1),
+              ),
               const SizedBox(height: 3),
               Text('PUAN', style: Yazi.ustEtiket.copyWith(color: renk, fontSize: 9, letterSpacing: 1.2, height: 1)),
             ],
@@ -94,6 +97,7 @@ class IlanKarti extends StatelessWidget {
     required this.ac,
     required this.kaynagindaAc,
     required this.gizle,
+    this.firmaEpostasi,
   });
 
   final PuanliIlan p;
@@ -104,6 +108,9 @@ class IlanKarti extends StatelessWidget {
   final VoidCallback ac;
   final VoidCallback? kaynagindaAc;
   final VoidCallback gizle;
+
+  /// İlan metninde adres yoksa firmanın sitesinde bulunan adres.
+  final FirmaEpostasi? firmaEpostasi;
 
   @override
   Widget build(BuildContext context) {
@@ -139,14 +146,22 @@ class IlanKarti extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(color: Renk.ikinci.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(6)),
-                          child: Text('Yeni', style: Yazi.yardimci.copyWith(color: Renk.ikinci, fontWeight: FontWeight.w700, fontSize: 11)),
+                          child: Text(
+                            'Yeni',
+                            style: Yazi.yardimci.copyWith(color: Renk.ikinci, fontWeight: FontWeight.w700, fontSize: 11),
+                          ),
                         ),
                       ],
                     ],
                   ),
                   if (alt.isNotEmpty) ...[
                     const SizedBox(height: 3),
-                    Text(alt, style: Yazi.govde.copyWith(color: Renk.soluk), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(
+                      alt,
+                      style: Yazi.govde.copyWith(color: Renk.soluk),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                   const SizedBox(height: 8),
                   Text(s.neden, style: Yazi.yardimci, maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -161,7 +176,16 @@ class IlanKarti extends StatelessWidget {
                           children: [
                             _Bilgi(simge: LucideIcons.globe, metin: kaynakAdi(i.kaynak)),
                             _Bilgi(simge: LucideIcons.clock, metin: tarihMetni(i, simdi)),
-                            if (i.epostalar.isNotEmpty) _Bilgi(simge: LucideIcons.mail, metin: 'E-posta var', vurgulu: true),
+                            if (i.epostalar.isNotEmpty)
+                              _Bilgi(simge: LucideIcons.mail, metin: 'E-posta var', vurgulu: true)
+                            else if (firmaEpostasi != null)
+                              _Bilgi(
+                                simge: LucideIcons.mail,
+                                metin: firmaEpostasi!.tur == EpostaTuru.kariyer.name ? 'Firma e-postası' : 'Firmanın genel adresi',
+                                vurgulu: firmaEpostasi!.tur == EpostaTuru.kariyer.name,
+                              )
+                            else
+                              _Bilgi(simge: LucideIcons.link, metin: 'Linkten başvur'),
                             if (i.maas.isNotEmpty) _Bilgi(simge: LucideIcons.wallet, metin: i.maas),
                             for (final e in s.eslesenler.take(4)) EtiketCipi(metin: e, vurgulu: true),
                           ],
@@ -205,7 +229,10 @@ class _Bilgi extends StatelessWidget {
         children: [
           Icon(simge, size: 13, color: renk),
           const SizedBox(width: 5),
-          Text(metin, style: Yazi.yardimci.copyWith(color: renk, fontWeight: vurgulu ? FontWeight.w600 : null)),
+          Text(
+            metin,
+            style: Yazi.yardimci.copyWith(color: renk, fontWeight: vurgulu ? FontWeight.w600 : null),
+          ),
         ],
       ),
     );

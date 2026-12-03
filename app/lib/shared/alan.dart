@@ -95,6 +95,49 @@ class SecimCipi extends StatelessWidget {
   );
 }
 
+/// Açılır seçim: "Kaynak: Hepsi ▾".
+class AcilirSecici<T> extends StatelessWidget {
+  const AcilirSecici({super.key, required this.etiket, required this.deger, required this.secenekler, required this.secildi});
+
+  final String etiket;
+  final T deger;
+  final List<(T, String)> secenekler;
+  final ValueChanged<T> secildi;
+
+  @override
+  Widget build(BuildContext context) {
+    final ad = secenekler.where((s) => s.$1 == deger).map((s) => s.$2).firstOrNull ?? '';
+    return PopupMenuButton<int>(
+      tooltip: etiket,
+      onSelected: (i) => secildi(secenekler[i].$1),
+      color: Renk.yuzey2,
+      itemBuilder: (_) => [
+        for (final (i, (_, a)) in secenekler.indexed)
+          PopupMenuItem(
+            value: i,
+            child: Text(a, style: Yazi.govde.copyWith(fontWeight: a == ad ? FontWeight.w700 : null)),
+          ),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Olcu.dugmeKosesi),
+          border: Border.all(color: Renk.alanKenari),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('$etiket: ', style: Yazi.govde.copyWith(color: Renk.soluk)),
+            Text(ad, style: Yazi.govdeKalin),
+            const SizedBox(width: 4),
+            Icon(LucideIcons.chevronDown, size: 15, color: Renk.soluk),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Basit doğrulayıcılar.
 abstract final class Dogrula {
   static String? zorunlu(String? s) => (s ?? '').trim().isEmpty ? 'Bu alan boş bırakılamaz.' : null;

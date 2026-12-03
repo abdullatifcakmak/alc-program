@@ -1,4 +1,5 @@
 import 'package:alc_program/core/veritabani/veritabani.dart';
+import 'package:alc_program/features/kariyer/firmalar/firma_rehberleri.dart';
 import 'package:alc_program/features/kariyer/ilanlar/ilan_veri.dart';
 import 'package:alc_program/features/kariyer/ilanlar/kaynaklar/kaynak_temeli.dart';
 import 'package:alc_program/features/kariyer/ilanlar/kaynaklar/kaynaklar.dart';
@@ -137,7 +138,7 @@ void main() {
     await t.tap(find.text('Senior Go Engineer'));
     await t.pumpAndSettle();
     expect(find.descendant(of: diyalog, matching: find.text('Kubernetes')), findsOneWidget);
-    expect(find.descendant(of: diyalog, matching: find.textContaining('e-posta adresi yok')), findsOneWidget);
+    expect(find.descendant(of: diyalog, matching: find.text('Linkten başvur')), findsOneWidget);
   });
 
   testWidgets('İlan ekle: pozisyon zorunlu; eklenen ilan listede, ikinci kez eklenmez', (t) async {
@@ -200,7 +201,7 @@ void main() {
 
     expect(find.text('İlan kaynakları'), findsOneWidget);
     expect(find.text('LinkedIn'), findsOneWidget);
-    expect(find.text('Henüz taranmadı'), findsNWidgets(tumKaynaklar.length));
+    expect(find.text('Henüz taranmadı'), findsNWidgets(tumKaynaklar.length + tumRehberler.length));
 
     await t.tap(find.bySemanticsLabel('LinkedIn kaynağı'));
     await t.pumpAndSettle();

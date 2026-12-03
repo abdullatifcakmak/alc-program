@@ -8,7 +8,9 @@ import '../../core/tema/olculer.dart';
 import '../../core/tema/renkler.dart';
 import '../../core/tema/yazi.dart';
 import '../../shared/sayfa.dart';
+import 'firmalar/firma_tarama.dart';
 import 'ilanlar/ilan_veri.dart';
+import 'ilanlar/kaynaklar/kaynak_temeli.dart';
 import 'ilanlar/kaynaklar/kaynaklar.dart';
 import 'ilanlar/tarama.dart';
 
@@ -29,6 +31,8 @@ class KariyerAyarlari extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const KaynakAyarlari(),
+      const SizedBox(height: Olcu.ogeArasi),
+      const RehberAyarlari(),
       const SizedBox(height: Olcu.ogeArasi),
       BolumKarti(
         baslik: 'Sonraki ayarlar',
@@ -74,18 +78,57 @@ class KaynakAyarlari extends ConsumerWidget {
   const KaynakAyarlari({super.key});
 
   @override
+  Widget build(BuildContext context, WidgetRef ref) => _KaynakListesi(
+    baslik: 'İlan kaynakları',
+    aciklama: 'Program açıkken 6 saatte bir, zamanı gelmiş açık kaynakları tarar. Her kaynağın kendi en kısa aralığı vardır.',
+    kaynaklar: ref.watch(ilanKaynaklariProvider),
+    bulunanAdi: 'yeni ilan',
+    not: 'Kariyer.net, yenibiris ve Indeed programların okumasına izin vermiyor; bu sitelerdeki ilanları İlanlar → "İlan ekle" ile ekle.',
+  );
+}
+
+/// Firma rehberleri (teknoparklar): aç/kapat ve son okuma.
+class RehberAyarlari extends ConsumerWidget {
+  const RehberAyarlari({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => _KaynakListesi(
+    baslik: 'Firma rehberleri',
+    aciklama: 'Teknopark firma rehberleri ayda bir okunur; firma siteleri her taramada $taramaBasinaInceleme tane incelenir.',
+    kaynaklar: ref.watch(firmaRehberleriProvider),
+    bulunanAdi: 'yeni firma',
+    not: 'Teknopark İstanbul programların okumasına izin vermiyor; oradaki bir firmayı Firmalar → "Firma ekle" ile ekle.',
+  );
+}
+
+class _KaynakListesi extends ConsumerWidget {
+  const _KaynakListesi({
+    required this.baslik,
+    required this.aciklama,
+    required this.kaynaklar,
+    required this.bulunanAdi,
+    required this.not,
+  });
+
+  final String baslik;
+  final String aciklama;
+  final List<TaranabilirKaynak> kaynaklar;
+  final String bulunanAdi;
+  final String not;
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
     final durumlar = ref.watch(kaynakDurumlariProvider).value ?? const {};
     final simdi = ref.watch(saatProvider)();
     final saat = DateFormat('d MMM HH:mm', 'tr');
 
     return BolumKarti(
-      baslik: 'İlan kaynakları',
-      aciklama: 'Program açıkken 6 saatte bir, zamanı gelmiş açık kaynakları tarar. Her kaynağın kendi en kısa aralığı vardır.',
+      baslik: baslik,
+      aciklama: aciklama,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final k in ref.watch(ilanKaynaklariProvider))
+          for (final k in kaynaklar)
             Builder(
               builder: (context) {
                 final d = durumlar[k.kimlik];
@@ -95,7 +138,7 @@ class KaynakAyarlari extends ConsumerWidget {
                     ? 'Henüz taranmadı'
                     : [
                         'Son tarama ${saat.format(d!.sonTarama!.toLocal())}',
-                        if (d.sonHata.isEmpty) d.sonBulunan == 0 ? 'yeni ilan yok' : '${d.sonBulunan} yeni ilan',
+                        if (d.sonHata.isEmpty) d.sonBulunan == 0 ? '$bulunanAdi yok' : '${d.sonBulunan} $bulunanAdi',
                         if (sonraki != null && acik) 'sonraki en erken ${saat.format(sonraki.toLocal())}',
                       ].join(' · ');
                 return Padding(
@@ -138,12 +181,7 @@ class KaynakAyarlari extends ConsumerWidget {
             children: [
               Icon(LucideIcons.info, size: 16, color: Renk.soluk),
               const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Kariyer.net, yenibiris ve Indeed programların okumasına izin vermiyor; bu sitelerdeki ilanları İlanlar → "İlan ekle" ile ekle.',
-                  style: Yazi.yardimci,
-                ),
-              ),
+              Expanded(child: Text(not, style: Yazi.yardimci)),
             ],
           ),
         ],

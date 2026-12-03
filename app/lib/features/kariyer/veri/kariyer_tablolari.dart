@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import '../../../core/veritabani/veritabani.dart';
@@ -128,6 +130,117 @@ class KariyerKaynaklari extends Table {
 
   @override
   Set<Column> get primaryKey => {kimlik};
+}
+
+/// Firma (bölüm 4.5): teknopark rehberlerinden, ilanlardan ya da elle. Sitesi incelenince
+/// e-postaları, teknolojileri ve kariyer sayfası yazılır.
+@DataClassName('Firma')
+class KariyerFirmalari extends Table {
+  @override
+  String get tableName => 'kariyer_firma';
+
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get ad => text()();
+
+  /// Aynı firmayı bulmak için sadeleştirilmiş ad ("alfa trend teknoloji").
+  TextColumn get normalAd => text()();
+
+  /// "https://alfatrend.com.tr" biçiminde; bilinmiyorsa boş.
+  TextColumn get webSitesi => text().withDefault(const Constant(''))();
+
+  /// "alfatrend.com.tr"; aynı firmayı bulmak için.
+  TextColumn get alanAdi => text().withDefault(const Constant(''))();
+  TextColumn get sehir => text().withDefault(const Constant(''))();
+  TextColumn get sektor => text().withDefault(const Constant(''))();
+
+  /// Rehberdeki ya da sitedeki kısa tanıtım (düz metin).
+  TextColumn get aciklama => text().withDefault(const Constant(''))();
+
+  /// Firmanın bulunduğu yerler: rehber kimlikleri, `ilan`, `elle`.
+  TextColumn get kaynaklar => text().map(const MetinListesi()).withDefault(const Constant('[]'))();
+
+  /// Rehberdeki ayrıntı adresi ya da numarası (web sitesi orada yazıyorsa).
+  TextColumn get rehberAyrintisi => text().withDefault(const Constant(''))();
+
+  /// [FirmaDurumu] adı.
+  TextColumn get durum => text().withDefault(const Constant('yeni'))();
+  DateTimeColumn get eklenmeTarihi => dateTime()();
+
+  /// Sitesi en son ne zaman incelendi; hiç incelenmediyse boş.
+  DateTimeColumn get incelemeTarihi => dateTime().nullable()();
+  TextColumn get incelemeHatasi => text().withDefault(const Constant(''))();
+  TextColumn get epostalar => text().map(const EpostaListesi()).withDefault(const Constant('[]'))();
+
+  /// Sitesinde geçen teknolojiler.
+  TextColumn get teknolojiler => text().map(const MetinListesi()).withDefault(const Constant('[]'))();
+
+  /// Sitesinden anlaşılan: yazılım geliştiriyor mu? Bilinmiyorsa boş.
+  BoolColumn get yazilimFirmasi => boolean().nullable()();
+  TextColumn get kariyerSayfasi => text().withDefault(const Constant(''))();
+
+  /// Kariyer sayfasında açık pozisyon belirtisi var mı.
+  BoolColumn get acikPozisyon => boolean().withDefault(const Constant(false))();
+}
+
+enum FirmaDurumu {
+  yeni('Yeni'),
+  ilgileniyorum('İlgileniyorum'),
+  gecildi('Geçildi');
+
+  const FirmaDurumu(this.ad);
+  final String ad;
+
+  static FirmaDurumu adindan(String s) => values.where((d) => d.name == s).firstOrNull ?? yeni;
+}
+
+/// Bulunan bir e-posta adresi ve nereden bulunduğu (bölüm 4.4: tahmin edilen adres kullanılmaz).
+class FirmaEpostasi {
+  const FirmaEpostasi({required this.adres, required this.tur, required this.sayfa});
+
+  final String adres;
+
+  /// [EpostaTuru] adı.
+  final String tur;
+
+  /// Adresin görüldüğü sayfa.
+  final String sayfa;
+
+  Map<String, String> toJson() => {'adres': adres, 'tur': tur, 'sayfa': sayfa};
+
+  @override
+  bool operator ==(Object other) => other is FirmaEpostasi && other.adres == adres && other.tur == tur && other.sayfa == sayfa;
+  @override
+  int get hashCode => Object.hash(adres, tur, sayfa);
+}
+
+enum EpostaTuru {
+  /// ik@, kariyer@, hr@, careers@, jobs@: başvuru için.
+  kariyer('Kariyer adresi'),
+
+  /// info@, iletisim@: son çare.
+  genel('Genel adres (son çare)');
+
+  const EpostaTuru(this.ad);
+  final String ad;
+}
+
+class EpostaListesi extends TypeConverter<List<FirmaEpostasi>, String> {
+  const EpostaListesi();
+
+  @override
+  List<FirmaEpostasi> fromSql(String fromDb) {
+    try {
+      return [
+        for (final e in (jsonDecode(fromDb) as List).cast<Map<String, dynamic>>())
+          FirmaEpostasi(adres: '${e['adres']}', tur: '${e['tur']}', sayfa: '${e['sayfa'] ?? ''}'),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  @override
+  String toSql(List<FirmaEpostasi> value) => jsonEncode([for (final e in value) e.toJson()]);
 }
 
 enum CalismaSekli {

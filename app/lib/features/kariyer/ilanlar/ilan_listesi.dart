@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/veritabani/veritabani.dart';
 import '../profil/profil_veri.dart';
 import '../veri/kariyer_tablolari.dart';
+import '../firmalar/firma_veri.dart';
 import 'eslesme.dart';
 import 'ilan_veri.dart';
 import 'kaynaklar/kaynaklar.dart';
@@ -44,15 +45,14 @@ class IlanSuzgeci {
   final String? kaynak;
   final int enAzPuan;
 
-  /// Yalnızca metninde e-posta adresi olanlar.
+  /// Yalnızca e-postayla başvurulabilenler: ilan metninde ya da firmasının sitesinde adres olanlar.
   final bool epostalilar;
 
   /// Yalnızca gizlenenler (gizlenenler normalde görünmez).
   final bool gizlenenler;
   final IlanSiralamasi siralama;
 
-  bool get varsayilanMi =>
-      arama.isEmpty && sekiller.isEmpty && kaynak == null && enAzPuan == 0 && !epostalilar && !gizlenenler;
+  bool get varsayilanMi => arama.isEmpty && sekiller.isEmpty && kaynak == null && enAzPuan == 0 && !epostalilar && !gizlenenler;
 
   IlanSuzgeci copyWith({
     String? arama,
@@ -72,12 +72,13 @@ class IlanSuzgeci {
     siralama: siralama ?? this.siralama,
   );
 
-  bool uyuyor(PuanliIlan p) {
+  /// [firmaEpostasiVar]: ilanın firmasının sitesinde e-posta bulundu mu.
+  bool uyuyor(PuanliIlan p, {bool firmaEpostasiVar = false}) {
     final i = p.ilan;
     if (i.gizli != gizlenenler) return false;
     if (kaynak != null && i.kaynak != kaynak) return false;
     if (p.sonuc.puan < enAzPuan) return false;
-    if (epostalilar && i.epostalar.isEmpty) return false;
+    if (epostalilar && i.epostalar.isEmpty && !firmaEpostasiVar) return false;
     if (sekiller.isNotEmpty) {
       final s = p.sonuc.calismaSekli;
       // Çalışma şekli anlaşılamayan ilan süzgeçte kaybolmasın: her seçimde görünür.
@@ -135,8 +136,9 @@ final puanliIlanlarProvider = Provider<AsyncValue<List<PuanliIlan>>>((ref) {
 /// Süzgeçten geçen ilanlar, seçilen sıraya göre.
 final suzulmusIlanlarProvider = Provider<AsyncValue<List<PuanliIlan>>>((ref) {
   final s = ref.watch(ilanSuzgeciProvider);
+  final dizin = ref.watch(firmaDiziniProvider);
   return ref.watch(puanliIlanlarProvider).whenData((l) {
-    final sonuc = l.where(s.uyuyor).toList();
+    final sonuc = l.where((p) => s.uyuyor(p, firmaEpostasiVar: s.epostalilar && ilanFirmaEpostasi(dizin, p.ilan) != null)).toList();
     if (s.siralama == IlanSiralamasi.puan) {
       sonuc.sort((a, b) {
         final p = b.sonuc.puan.compareTo(a.sonuc.puan);

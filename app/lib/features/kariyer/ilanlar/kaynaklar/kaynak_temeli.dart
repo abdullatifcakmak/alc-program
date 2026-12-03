@@ -51,13 +51,7 @@ class HamIlan {
 
 /// Taramada kaynağa verilenler.
 class TaramaBaglami {
-  TaramaBaglami({
-    required this.istemci,
-    required this.aramaKelimeleri,
-    required this.bilinenIdler,
-    required this.bekle,
-    this.ilerleme,
-  });
+  TaramaBaglami({required this.istemci, required this.aramaKelimeleri, required this.bilinenIdler, required this.bekle, this.ilerleme});
 
   final http.Client istemci;
 
@@ -74,13 +68,12 @@ class TaramaBaglami {
   final _rastgele = Random();
 
   /// Siteyi yormamak için istekler arasında [enAz]–[enCok] arası rastgele bekleme.
-  Future<void> nazikBekle({int enAz = 1500, int enCok = 3000}) =>
-      bekle(Duration(milliseconds: enAz + _rastgele.nextInt(enCok - enAz)));
+  Future<void> nazikBekle({int enAz = 1500, int enCok = 3000}) => bekle(Duration(milliseconds: enAz + _rastgele.nextInt(enCok - enAz)));
 }
 
-/// Bir ilan kaynağı (bölüm 4.3). Yeni kaynak: bu sınıftan bir tane + kaynak listesine bir satır.
-abstract class IlanKaynagi {
-  const IlanKaynagi();
+/// Taranan her yer (ilan kaynağı, firma rehberi): adı, açıklaması ve iki tarama arasındaki en kısa süre.
+abstract class TaranabilirKaynak {
+  const TaranabilirKaynak();
 
   /// Veritabanındaki ad (`remotive`); değişmez.
   String get kimlik;
@@ -93,6 +86,11 @@ abstract class IlanKaynagi {
 
   /// İki tarama arasındaki en kısa süre (kaynağın koşulları).
   Duration get enAzAralik;
+}
+
+/// Bir ilan kaynağı (bölüm 4.3). Yeni kaynak: bu sınıftan bir tane + kaynak listesine bir satır.
+abstract class IlanKaynagi extends TaranabilirKaynak {
+  const IlanKaynagi();
 
   Future<List<HamIlan>> getir(TaramaBaglami b);
 }

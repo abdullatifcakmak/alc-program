@@ -8,21 +8,33 @@ import '../../core/tema/yazi.dart';
 import '../../shared/dugmeler.dart';
 import '../../shared/hareket.dart';
 import '../../shared/sayfa.dart';
+import 'firmalar/firmalar_ekrani.dart';
 import 'ilanlar/ilanlar_ekrani.dart';
 import 'kariyer_ayarlari.dart';
 import 'profil/profil_ekrani.dart';
 
 /// Kariyer Masası'nın ekranları (bölüm 4.2). Hazır olmayanlar hangi aşamada geleceğini söyler.
 enum KariyerSekmesi {
-  ozet('Özet', LucideIcons.layoutDashboard, 5,
-      'Bugün bulunan ilanlar, onay bekleyen taslaklar, bu hafta gönderilenler ve cevap gelenler burada özetlenecek.'),
+  ozet(
+    'Özet',
+    LucideIcons.layoutDashboard,
+    5,
+    'Bugün bulunan ilanlar, onay bekleyen taslaklar, bu hafta gönderilenler ve cevap gelenler burada özetlenecek.',
+  ),
   ilanlar('İlanlar', LucideIcons.listChecks, null, ''),
-  taslaklar('Taslaklar', LucideIcons.fileText, 4,
-      'Her ilan için hazırlanan başvuru mailleri: konu, metin, alıcı ve CV eki düzenlenebilecek; "Yeniden yaz" ve "Gönder".'),
-  basvurular('Başvurularım', LucideIcons.send, 5,
-      'Gönderilen her başvuru ve durumu (gönderildi, cevap geldi, görüşme, olumsuz, teklif), notlar ve hatırlatma taslakları.'),
-  firmalar('Firmalar', LucideIcons.building2, 3,
-      'Teknopark rehberlerinden bulunan yazılım firmaları, kariyer e-postaları, uygunluk puanı ve açık başvuru taslağı.'),
+  taslaklar(
+    'Taslaklar',
+    LucideIcons.fileText,
+    4,
+    'Her ilan için hazırlanan başvuru mailleri: konu, metin, alıcı ve CV eki düzenlenebilecek; "Yeniden yaz" ve "Gönder".',
+  ),
+  basvurular(
+    'Başvurularım',
+    LucideIcons.send,
+    5,
+    'Gönderilen her başvuru ve durumu (gönderildi, cevap geldi, görüşme, olumsuz, teklif), notlar ve hatırlatma taslakları.',
+  ),
+  firmalar('Firmalar', LucideIcons.building2, null, ''),
   profil('Profil', LucideIcons.user, null, ''),
   ayarlar('Ayarlar', LucideIcons.settings, null, '');
 
@@ -51,8 +63,13 @@ class KariyerEkrani extends StatelessWidget {
     return switch (sekme) {
       KariyerSekmesi.profil => ProfilEkrani(ustBolum: cubuk),
       KariyerSekmesi.ilanlar => IlanlarEkrani(ustBolum: cubuk),
+      KariyerSekmesi.firmalar => FirmalarEkrani(ustBolum: cubuk),
       KariyerSekmesi.ayarlar => SayfaIskeleti(baslik: baslik, ustBolum: cubuk, icerik: const [KariyerAyarlari()]),
-      _ => SayfaIskeleti(baslik: baslik, ustBolum: cubuk, icerik: [YakindaKarti(sekme: sekme)]),
+      _ => SayfaIskeleti(
+        baslik: baslik,
+        ustBolum: cubuk,
+        icerik: [YakindaKarti(sekme: sekme)],
+      ),
     };
   }
 }
@@ -63,7 +80,9 @@ class KariyerSekmeCubugu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Renk.cizgi))),
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: Renk.cizgi)),
+    ),
     child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -106,7 +125,10 @@ class _Sekme extends StatelessWidget {
                 children: [
                   Icon(sekme.simge, size: 16, color: secili ? Renk.vurgu : renk),
                   const SizedBox(width: 8),
-                  Text(sekme.ad, style: Yazi.govdeKalin.copyWith(color: renk, fontWeight: secili ? FontWeight.w700 : FontWeight.w500)),
+                  Text(
+                    sekme.ad,
+                    style: Yazi.govdeKalin.copyWith(color: renk, fontWeight: secili ? FontWeight.w700 : FontWeight.w500),
+                  ),
                 ],
               ),
               const SizedBox(height: 10),
@@ -151,7 +173,11 @@ class YakindaKarti extends StatelessWidget {
         const SizedBox(height: 8),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
-          child: Text(sekme.gelecek, style: Yazi.govde.copyWith(color: Renk.soluk), textAlign: TextAlign.center),
+          child: Text(
+            sekme.gelecek,
+            style: Yazi.govde.copyWith(color: Renk.soluk),
+            textAlign: TextAlign.center,
+          ),
         ),
         const SizedBox(height: 22),
         Dugme(
