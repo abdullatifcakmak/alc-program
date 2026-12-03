@@ -9,6 +9,7 @@ import 'package:alc_program/features/kariyer/firmalar/firma_veri.dart';
 import 'package:alc_program/features/kariyer/ilanlar/ilan_veri.dart';
 import 'package:alc_program/features/kariyer/ilanlar/kaynaklar/kaynak_temeli.dart';
 import 'package:alc_program/features/kariyer/profil/profil_veri.dart';
+import 'package:alc_program/features/kariyer/taslaklar/taslak_veri.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -147,12 +148,34 @@ void main() {
     expect(await FirmaDeposu(db(), DateTime.now).tumu(), isEmpty);
   });
 
+  test('3. sürümden (taslaklardan önce) alınmış yedek geri yüklenir; firmalar kalır, taslak tablosu eklenir', () async {
+    await FirmaDeposu(db(), DateTime.now).elleEkle(ad: 'Acme', webSitesi: 'acme.io');
+    final yedek = p.join(klasor.path, 'v3.sqlite');
+    await servis().yedekAl(yedek);
+    final d = sql.sqlite3.open(yedek)
+      ..execute('DROP TABLE kariyer_taslak')
+      ..userVersion = 3;
+    d.close();
+
+    await servis().geriYukle(yedek);
+
+    expect((await FirmaDeposu(db(), DateTime.now).tumu()).single.ad, 'Acme');
+    final taslaklar = TaslakDeposu(db(), DateTime.now);
+    await taslaklar.ekle(
+      KariyerTaslaklariCompanion.insert(tur: 'ilan', konu: const Value('Başvuru'), olusturma: DateTime(0), guncelleme: DateTime(0)),
+    );
+    expect((await taslaklar.tumu()).single.konu, 'Başvuru');
+    final surum = await db().customSelect('PRAGMA user_version').getSingle();
+    expect(surum.data.values.first, Veritabani.semaSurumu);
+  });
+
   test('2. sürümden (firmalardan önce) alınmış yedek geri yüklenir; ilanlar kalır, firma tablosu eklenir', () async {
     await IlanDeposu(db(), DateTime.now).kaydet('remotive', const [HamIlan(kaynakIlanId: '1', baslik: 'Flutter Developer')]);
     final yedek = p.join(klasor.path, 'v2.sqlite');
     await servis().yedekAl(yedek);
     final d = sql.sqlite3.open(yedek)
       ..execute('DROP TABLE kariyer_firma')
+      ..execute('DROP TABLE kariyer_taslak')
       ..userVersion = 2;
     d.close();
     expect(YedekServisi.yedegiDenetle(yedek), isNull);

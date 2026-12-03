@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/saat.dart';
 import '../../../core/tema/renkler.dart';
 import '../../../core/tema/yazi.dart';
+import '../../../core/veritabani/veritabani.dart';
 import '../../../shared/alan.dart';
 import '../../../shared/diyaloglar.dart';
 import '../../../shared/dugmeler.dart';
@@ -15,6 +16,9 @@ import '../../../shared/etiket_girisi.dart';
 import '../../../shared/masaustu.dart';
 import '../../../shared/sayfa.dart';
 import '../firmalar/firma_veri.dart';
+import '../taslaklar/taslak_diyaloglari.dart';
+import '../taslaklar/taslak_veri.dart';
+import '../taslaklar/taslak_yazimi.dart';
 import '../veri/kariyer_tablolari.dart';
 import 'ilan_listesi.dart';
 import 'ilan_veri.dart';
@@ -149,7 +153,17 @@ class _IlanAyrintisi extends ConsumerWidget {
       islemler: [
         Dugme(metin: 'Kapat', tur: DugmeTuru.sade, onPressed: () => Navigator.pop(context)),
         if (i.baglanti.isNotEmpty)
-          Dugme(metin: 'Kaynağında aç', simge: LucideIcons.externalLink, onPressed: () => ref.read(masaustuProvider).ac(i.baglanti)),
+          Dugme(
+            metin: 'Kaynağında aç',
+            simge: LucideIcons.externalLink,
+            tur: DugmeTuru.ikincil,
+            onPressed: () => ref.read(masaustuProvider).ac(i.baglanti),
+          ),
+        TaslakDugmesi(
+          anahtar: 'ilan:${i.id}',
+          taslak: (ref.watch(taslaklarProvider).value ?? const <Taslak>[]).where((t) => t.ilanId == i.id).firstOrNull,
+          yaz: () => ref.read(taslakYaziciProvider.notifier).ilanIcin(i.id),
+        ),
       ],
     );
   }

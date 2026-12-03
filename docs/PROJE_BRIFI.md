@@ -1,6 +1,6 @@
 # ALC Software · Proje Brifi
 
-> Durum: **onaylandı (2 Aralık 2026).** 1., 2. ve 3. aşamalar teslim edildi; 3. aşama deneme bekliyor.
+> Durum: **onaylandı (2 Aralık 2026).** 1–4. aşamalar teslim edildi; 4. aşama deneme bekliyor.
 > Son güncelleme: 3 Aralık 2026
 
 ## 1. Amaç
@@ -131,6 +131,34 @@ Yazı üreticiler sırayla denenir, ilk çalışan kullanılır (sıra Ayarlar'd
 
 Her durumda kurallar: kısa (en fazla ~150 kelime), abartısız, uydurma yok (yalnızca profildeki gerçek bilgiler), ilan dilinde, konu satırı "Başvuru: <pozisyon> – <ad soyad>", CV eki ilan dilinde, sonunda imza (telefon, GitHub, LinkedIn, alcsoftware.com.tr).
 
+Uygulamada (4. aşama, 3 Aralık 2026):
+- **Taslak nereden hazırlanır?**
+  - İlan ayrıntısındaki "Taslak hazırla" düğmesinden.
+  - İlgilenilen firmanın ayrıntısındaki "Açık başvuru taslağı" düğmesinden.
+  - Bir ilana ya da firmaya tek taslak olur; var olan taslak "Taslağı aç" ile açılır.
+- **Claude Code:**
+  - Program, `claude` aracını sırayla şu yerlerde arar: PATH, yerel kurulum, npm, en son VS Code eklentisi. Yolu Ayarlar'dan elle de verilebilir.
+  - `claude -p` hiçbir araç açılmadan (`--tools ""`), MCP sunucusu yüklenmeden ve oturum kaydedilmeden, boş bir geçici klasörde çalıştırılır. İlan metnindeki talimatlar dikkate alınmaz.
+  - 3 Aralık 2026'da uydurma profille denendi: 9 saniyede 76 kelime yazdı. İlana gizlenmiş "10 yıl deneyimli yaz" talimatına uymadı, eksik beceriyi dürüstçe söyledi.
+- **Gemini:**
+  - Anahtar Windows'un korumalı deposunda saklanır; veritabanına ve yedeğe girmez.
+  - Model Ayarlar'dan değiştirilebilir; varsayılanı `gemini-3.8-flash`.
+- **Yapay zekâya ne gider?**
+  - Gider: profildeki unvan, özet, beceriler, projeler ve ilan ya da firma bilgisi.
+  - Gitmez: telefon ve e-posta.
+- **Konu ve imza:**
+  - Konu satırını yapay zekâ değil program yazar:
+    - İlan için: "Başvuru: pozisyon – ad soyad" (İngilizce ilanda "Application: …").
+    - Açık başvuru için: "Açık başvuru: unvan – ad soyad".
+  - İmza Profil'den kurulur (ad, telefon, GitHub, LinkedIn, site); gönderirken eklenir.
+- **Mail dili ve alıcı:**
+  - Mailin dili ilanın metninden tahmin edilir; açık başvurular Türkçe yazılır. Taslakta dil ve CV eki değiştirilebilir.
+  - Alıcı sırayla ilan metnindeki adres ya da firmanın sitesinde bulunan adres olur, nereden geldiği gösterilir. Adres yoksa alıcı boş kalır ("Linkten başvur"); metin ön yazı olarak kullanılır.
+- **Taslak ekranı:**
+  - "Yeniden yaz" sıradaki üreticiyle ya da seçilen üreticiyle yazar. Elle değiştirilmiş metin yeniden yazılmadan önce sorulur.
+  - 150 kelimeyi geçen metin uyarı verir.
+  - Gönderim 5. aşamada gelir; o zamana kadar taslak "Kopyala" ile kopyalanıp kendi mail programından gönderilebilir.
+
 ### 4.7 Gönderim
 
 - Gönderen hesap: proje sahibinin yazılım işleri için ayırdığı Gmail adresi (Ayarlar'dan girilir).
@@ -175,8 +203,8 @@ Her aşama çalışır, testli ve bir deneme listesiyle teslim edilir; onaysız 
 | **0** | CV güncellemesi (TR + EN) — *hazır* (depoda değil) |
 | **1** | ALC Software kabuğu: tema ve paletler, pencere çubuğu, ana sayfa, sol menü, modül sözleşmesi, ayarlar, yerel veritabanı, yedek. Kariyer Masası iskeleti + **Profil** ekranı. — *teslim edildi* (kod: `app/`) |
 | **2** | İlan toplama: kaynak sağlayıcılar (uzaktan kaynaklar + Türkiye kaynakları), İlanlar ekranı, süzgeçler, "İlan ekle", eşleşme puanı. — *teslim edildi* |
-| **3** | Firma keşfi: teknopark rehberleri, Firmalar ekranı, uygunluk puanı. E-posta bulma (ilanlar ve firmalar için). — *teslim edildi, deneme bekliyor* |
-| **4** | Mail yazımı (Claude Code → Gemini → şablon), Taslaklar ekranı. |
+| **3** | Firma keşfi: teknopark rehberleri, Firmalar ekranı, uygunluk puanı. E-posta bulma (ilanlar ve firmalar için). — *teslim edildi* |
+| **4** | Mail yazımı (Claude Code → Gemini → şablon), Taslaklar ekranı. — *teslim edildi, deneme bekliyor* |
 | **5** | Gmail ile gönderim, günlük sınır, Başvurularım, hatırlatma taslakları, Özet ekranı. |
 | **6** | Gelen kutusu izleme (IMAP), Windows kurulum dosyası. |
 

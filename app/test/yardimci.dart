@@ -3,6 +3,8 @@ import 'package:alc_program/core/veritabani/veritabani.dart';
 import 'package:alc_program/core/veritabani/veritabani_saglayici.dart';
 import 'package:alc_program/core/yonlendirme/router.dart';
 import 'package:alc_program/features/kariyer/ilanlar/kaynaklar/kaynak_temeli.dart';
+import 'package:alc_program/features/kariyer/taslaklar/yazi_ayarlari.dart';
+import 'package:alc_program/features/kariyer/taslaklar/yazi_ureticiler.dart';
 import 'package:alc_program/main.dart';
 import 'package:alc_program/shared/masaustu.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, Value;
@@ -107,6 +109,9 @@ Future<AcikUygulama> uygulamayiAc(
   Size boyut = const Size(1440, 960),
   List<Override> ek = const [],
   Future<void> Function(Veritabani db)? hazirla,
+  String? claudeYolu,
+  KomutCalistirici? komut,
+  BellekAnahtarDeposu? anahtarlar,
 }) async {
   await turkceyiHazirla();
   t.view.physicalSize = boyut;
@@ -124,6 +129,10 @@ Future<AcikUygulama> uygulamayiAc(
         veritabaniProvider.overrideWithValue(db),
         masaustuProvider.overrideWithValue(masaustu),
         saatProvider.overrideWithValue(() => sabitZaman),
+        // Testte bilgisayardaki Claude Code'a ve Windows'un korumalı deposuna dokunulmaz.
+        claudeYoluProvider.overrideWith((ref) async => claudeYolu),
+        komutCalistiriciProvider.overrideWithValue(komut ?? _komutYok),
+        anahtarDeposuProvider.overrideWithValue(anahtarlar ?? BellekAnahtarDeposu()),
         ...ek,
       ],
       child: const AlcUygulamasi(),
@@ -166,3 +175,17 @@ class SahteKaynak extends IlanKaynagi {
 
 HamIlan ham(String id, String baslik, {String aciklama = '', String calismaSekli = ''}) =>
     HamIlan(kaynakIlanId: id, baslik: baslik, aciklama: aciklama, calismaSekli: calismaSekli, baglanti: 'https://ornek.com/$id');
+
+/// Bellekteki anahtar deposu (Windows'un korumalı deposu yerine).
+class BellekAnahtarDeposu implements AnahtarDeposu {
+  final degerler = <String, String>{};
+  @override
+  Future<String?> oku(String anahtar) async => degerler[anahtar];
+  @override
+  Future<void> yaz(String anahtar, String deger) async => degerler[anahtar] = deger;
+  @override
+  Future<void> sil(String anahtar) async => degerler.remove(anahtar);
+}
+
+Future<KomutSonucu> _komutYok(String exe, List<String> args, {required String girdi, required Duration zamanAsimi}) =>
+    throw StateError('Testte komut çalıştırılmaz');

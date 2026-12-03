@@ -64,10 +64,20 @@ class Diyalog extends StatelessWidget {
             Flexible(child: SingleChildScrollView(child: icerik)),
             const SizedBox(height: 22),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 ?solIslem,
-                const Spacer(),
-                for (final (i, w) in islemler.indexed) ...[if (i > 0) const SizedBox(width: 8), w],
+                const SizedBox(width: 8),
+                // Düğmeler sığmazsa alt satıra geçer.
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: islemler,
+                  ),
+                ),
               ],
             ),
           ],

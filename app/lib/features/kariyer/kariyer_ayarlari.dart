@@ -13,6 +13,7 @@ import 'ilanlar/ilan_veri.dart';
 import 'ilanlar/kaynaklar/kaynak_temeli.dart';
 import 'ilanlar/kaynaklar/kaynaklar.dart';
 import 'ilanlar/tarama.dart';
+import 'taslaklar/yazi_ayarlari_karti.dart';
 
 /// Kariyer Masası ayarları (bölüm 4.2 · Ayarlar). Hem modülün "Ayarlar" sekmesinde hem de
 /// genel Ayarlar → Modül ayarları'nda görünür.
@@ -20,7 +21,6 @@ class KariyerAyarlari extends StatelessWidget {
   const KariyerAyarlari({super.key});
 
   static const _gelecekler = <(IconData, String, String, int)>[
-    (LucideIcons.sparkles, 'Yazı üretici sırası', 'Claude Code → Gemini → şablon; sıra ve Gemini anahtarı.', 4),
     (LucideIcons.mail, 'Gönderen hesap', 'Gmail adresi ve Google uygulama şifresi (Windows güvenli deposunda).', 5),
     (LucideIcons.penLine, 'İmza', 'Maillerin sonundaki telefon, GitHub, LinkedIn ve site satırı.', 5),
     (LucideIcons.gauge, 'Günlük gönderim sınırı', 'Varsayılan 15 mail; mailler arasında 1–3 dakika bekleme.', 5),
@@ -33,6 +33,8 @@ class KariyerAyarlari extends StatelessWidget {
       const KaynakAyarlari(),
       const SizedBox(height: Olcu.ogeArasi),
       const RehberAyarlari(),
+      const SizedBox(height: Olcu.ogeArasi),
+      const YaziAyarlariKarti(),
       const SizedBox(height: Olcu.ogeArasi),
       BolumKarti(
         baslik: 'Sonraki ayarlar',

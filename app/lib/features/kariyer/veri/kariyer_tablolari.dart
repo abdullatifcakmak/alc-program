@@ -182,6 +182,61 @@ class KariyerFirmalari extends Table {
   BoolColumn get acikPozisyon => boolean().withDefault(const Constant(false))();
 }
 
+/// Başvuru maili taslağı (bölüm 4.6): bir ilan için ya da bir firmaya açık başvuru. Gönderim 5. aşamada.
+@DataClassName('Taslak')
+class KariyerTaslaklari extends Table {
+  @override
+  String get tableName => 'kariyer_taslak';
+
+  IntColumn get id => integer().autoIncrement()();
+
+  /// [TaslakTuru] adı.
+  TextColumn get tur => text()();
+
+  /// İlan ya da firma silinse de taslak kalır; başlık ve firma adı ayrıca saklanır.
+  IntColumn get ilanId => integer().nullable()();
+  IntColumn get firmaId => integer().nullable()();
+
+  /// Pozisyon (ilan başlığı) ya da açık başvurudaki unvan.
+  TextColumn get pozisyon => text().withDefault(const Constant(''))();
+  TextColumn get firmaAdi => text().withDefault(const Constant(''))();
+
+  /// Boşsa e-posta adresi bulunamadı: "Linkten başvur".
+  TextColumn get alici => text().withDefault(const Constant(''))();
+
+  /// Adresin nereden bulunduğu: "İlan metninde" ya da firmanın sayfası.
+  TextColumn get aliciKaynagi => text().withDefault(const Constant(''))();
+  TextColumn get konu => text().withDefault(const Constant(''))();
+
+  /// İmzasız metin; imza gönderirken profilden eklenir.
+  TextColumn get govde => text().withDefault(const Constant(''))();
+
+  /// `tr` ya da `en`: mailin dili.
+  TextColumn get dil => text().withDefault(const Constant('tr'))();
+
+  /// Eklenecek CV'nin dili.
+  TextColumn get cvDili => text().withDefault(const Constant('tr'))();
+
+  /// Yazan üretici (`claude`, `gemini`, `sablon`) ya da elle değiştirildiyse de ilk yazan.
+  TextColumn get ureten => text().withDefault(const Constant(''))();
+
+  /// Önceki üreticiler çalışmadıysa nedeni ("Claude Code bulunamadı").
+  TextColumn get uretimNotu => text().withDefault(const Constant(''))();
+  BoolColumn get elleDegisti => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get olusturma => dateTime()();
+  DateTimeColumn get guncelleme => dateTime()();
+}
+
+enum TaslakTuru {
+  ilan('İlana başvuru'),
+  acikBasvuru('Açık başvuru');
+
+  const TaslakTuru(this.ad);
+  final String ad;
+
+  static TaslakTuru adindan(String s) => values.where((t) => t.name == s).firstOrNull ?? ilan;
+}
+
 enum FirmaDurumu {
   yeni('Yeni'),
   ilgileniyorum('İlgileniyorum'),

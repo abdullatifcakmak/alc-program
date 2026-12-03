@@ -22,6 +22,7 @@ flutter build windows --release                  # program: build\windows\x64\ru
 - `lib/features/<modul>/`: her modül kendi klasöründe.
 - `lib/features/kariyer/ilanlar/`: ilan toplama. `kaynaklar/` içinde her site bir sınıf (`IlanKaynagi`); `tarama.dart` zamanı gelen kaynakları tarar, `eslesme.dart` puanı hesaplar.
 - `lib/features/kariyer/firmalar/`: firma keşfi. `firma_rehberleri.dart` teknopark rehberleri, `site_inceleme.dart` firma sitesinden e-posta, teknoloji ve kariyer sayfası, `firma_puani.dart` uygunluk puanı, `firma_tarama.dart` rehber ve site taraması.
+- `lib/features/kariyer/taslaklar/`: mail taslakları. `yazi_ureticiler.dart` Claude Code, Gemini ve şablon; `taslak_yazimi.dart` üreticileri sırayla dener; `yazi_ayarlari.dart` sıra ve Gemini anahtarı (Windows'un korumalı deposunda).
 - `lib/features/kariyer/otomatik_tarama.dart`: program açıkken 6 saatte bir önce ilan, sonra firma taraması.
 
 ## Yeni ilan kaynağı eklemek

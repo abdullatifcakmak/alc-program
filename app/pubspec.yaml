@@ -29,6 +29,8 @@ dependencies:
   http: ^1.6.0
   html: ^0.15.7
   xml: ^7.1.0
+  # Gemini anahtarı Windows'un korumalı deposunda (veritabanına ve yedeğe girmez).
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:

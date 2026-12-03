@@ -12,6 +12,7 @@ import 'firmalar/firmalar_ekrani.dart';
 import 'ilanlar/ilanlar_ekrani.dart';
 import 'kariyer_ayarlari.dart';
 import 'profil/profil_ekrani.dart';
+import 'taslaklar/taslaklar_ekrani.dart';
 
 /// Kariyer Masası'nın ekranları (bölüm 4.2). Hazır olmayanlar hangi aşamada geleceğini söyler.
 enum KariyerSekmesi {
@@ -22,12 +23,7 @@ enum KariyerSekmesi {
     'Bugün bulunan ilanlar, onay bekleyen taslaklar, bu hafta gönderilenler ve cevap gelenler burada özetlenecek.',
   ),
   ilanlar('İlanlar', LucideIcons.listChecks, null, ''),
-  taslaklar(
-    'Taslaklar',
-    LucideIcons.fileText,
-    4,
-    'Her ilan için hazırlanan başvuru mailleri: konu, metin, alıcı ve CV eki düzenlenebilecek; "Yeniden yaz" ve "Gönder".',
-  ),
+  taslaklar('Taslaklar', LucideIcons.fileText, null, ''),
   basvurular(
     'Başvurularım',
     LucideIcons.send,
@@ -64,6 +60,7 @@ class KariyerEkrani extends StatelessWidget {
       KariyerSekmesi.profil => ProfilEkrani(ustBolum: cubuk),
       KariyerSekmesi.ilanlar => IlanlarEkrani(ustBolum: cubuk),
       KariyerSekmesi.firmalar => FirmalarEkrani(ustBolum: cubuk),
+      KariyerSekmesi.taslaklar => TaslaklarEkrani(ustBolum: cubuk),
       KariyerSekmesi.ayarlar => SayfaIskeleti(baslik: baslik, ustBolum: cubuk, icerik: const [KariyerAyarlari()]),
       _ => SayfaIskeleti(
         baslik: baslik,

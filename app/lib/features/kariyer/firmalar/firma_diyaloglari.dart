@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/tema/renkler.dart';
 import '../../../core/tema/yazi.dart';
+import '../../../core/veritabani/veritabani.dart';
 import '../../../shared/alan.dart';
 import '../../../shared/diyaloglar.dart';
 import '../../../shared/dugmeler.dart';
@@ -14,6 +15,9 @@ import '../../../shared/masaustu.dart';
 import '../../../shared/sayfa.dart';
 import '../ilanlar/ilan_bilesenleri.dart';
 import '../ilanlar/kaynaklar/kaynaklar.dart';
+import '../taslaklar/taslak_diyaloglari.dart';
+import '../taslaklar/taslak_veri.dart';
+import '../taslaklar/taslak_yazimi.dart';
 import '../veri/kariyer_tablolari.dart';
 import 'firma_bilesenleri.dart';
 import 'firma_listesi.dart';
@@ -247,8 +251,19 @@ class _FirmaAyrintisiState extends ConsumerState<_FirmaAyrintisi> {
         Dugme(
           metin: p.durum == FirmaDurumu.ilgileniyorum ? 'İlgileniyorum ✓' : 'İlgileniyorum',
           simge: LucideIcons.star,
+          tur: p.durum == FirmaDurumu.ilgileniyorum ? DugmeTuru.ikincil : DugmeTuru.ana,
           onPressed: () => depo.durumYaz(f.id, p.durum == FirmaDurumu.ilgileniyorum ? FirmaDurumu.yeni : FirmaDurumu.ilgileniyorum),
         ),
+        // Açık başvuru taslağı ilgilenilen firmaya hazırlanır (bölüm 4.5).
+        if (p.durum == FirmaDurumu.ilgileniyorum)
+          TaslakDugmesi(
+            anahtar: 'firma:${f.id}',
+            metin: 'Açık başvuru taslağı',
+            taslak: (ref.watch(taslaklarProvider).value ?? const <Taslak>[])
+                .where((t) => t.firmaId == f.id && t.tur == TaslakTuru.acikBasvuru.name)
+                .firstOrNull,
+            yaz: () => ref.read(taslakYaziciProvider.notifier).firmaIcin(f.id),
+          ),
       ],
     );
   }
