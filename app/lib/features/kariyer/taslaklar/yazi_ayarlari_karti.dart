@@ -9,6 +9,7 @@ import '../../../shared/alan.dart';
 import '../../../shared/diyaloglar.dart';
 import '../../../shared/dugmeler.dart';
 import '../../../shared/sayfa.dart';
+import 'sabah_taslaklari.dart';
 import 'taslak_yazimi.dart';
 import 'yazi_ayarlari.dart';
 import 'yazi_ureticiler.dart';
@@ -48,7 +49,7 @@ class YaziAyarlariKarti extends ConsumerWidget {
               sira: i + 1,
               ad: ureticiAdlari[k]!,
               aciklama: k == 'claude'
-                  ? 'Bilgisayardaki Claude Code, Claude aboneliğinle; ek ücret yok. En kaliteli.'
+                  ? 'Bilgisayardaki Claude Code, Claude aboneliğinle; ek ücret yok (ücretli API anahtarı tanımlı olsa da kullanılmaz). En kaliteli.'
                   : 'Google AI Studio\'nun ücretsiz katmanı.',
               durum: durum(k),
               acik: !a.kapali.contains(k),
@@ -72,7 +73,62 @@ class YaziAyarlariKarti extends ConsumerWidget {
             durum: '',
             islemler: [Dugme(metin: 'Dene', tur: DugmeTuru.ikincil, onPressed: () => _dene(context, ref, 'sablon'))],
           ),
-          const SizedBox(height: 8),
+          Divider(color: Renk.cizgi, height: 24),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Sabah taslakları', style: Yazi.govdeKalin),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Her gün ${SabahTaslaklari.baslamaSaati.toString().padLeft(2, '0')}.00\'den sonra program açıkken Taslaklar\'daki taslak '
+                      'sayısı seçtiğin sayıya tamamlanır. Yalnızca e-posta adresi bulunan, son ${SabahSecimi.enFazlaGun} günde yayımlanan ve '
+                      'puanı yeterli ilanlara, en yüksek puanlıdan başlayarak yazılır; her adrese bir taslak. Hiçbiri sen onaylamadan gitmez; '
+                      'beğenmediğin taslağı sil, ertesi sabah yerine yenisi yazılır.',
+                      style: Yazi.yardimci,
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        AcilirSecici<int>(
+                          etiket: 'Taslak sayısı',
+                          deger: a.sabahSayisi,
+                          secenekler: [
+                            for (final n in {...YaziAyarlariYonetici.sabahSayilari, a.sabahSayisi}.toList()..sort()) (n, '$n'),
+                          ],
+                          secildi: y.sabahSayisiYaz,
+                        ),
+                        AcilirSecici<int>(
+                          etiket: 'En az puan',
+                          deger: a.sabahEnAzPuan,
+                          secenekler: [
+                            for (final p in {...YaziAyarlariYonetici.sabahPuanlari, a.sabahEnAzPuan}.toList()..sort()) (p, '$p+'),
+                          ],
+                          secildi: y.sabahEnAzPuanYaz,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Semantics(
+                label: 'Sabah taslakları',
+                child: Switch(
+                  value: a.sabahAcik,
+                  activeThumbColor: Renk.vurguUstu,
+                  activeTrackColor: Renk.vurgu,
+                  onChanged: y.sabahAc,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

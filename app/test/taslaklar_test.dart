@@ -195,4 +195,38 @@ void main() {
     expect(find.textContaining('Çalışıyor'), findsOneWidget);
     expect(find.textContaining('Merhaba,'), findsOneWidget);
   });
+
+  testWidgets('sabah taslakları: Taslaklar\'da kural ve "Şimdi hazırla"', (t) async {
+    final u = await uygulamayiAc(t, konum: _taslaklar, ek: _agYok, hazirla: _veri, boyut: const Size(1440, 1400));
+    expect(find.textContaining("Her sabah 08.00'den sonra Taslaklar 10 taslağa tamamlanır"), findsOneWidget);
+
+    await t.tap(find.text('Şimdi hazırla'));
+    await t.pumpAndSettle();
+    expect(find.text('1 taslak yazıldı.'), findsOneWidget);
+    expect((await _tumu(u)).single.alici, 'kariyer@acme.io');
+    expect(find.textContaining(': 1 taslak yazıldı'), findsOneWidget);
+  });
+
+  testWidgets('Ayarlar: sabah taslakları kapatılır, sayı ve puan seçilir', (t) async {
+    final u = await uygulamayiAc(t, konum: _ayarlar, ek: _agYok, boyut: const Size(1440, 3200));
+    expect(find.text('Sabah taslakları'), findsOneWidget);
+
+    final anahtar = find.descendant(
+      of: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Sabah taslakları'),
+      matching: find.byType(Switch),
+    );
+    await t.tap(anahtar);
+    await t.pumpAndSettle();
+    expect(await u.db.ayarOku('kariyer.sabah.acik'), '0');
+
+    await t.tap(find.byTooltip('Taslak sayısı'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('15').last);
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('En az puan'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('75+').last);
+    await t.pumpAndSettle();
+    expect((await u.db.ayarOku('kariyer.sabah.sayi'), await u.db.ayarOku('kariyer.sabah.en_az_puan')), ('15', '75'));
+  });
 }

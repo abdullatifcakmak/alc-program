@@ -194,7 +194,7 @@ void main() {
   });
 
   testWidgets('Ayarlar\'da firma rehberleri listelenir ve kapatılır', (t) async {
-    final u = await uygulamayiAc(t, konum: '/modul/kariyer?sekme=ayarlar', ek: _agYok, boyut: const Size(1440, 2400));
+    final u = await uygulamayiAc(t, konum: '/modul/kariyer?sekme=ayarlar', ek: _agYok, boyut: const Size(1440, 3000));
 
     expect(find.text('Firma rehberleri'), findsOneWidget);
     for (final r in tumRehberler) {

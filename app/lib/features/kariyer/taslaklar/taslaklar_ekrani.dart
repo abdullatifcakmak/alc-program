@@ -14,9 +14,11 @@ import '../../../shared/sayfa.dart';
 import '../basvurular/gonderim.dart';
 import '../basvurular/gonderim_cubugu.dart';
 import '../veri/kariyer_tablolari.dart';
+import 'sabah_taslaklari.dart';
 import 'taslak_diyaloglari.dart';
 import 'taslak_veri.dart';
 import 'taslak_yazimi.dart';
+import 'yazi_ayarlari.dart';
 import 'yazi_ureticiler.dart';
 
 /// Taslaklar sekmesi (bölüm 4.2 · 4): ilanlar ve firmalar için hazırlanan mailler.
@@ -44,6 +46,7 @@ class TaslaklarEkrani extends ConsumerWidget {
       ],
       icerik: [
         const GonderimCubugu(),
+        const SabahCubugu(),
         if (yazilan.isNotEmpty)
           Row(
             children: [
@@ -80,6 +83,52 @@ class TaslaklarEkrani extends ConsumerWidget {
           ac: () => taslakAyrintisi(context, t.id),
         );
       },
+    );
+  }
+}
+
+/// "Sabah taslakları: bugün 08:12'de 7 taslak yazıldı" ve "Şimdi hazırla".
+class SabahCubugu extends ConsumerWidget {
+  const SabahCubugu({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final a = ref.watch(yaziAyarlariProvider).value;
+    if (a == null) return const SizedBox.shrink();
+    final d = ref.watch(sabahTaslaklariProvider);
+    final String metin;
+    if (d.calisiyor) {
+      metin = 'Sabah taslakları yazılıyor…';
+    } else {
+      final kural = a.sabahAcik
+          ? 'Her sabah ${SabahTaslaklari.baslamaSaati.toString().padLeft(2, '0')}.00\'den sonra Taslaklar ${a.sabahSayisi} taslağa tamamlanır'
+          : 'Sabah taslakları kapalı';
+      final son = d.sonCalisma == null
+          ? null
+          : '${DateFormat('d MMM HH:mm', 'tr').format(d.sonCalisma!)}: ${d.sonYazilan} taslak yazıldı';
+      metin = [kural, ?son, if (d.not.isNotEmpty) d.not].join(' · ');
+    }
+    return Row(
+      children: [
+        if (d.calisiyor)
+          SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Renk.vurgu))
+        else
+          Icon(LucideIcons.sunrise, size: 15, color: Renk.soluk),
+        const SizedBox(width: 8),
+        Expanded(child: Text(metin, style: Yazi.yardimci)),
+        Dugme(
+          metin: 'Şimdi hazırla',
+          simge: LucideIcons.wandSparkles,
+          tur: DugmeTuru.sade,
+          yukleniyor: d.calisiyor,
+          onPressed: () async {
+            final n = await ref.read(sabahTaslaklariProvider.notifier).calistir(elle: true);
+            if (!context.mounted || n == null) return;
+            final not = ref.read(sabahTaslaklariProvider).not;
+            bildir(context, n == 0 ? (not.isEmpty ? 'Yeni taslak yazılmadı.' : not) : '$n taslak yazıldı.');
+          },
+        ),
+      ],
     );
   }
 }

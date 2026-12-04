@@ -34,6 +34,9 @@ class YaziAyarlari {
     this.geminiModel = GeminiUretici.varsayilanModel,
     this.claudeYolu = '',
     this.geminiAnahtariVar = false,
+    this.sabahAcik = true,
+    this.sabahSayisi = 10,
+    this.sabahEnAzPuan = 60,
   });
 
   /// Claude ve Gemini'nin denenme sırası.
@@ -45,6 +48,12 @@ class YaziAyarlari {
   final String claudeYolu;
   final bool geminiAnahtariVar;
 
+  /// Sabah taslakları: her gün Taslaklar'daki taslak sayısı [sabahSayisi]'na tamamlanır;
+  /// yalnızca e-posta adresi olan ve en az [sabahEnAzPuan] alan ilanlara yazılır.
+  final bool sabahAcik;
+  final int sabahSayisi;
+  final int sabahEnAzPuan;
+
   /// Sırayla denenecek üreticiler (şablon dahil).
   List<String> get denenecekler => [...sira.where((k) => !kapali.contains(k)), 'sablon'];
 }
@@ -54,6 +63,11 @@ class YaziAyarlariYonetici extends AsyncNotifier<YaziAyarlari> {
   static const _kapali = 'kariyer.yazi.kapali';
   static const _model = 'kariyer.yazi.gemini_model';
   static const _claudeYolu = 'kariyer.yazi.claude_yolu';
+  static const _sabahAcik = 'kariyer.sabah.acik';
+  static const _sabahSayisi = 'kariyer.sabah.sayi';
+  static const _sabahEnAzPuan = 'kariyer.sabah.en_az_puan';
+  static const sabahSayilari = [5, 10, 15];
+  static const sabahPuanlari = [40, 60, 75];
 
   @override
   Future<YaziAyarlari> build() async {
@@ -71,6 +85,9 @@ class YaziAyarlariYonetici extends AsyncNotifier<YaziAyarlari> {
       geminiModel: model.isEmpty ? GeminiUretici.varsayilanModel : model,
       claudeYolu: (await db.ayarOku(_claudeYolu))?.trim() ?? '',
       geminiAnahtariVar: (anahtar ?? '').isNotEmpty,
+      sabahAcik: await db.ayarOku(_sabahAcik) != '0',
+      sabahSayisi: (int.tryParse(await db.ayarOku(_sabahSayisi) ?? '') ?? 10).clamp(1, 15),
+      sabahEnAzPuan: (int.tryParse(await db.ayarOku(_sabahEnAzPuan) ?? '') ?? 60).clamp(0, 100),
     );
   }
 
@@ -113,6 +130,10 @@ class YaziAyarlariYonetici extends AsyncNotifier<YaziAyarlari> {
   }
 
   Future<String?> geminiAnahtariniOku() => _anahtarOku();
+
+  Future<void> sabahAc(bool acik) => _yaz(_sabahAcik, acik ? '1' : '0');
+  Future<void> sabahSayisiYaz(int n) => _yaz(_sabahSayisi, '${n.clamp(1, 15)}');
+  Future<void> sabahEnAzPuanYaz(int p) => _yaz(_sabahEnAzPuan, '${p.clamp(0, 100)}');
 }
 
 final yaziAyarlariProvider = AsyncNotifierProvider<YaziAyarlariYonetici, YaziAyarlari>(YaziAyarlariYonetici.new);

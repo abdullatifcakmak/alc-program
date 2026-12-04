@@ -1,6 +1,6 @@
 # ALC Software · Proje Brifi
 
-> Durum: **onaylandı (2 Aralık 2026).** 1–6. aşamaların hepsi teslim edildi; 4., 5. ve 6. aşamalar deneme bekliyor.
+> Durum: **onaylandı (2 Aralık 2026).** 1–6. aşamaların hepsi ve sonradan istenen "sabah taslakları" teslim edildi; 4., 5., 6. aşamalar ve ek deneme bekliyor.
 > Son güncelleme: 4 Aralık 2026
 
 ## 1. Amaç
@@ -159,6 +159,13 @@ Uygulamada (4. aşama, 3 Aralık 2026):
   - "Yeniden yaz" sıradaki üreticiyle ya da seçilen üreticiyle yazar. Elle değiştirilmiş metin yeniden yazılmadan önce sorulur.
   - 150 kelimeyi geçen metin uyarı verir.
   - "Kopyala" taslağı panoya alır; kendi mail programından göndermek isteyen için.
+- Claude Code, ücretli API'ye yönelten ortam değişkenleri (`ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, Bedrock/Vertex/Foundry seçimleri) silinerek çalıştırılır: yazım her zaman aboneliğin girişiyle yapılır, ek ücret çıkmaz.
+
+**Sabah taslakları** (4 Aralık 2026, proje sahibinin isteğiyle; 6 aşamanın dışında ek):
+- Her gün saat 08.00'den sonra, program açıkken bir kez (açılıştaki taramadan sonra; program gece açık kaldıysa 15 dakikalık kontrolde): Taslaklar'daki taslak sayısı ayardaki sayıya (varsayılan **10**; 5, 10, 15) tamamlanır. Taslaklar'da zaten o kadar taslak varsa yenisi yazılmaz; böylece okunmamış taslaklar birikmez ve yapay zekâ kotası boşa harcanmaz. Beğenilmeyen taslak silinirse ertesi sabah yerine yenisi yazılır.
+- Seçim: gizlenmemiş, başvurulmamış, taslağı olmayan, son 30 günde yayımlanmış (tarih yoksa bulunmuş), alıcı adresi bulunan (ilan metninden ya da firmanın sitesinden) ve en az **60** puan (40, 60, 75 seçilebilir) alan ilanlar; en yüksek puandan başlayarak. Her adrese bir taslak: Taslaklar'da o adrese taslak ya da son 90 günde o adrese başvuru varsa ilan atlanır. Açık başvuru (firma) taslağı yazılmaz.
+- Taslaklar her zamanki gibi Claude Code → Gemini → şablon sırasıyla yazılır. **Hiçbiri kendiliğinden gönderilmez** (A5).
+- Ayarlar → Mail yazımı → "Sabah taslakları": aç/kapa, taslak sayısı, en az puan. Taslaklar sekmesinin üstünde kural, son çalışma ("4 Ara 08:12: 7 taslak yazıldı") ve neden azsa nedeni; "Şimdi hazırla" saati ve günü beklemeden aynı kuralla çalışır. Profil'de ad yoksa yazılmaz ve aynı gün yeniden denenir.
 
 ### 4.7 Gönderim
 
@@ -228,6 +235,7 @@ Her aşama çalışır, testli ve bir deneme listesiyle teslim edilir; onaysız 
 | **4** | Mail yazımı (Claude Code → Gemini → şablon), Taslaklar ekranı. — *teslim edildi, deneme bekliyor* |
 | **5** | Gmail ile gönderim, günlük sınır, Başvurularım, hatırlatma taslakları, Özet ekranı. — *teslim edildi, deneme bekliyor* |
 | **6** | Gelen kutusu izleme (IMAP), Windows kurulum dosyası. — *teslim edildi, deneme bekliyor* |
+| **Ek** | Sabah taslakları (bölüm 4.6), Claude Code'un ücretli API'ye geçmemesi. Sürüm 0.7.0. — *teslim edildi, deneme bekliyor* |
 
 ## 9. Kapsam dışı
 

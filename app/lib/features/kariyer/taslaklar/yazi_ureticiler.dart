@@ -301,10 +301,33 @@ class KomutSonucu {
 /// Komutu boş, geçici bir klasörde çalıştırır; [girdi] komuta standart girişten verilir.
 typedef KomutCalistirici = Future<KomutSonucu> Function(String exe, List<String> args, {required String girdi, required Duration zamanAsimi});
 
+/// Claude Code'u ücretli API'ye yönelten ortam değişkenleri. Komut bunlarsız çalışır; böylece yazım
+/// her zaman aboneliğin girişiyle yapılır, kullandıkça ödenen API anahtarı tanımlı olsa bile ücret çıkmaz.
+const ucretliOrtamDegiskenleri = {
+  'ANTHROPIC_API_KEY',
+  'ANTHROPIC_AUTH_TOKEN',
+  'ANTHROPIC_BASE_URL',
+  'CLAUDE_CODE_USE_BEDROCK',
+  'CLAUDE_CODE_USE_VERTEX',
+  'CLAUDE_CODE_USE_FOUNDRY',
+};
+
+Map<String, String> abonelikOrtami(Map<String, String> ortam) => {
+  for (final e in ortam.entries)
+    if (!ucretliOrtamDegiskenleri.contains(e.key.toUpperCase())) e.key: e.value,
+};
+
 Future<KomutSonucu> komutCalistir(String exe, List<String> args, {required String girdi, required Duration zamanAsimi}) async {
   final klasor = await Directory.systemTemp.createTemp('alc_yazi');
   try {
-    final p = await Process.start(exe, args, workingDirectory: klasor.path, runInShell: exe.toLowerCase().endsWith('.cmd'));
+    final p = await Process.start(
+      exe,
+      args,
+      workingDirectory: klasor.path,
+      runInShell: exe.toLowerCase().endsWith('.cmd'),
+      environment: abonelikOrtami(Platform.environment),
+      includeParentEnvironment: false,
+    );
     final cikti = p.stdout.transform(utf8.decoder).join();
     final hata = p.stderr.transform(utf8.decoder).join();
     p.stdin.add(utf8.encode(girdi));

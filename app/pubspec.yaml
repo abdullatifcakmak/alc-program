@@ -2,7 +2,7 @@ name: alc_program
 description: "ALC Software masaüstü programı (Windows). Kararlar: ../docs/PROJE_BRIFI.md"
 publish_to: 'none'
 
-version: 0.6.0+6
+version: 0.7.0+7
 
 environment:
   sdk: ^3.13.3
