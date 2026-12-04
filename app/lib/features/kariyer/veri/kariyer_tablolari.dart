@@ -286,6 +286,45 @@ class KariyerBasvurulari extends Table {
   DateTimeColumn get hatirlatmaGonderildi => dateTime().nullable()();
 }
 
+/// Gelen kutusunda bulunan, bir başvuruya cevap sayılan mail (bölüm 4.8 · 6). Yalnızca kimden, ne zaman,
+/// konu ve kimliği saklanır; mailin içeriği programa kopyalanmaz.
+@DataClassName('Cevap')
+class KariyerCevaplari extends Table {
+  @override
+  String get tableName => 'kariyer_cevap';
+
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get basvuruId => integer()();
+  TextColumn get kimden => text()();
+  TextColumn get kimdenAdi => text().withDefault(const Constant(''))();
+  TextColumn get konu => text().withDefault(const Constant(''))();
+  DateTimeColumn get tarih => dateTime()();
+
+  /// Mailin Message-ID'si (yoksa gelen kutusundaki kimliği); aynı mail iki kez kaydedilmez.
+  TextColumn get mesajKimligi => text().unique()();
+
+  /// [CevapEslesmesi] adı: neden bu başvuruya bağlandığı.
+  TextColumn get eslesme => text()();
+
+  /// Proje sahibi gördü mü (Başvurularım'da açtı mı).
+  BoolColumn get goruldu => boolean().withDefault(const Constant(false))();
+
+  /// Başvurunun durumunu bu cevap mı "cevap geldi" yaptı (yanlış eşleşme silinince geri alınır).
+  BoolColumn get durumuDegistirdi => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get bulunma => dateTime()();
+}
+
+enum CevapEslesmesi {
+  adres('Başvurulan adresten'),
+  alanAdi('Aynı firmanın adresinden'),
+  konu('Konusu başvuruya cevap');
+
+  const CevapEslesmesi(this.ad);
+  final String ad;
+
+  static CevapEslesmesi adindan(String s) => values.where((v) => v.name == s).firstOrNull ?? konu;
+}
+
 enum BasvuruYontemi {
   eposta('E-postayla'),
   link('Linkten');

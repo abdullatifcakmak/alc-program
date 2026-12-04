@@ -40,7 +40,7 @@ class MetinListesi extends TypeConverter<List<String>, String> {
 ///
 /// Yeni bir modülün tabloları `features/<modul>/veri/` içinde tanımlanır ve aşağıdaki
 /// listeye eklenir; şema değişince [schemaVersion] artırılıp [migration]'a adım yazılır.
-@DriftDatabase(tables: [Ayarlar, KariyerProfili, KariyerBecerileri, KariyerProjeleri, KariyerIlanlari, KariyerKaynaklari, KariyerFirmalari, KariyerTaslaklari, KariyerBasvurulari])
+@DriftDatabase(tables: [Ayarlar, KariyerProfili, KariyerBecerileri, KariyerProjeleri, KariyerIlanlari, KariyerKaynaklari, KariyerFirmalari, KariyerTaslaklari, KariyerBasvurulari, KariyerCevaplari])
 class Veritabani extends _$Veritabani {
   Veritabani(super.e);
 
@@ -51,8 +51,8 @@ class Veritabani extends _$Veritabani {
   factory Veritabani.bellekte() => Veritabani(NativeDatabase.memory());
 
   /// Geri yüklenen bir yedeğin bu sürümle açılabilmesi için en fazla bu şema sürümünde olması gerekir.
-  /// 1: kabuk ve profil · 2: ilanlar ve kaynaklar · 3: firmalar · 4: taslaklar · 5: başvurular.
-  static const semaSurumu = 5;
+  /// 1: kabuk ve profil · 2: ilanlar ve kaynaklar · 3: firmalar · 4: taslaklar · 5: başvurular · 6: cevaplar.
+  static const semaSurumu = 6;
 
   /// Geri yüklenen dosyada bulunması gereken tablolar.
   static const zorunluTablolar = ['ayarlar', 'kariyer_profil'];
@@ -75,6 +75,7 @@ class Veritabani extends _$Veritabani {
       if (eski < 4) await m.createTable(kariyerTaslaklari);
       if (eski == 4) await m.addColumn(kariyerTaslaklari, kariyerTaslaklari.basvuruId);
       if (eski < 5) await m.createTable(kariyerBasvurulari);
+      if (eski < 6) await m.createTable(kariyerCevaplari);
     },
   );
 

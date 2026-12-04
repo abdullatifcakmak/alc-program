@@ -1,6 +1,8 @@
 import 'package:alc_program/core/veritabani/veritabani.dart';
 import 'package:alc_program/features/kariyer/basvurular/basvuru_veri.dart';
+import 'package:alc_program/features/kariyer/basvurular/gelen_kutusu.dart';
 import 'package:alc_program/features/kariyer/basvurular/gonderim_ayarlari.dart';
+import 'package:alc_program/features/kariyer/kariyer_ekrani.dart';
 import 'package:alc_program/features/kariyer/ilanlar/ilan_veri.dart';
 import 'package:alc_program/features/kariyer/ilanlar/kaynaklar/kaynak_temeli.dart';
 import 'package:alc_program/features/kariyer/ilanlar/tarama.dart';
@@ -308,5 +310,104 @@ void main() {
     await t.tap(find.text('Onay bekleyen taslak'));
     await t.pumpAndSettle();
     expect(u.konum, _taslaklar);
+  });
+
+  /// Backend Developer başvurusuna (ilk kayıt) görülmemiş bir cevap.
+  Future<void> cevapli(Veritabani db) async {
+    await _basvuruVerisi(db);
+    final b = (await BasvuruDeposu(db, () => sabitZaman).tumu()).firstWhere((b) => b.pozisyon == 'Backend Developer');
+    await CevapDeposu(db).ekle(
+      KariyerCevaplariCompanion.insert(
+        basvuruId: b.id,
+        kimden: 'ayse@beta.com.tr',
+        kimdenAdi: const Value('Ayşe Kaya'),
+        konu: const Value('Re: Başvuru: Backend Developer – Deniz Yılmaz'),
+        tarih: sabitZaman.subtract(const Duration(hours: 3)),
+        mesajKimligi: '<c1@beta.com.tr>',
+        eslesme: 'alanAdi',
+        bulunma: sabitZaman,
+      ),
+    );
+  }
+
+  Finder sekmeRozeti(String m) => find.descendant(of: find.byType(KariyerSekmeCubugu), matching: find.text(m));
+
+  testWidgets('gelen cevap: sekmede rozet, kartta "Yeni cevap", ayrıntıda cevap; açılınca görülmüş olur', (t) async {
+    final u = await uygulamayiAc(t, konum: _basvurular, ek: _agYok, boyut: _uzun, hazirla: cevapli);
+
+    expect(sekmeRozeti('1'), findsOneWidget);
+    expect(find.text('Yeni cevap (1)'), findsOneWidget);
+    expect(find.text('Yeni cevap'), findsOneWidget);
+
+    await t.tap(find.text('Backend Developer'));
+    await t.pumpAndSettle();
+    expect(find.text('GELEN CEVAPLAR'), findsOneWidget);
+    expect(_ust('Re: Başvuru: Backend Developer – Deniz Yılmaz'), findsOneWidget);
+    expect(find.textContaining('Ayşe Kaya <ayse@beta.com.tr>'), findsOneWidget);
+    expect(find.textContaining('Aynı firmanın adresinden'), findsOneWidget);
+    await t.tap(_ust('Kapat'));
+    await t.pumpAndSettle();
+
+    expect(sekmeRozeti('1'), findsNothing);
+    expect(find.text('1 cevap'), findsOneWidget);
+    expect((await CevapDeposu(u.db).tumu()).single.goruldu, isTrue);
+  });
+
+  testWidgets('"Şimdi kontrol et": gelen kutusu okunur, cevap başvuruya bağlanır', (t) async {
+    final anahtarlar = BellekAnahtarDeposu();
+    final kutu = SahteGelenKutusu()
+      ..mailler = [
+        GelenMail(uid: 9, kimden: 'ik@beta.com.tr', konu: 'Görüşme daveti', tarih: sabitZaman.subtract(const Duration(hours: 1)), mesajKimligi: '<g@beta.com.tr>'),
+      ];
+    await uygulamayiAc(
+      t,
+      konum: _basvurular,
+      ek: _agYok,
+      boyut: _uzun,
+      anahtarlar: anahtarlar,
+      gelenKutusu: kutu,
+      hazirla: (db) async {
+        await gonderimiAyarla(db, anahtarlar);
+        await _basvuruVerisi(db);
+      },
+    );
+    expect(find.text('Gelen kutusu henüz kontrol edilmedi.'), findsOneWidget);
+    await t.tap(find.text('Şimdi kontrol et'));
+    await t.pumpAndSettle();
+
+    expect(find.text('1 yeni cevap bulundu.'), findsOneWidget);
+    expect(find.textContaining('kontrol edildi · 1 yeni cevap'), findsOneWidget);
+    expect(find.text('Cevap geldi'), findsOneWidget);
+    expect(sekmeRozeti('1'), findsOneWidget);
+  });
+
+  testWidgets('yeni cevap Özet\'te ve ana sayfa kartında görünür', (t) async {
+    final u = await uygulamayiAc(t, konum: _ozet, ek: _agYok, boyut: _uzun, hazirla: cevapli);
+    expect(find.text('Yeni cevaplar'), findsOneWidget);
+    expect(find.text('Backend Developer · Beta Bilişim'), findsOneWidget);
+    await u.git(t, '/');
+    expect(find.text('1 yeni cevap'), findsOneWidget);
+  });
+
+  testWidgets('Ayarlar: gelen kutusu izleme kapatılır', (t) async {
+    final anahtarlar = BellekAnahtarDeposu();
+    final u = await uygulamayiAc(
+      t,
+      konum: _ayarlar,
+      ek: _agYok,
+      anahtarlar: anahtarlar,
+      boyut: const Size(1440, 3200),
+      hazirla: (db) => gonderimiAyarla(db, anahtarlar),
+    );
+    final anahtar = find.descendant(
+      of: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Gelen kutusunu izle'),
+      matching: find.byType(Switch),
+    );
+    expect(t.widget<Switch>(anahtar).value, isTrue);
+    await t.tap(anahtar);
+    await t.pumpAndSettle();
+    expect(t.widget<Switch>(anahtar).value, isFalse);
+    expect(await u.db.ayarOku('kariyer.gonderim.gelen_kutusunu_izle'), '0');
+    expect(find.textContaining('otomatik kontrol kapalı'), findsNothing);
   });
 }

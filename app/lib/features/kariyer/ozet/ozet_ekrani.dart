@@ -15,6 +15,8 @@ import '../../../shared/sayfa.dart';
 import '../basvurular/basvuru_veri.dart';
 import '../basvurular/basvurular_ekrani.dart';
 import '../basvurular/gonderim_ayarlari.dart';
+import '../basvurular/gelen_kutusu.dart';
+import '../basvurular/gelen_kutusu_bilesenleri.dart';
 import '../basvurular/gonderim_cubugu.dart';
 import '../ilanlar/ilan_bilesenleri.dart';
 import '../ilanlar/ilan_diyaloglari.dart';
@@ -52,6 +54,7 @@ class OzetEkrani extends ConsumerWidget {
     int say(BasvuruDurumu d) => cevaplar.where((b) => b.durum == d.name).length;
     final bugunGiden = BasvuruKurallari.bugunGonderilen(basvurular, simdi);
     final zamani = basvurular.where((b) => BasvuruKurallari.hatirlatmaZamani(b, simdi)).toList();
+    final yeniCevaplar = ref.watch(yeniCevaplarProvider);
     final enIyiler = bugunkuler.where((p) => !basvurulan.containsKey(p.ilan.id)).take(_enIyi).toList();
 
     void git(String sekme) => context.go('/modul/kariyer?sekme=$sekme');
@@ -93,6 +96,32 @@ class OzetEkrani extends ConsumerWidget {
           _Uyari(
             metin: 'Gönderim ayarlanmadı: mailleri programdan göndermek için Gmail adresini ve uygulama şifresini gir.',
             dugme: Dugme(metin: 'Ayarlar\'a git', tur: DugmeTuru.ikincil, onPressed: () => git('ayarlar')),
+          ),
+        if (yeniCevaplar.isNotEmpty)
+          BolumKarti(
+            baslik: 'Yeni cevaplar',
+            aciklama: 'Gelen kutusunda başvurularına gelen cevaplar. Başvuruyu açınca "yeni" olmaktan çıkar.',
+            child: Column(
+              children: [
+                for (final c in yeniCevaplar)
+                  Builder(
+                    builder: (context) {
+                      final b = basvurular.where((b) => b.id == c.basvuruId).firstOrNull;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (b != null)
+                            Text(
+                              [b.pozisyon, b.firmaAdi].where((s) => s.isNotEmpty).join(' · '),
+                              style: Yazi.yardimci.copyWith(fontWeight: FontWeight.w600),
+                            ),
+                          CevapSatiri(c: c, ac: () => basvuruAyrintisi(context, c.basvuruId)),
+                        ],
+                      );
+                    },
+                  ),
+              ],
+            ),
           ),
         if (zamani.isNotEmpty)
           BolumKarti(

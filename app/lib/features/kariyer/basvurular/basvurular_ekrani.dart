@@ -19,6 +19,8 @@ import '../taslaklar/taslak_diyaloglari.dart';
 import '../taslaklar/taslak_veri.dart';
 import '../veri/kariyer_tablolari.dart';
 import 'basvuru_veri.dart';
+import 'gelen_kutusu.dart';
+import 'gelen_kutusu_bilesenleri.dart';
 import 'gonderim.dart';
 import 'gonderim_cubugu.dart';
 
@@ -54,9 +56,16 @@ class _BasvurularEkraniState extends ConsumerState<BasvurularEkrani> {
     final hepsi = liste.value ?? const <Basvuru>[];
     final simdi = ref.watch(saatProvider)();
     final zamani = hepsi.where((b) => BasvuruKurallari.hatirlatmaZamani(b, simdi)).toList();
+    final cevaplar = ref.watch(cevaplarProvider).value ?? const <Cevap>[];
+    final yeniCevapli = {for (final c in cevaplar) if (!c.goruldu) c.basvuruId};
+    final cevapSayisi = <int, int>{};
+    for (final c in cevaplar) {
+      cevapSayisi[c.basvuruId] = (cevapSayisi[c.basvuruId] ?? 0) + 1;
+    }
     final gorunen = switch (_suzgec) {
       null => hepsi,
       'hatirlatma' => zamani,
+      'cevap' => hepsi.where((b) => yeniCevapli.contains(b.id)).toList(),
       final d => hepsi.where((b) => b.durum == d).toList(),
     };
 
@@ -65,6 +74,7 @@ class _BasvurularEkraniState extends ConsumerState<BasvurularEkrani> {
       ustBolum: widget.ustBolum,
       icerik: [
         const GonderimCubugu(),
+        const GelenKutusuCubugu(),
         if (liste.isLoading)
           const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
         else if (liste.hasError)
@@ -77,6 +87,12 @@ class _BasvurularEkraniState extends ConsumerState<BasvurularEkrani> {
             runSpacing: 8,
             children: [
               SecimCipi(metin: 'Tümü (${hepsi.length})', secili: _suzgec == null, degisti: (_) => setState(() => _suzgec = null)),
+              if (yeniCevapli.isNotEmpty || _suzgec == 'cevap')
+                SecimCipi(
+                  metin: 'Yeni cevap (${yeniCevapli.length})',
+                  secili: _suzgec == 'cevap',
+                  degisti: (_) => setState(() => _suzgec = 'cevap'),
+                ),
               if (zamani.isNotEmpty)
                 SecimCipi(
                   metin: 'Hatırlatma zamanı (${zamani.length})',
@@ -102,6 +118,8 @@ class _BasvurularEkraniState extends ConsumerState<BasvurularEkrani> {
           key: ValueKey(b.id),
           b: b,
           hatirlatmaZamani: BasvuruKurallari.hatirlatmaZamani(b, simdi),
+          cevap: cevapSayisi[b.id] ?? 0,
+          yeniCevap: yeniCevapli.contains(b.id),
           ac: () => basvuruAyrintisi(context, b.id),
         );
       },
@@ -110,10 +128,21 @@ class _BasvurularEkraniState extends ConsumerState<BasvurularEkrani> {
 }
 
 class BasvuruKarti extends StatelessWidget {
-  const BasvuruKarti({super.key, required this.b, required this.ac, this.hatirlatmaZamani = false});
+  const BasvuruKarti({
+    super.key,
+    required this.b,
+    required this.ac,
+    this.hatirlatmaZamani = false,
+    this.cevap = 0,
+    this.yeniCevap = false,
+  });
   final Basvuru b;
   final VoidCallback ac;
   final bool hatirlatmaZamani;
+
+  /// Gelen kutusunda bulunan cevap sayısı; görülmemişi varsa [yeniCevap].
+  final int cevap;
+  final bool yeniCevap;
 
   @override
   Widget build(BuildContext context) {
@@ -164,6 +193,8 @@ class BasvuruKarti extends StatelessWidget {
                         const _Bilgi(simge: LucideIcons.bellRing, metin: 'Hatırlatma zamanı', vurgulu: true)
                       else if (b.hatirlatmaGonderildi != null)
                         const _Bilgi(simge: LucideIcons.bellRing, metin: 'Hatırlatıldı'),
+                      if (cevap > 0)
+                        _Bilgi(simge: LucideIcons.mailOpen, metin: yeniCevap ? 'Yeni cevap' : '$cevap cevap', vurgulu: yeniCevap),
                       if (b.notlar.isNotEmpty) const _Bilgi(simge: LucideIcons.stickyNote, metin: 'Not var'),
                     ],
                   ),
@@ -277,15 +308,20 @@ class _BasvuruAyrintisiState extends ConsumerState<_BasvuruAyrintisi> {
   final _not = TextEditingController();
   String? _kayitliNot;
 
+  late final CevapDeposu _cevaplar;
+
   @override
   void initState() {
     super.initState();
     _not.addListener(() => setState(() {}));
+    _cevaplar = ref.read(cevapDeposuProvider);
   }
 
   @override
   void dispose() {
     _not.dispose();
+    // Açılıp bakılan başvurunun cevapları görülmüş sayılır ("Yeni" pencere kapanınca kalkar).
+    _cevaplar.gorulduYap(widget.id);
     super.dispose();
   }
 
@@ -324,6 +360,7 @@ class _BasvuruAyrintisiState extends ConsumerState<_BasvuruAyrintisi> {
     final eposta = BasvuruYontemi.adindan(b.yontem) == BasvuruYontemi.eposta;
     final zamani = BasvuruKurallari.hatirlatmaZamani(b, simdi);
     final taslak = (ref.watch(taslaklarProvider).value ?? const <Taslak>[]).where((t) => t.basvuruId == b.id).firstOrNull;
+    final cevaplar = (ref.watch(cevaplarProvider).value ?? const <Cevap>[]).where((c) => c.basvuruId == b.id).toList();
     final notDegisti = _not.text.trim() != _kayitliNot;
 
     Widget baslik(String m) => Padding(
@@ -373,6 +410,11 @@ class _BasvuruAyrintisiState extends ConsumerState<_BasvuruAyrintisi> {
           if (durum != BasvuruDurumu.gonderildi) ...[
             const SizedBox(height: 6),
             Text('Durum ${_gun.format(b.durumTarihi)} tarihinde değişti.', style: Yazi.yardimci.copyWith(fontSize: 12)),
+          ],
+          if (cevaplar.isNotEmpty) ...[
+            baslik('Gelen cevaplar'),
+            for (final c in cevaplar) CevapSatiri(c: c),
+            Text('Mailin içeriği programa kopyalanmaz; okumak için "Gmail\'de aç".', style: Yazi.yardimci.copyWith(fontSize: 12)),
           ],
           baslik('Notlar'),
           MetinAlani(etiket: 'Not', controller: _not, satir: 3, ipucu: 'Görüşme tarihi, kiminle konuşuldu, maaş beklentisi…'),

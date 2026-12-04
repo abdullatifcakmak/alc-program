@@ -2,7 +2,7 @@ name: alc_program
 description: "ALC Software masaüstü programı (Windows). Kararlar: ../docs/PROJE_BRIFI.md"
 publish_to: 'none'
 
-version: 0.1.0+1
+version: 0.6.0+6
 
 environment:
   sdk: ^3.13.3
@@ -33,6 +33,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   # Başvuru maillerini Gmail SMTP'si (uygulama şifresi) ile gönderir.
   mailer: ^7.3.1
+  # Gelen kutusunu IMAP ile salt okunur izler (yalnızca zarf: kimden, ne zaman, konu).
+  enough_mail: ^3.0.0
 
 dev_dependencies:
   flutter_test:

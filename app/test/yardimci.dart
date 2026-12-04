@@ -2,6 +2,7 @@ import 'package:alc_program/core/saat.dart';
 import 'package:alc_program/core/veritabani/veritabani.dart';
 import 'package:alc_program/core/veritabani/veritabani_saglayici.dart';
 import 'package:alc_program/core/yonlendirme/router.dart';
+import 'package:alc_program/features/kariyer/basvurular/gelen_kutusu.dart';
 import 'package:alc_program/features/kariyer/basvurular/gonderim.dart';
 import 'package:alc_program/features/kariyer/basvurular/gonderim_ayarlari.dart';
 import 'package:alc_program/features/kariyer/basvurular/mail_gonderici.dart';
@@ -117,6 +118,7 @@ Future<AcikUygulama> uygulamayiAc(
   BellekAnahtarDeposu? anahtarlar,
   SahteGonderici? gonderici,
   bool Function(String)? dosyaVarMi,
+  SahteGelenKutusu? gelenKutusu,
 }) async {
   await turkceyiHazirla();
   t.view.physicalSize = boyut;
@@ -140,6 +142,7 @@ Future<AcikUygulama> uygulamayiAc(
         anahtarDeposuProvider.overrideWithValue(anahtarlar ?? BellekAnahtarDeposu()),
         // Testte Gmail'e bağlanılmaz, mailler arasında beklenmez, CV dosyası var sayılır.
         mailGondericiProvider.overrideWithValue(gonderici ?? SahteGonderici()),
+        gelenKutusuProvider.overrideWithValue(gelenKutusu ?? SahteGelenKutusu()),
         beklemeProvider.overrideWithValue((_) async {}),
         dosyaVarMiProvider.overrideWithValue(dosyaVarMi ?? (_) => true),
         ...ek,
@@ -220,4 +223,26 @@ Future<void> gonderimiAyarla(Veritabani db, BellekAnahtarDeposu anahtarlar, {int
   await db.ayarYaz('kariyer.gonderim.eposta', testGmail);
   if (sinir != null) await db.ayarYaz('kariyer.gonderim.gunluk_sinir', '$sinir');
   anahtarlar.degerler[gmailSifresi] = 'abcdefghijklmnop';
+}
+
+/// Gmail'in gelen kutusu yerine: verilen mailleri döndürür, aldığı istekleri saklar.
+class SahteGelenKutusu implements GelenKutusu {
+  List<GelenMail> mailler = [];
+  GelenKutusuHatasi? hata;
+  final istekler = <({DateTime since, int? uidGecerliligi, int? sonUid})>[];
+
+  @override
+  Future<GelenKutusuSonucu> oku({
+    required String eposta,
+    required String sifre,
+    required DateTime since,
+    int? uidGecerliligi,
+    int? sonUid,
+  }) async {
+    istekler.add((since: since, uidGecerliligi: uidGecerliligi, sonUid: sonUid));
+    if (hata != null) throw hata!;
+    final yeni = mailler.where((m) => sonUid == null || m.uid > sonUid).toList();
+    final son = mailler.isEmpty ? sonUid : mailler.map((m) => m.uid).reduce((a, b) => a > b ? a : b);
+    return GelenKutusuSonucu(mailler: yeni, uidGecerliligi: 7, sonUid: son);
+  }
 }

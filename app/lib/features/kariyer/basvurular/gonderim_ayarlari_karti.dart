@@ -12,6 +12,7 @@ import '../../../shared/masaustu.dart';
 import '../../../shared/sayfa.dart';
 import '../profil/profil_veri.dart';
 import 'basvuru_veri.dart';
+import 'gelen_kutusu_bilesenleri.dart';
 import 'gonderim.dart';
 import 'gonderim_ayarlari.dart';
 
@@ -76,6 +77,31 @@ class _GonderimAyarlariKartiState extends ConsumerState<GonderimAyarlariKarti> {
           satir('Gönderen adı', a.gonderenAdi(profil).isEmpty ? 'Profil\'de ad yok' : a.gonderenAdi(profil)),
           satir('Günlük sınır', '${a.gunlukSinir} mail · bugün $bugun gönderildi'),
           satir('İmza', imza.isEmpty ? 'Yok' : '$imza\n(${a.imza.trim().isEmpty ? 'Profil\'deki bilgilerden' : 'elle yazıldı'})'),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              children: [
+                SizedBox(width: 150, child: Text('Gelen kutusu', style: Yazi.yardimci.copyWith(fontWeight: FontWeight.w600))),
+                Expanded(
+                  child: Text(
+                    'Cevaplar için 15 dakikada bir kontrol et (salt okunur; mailler okunmuş sayılmaz, içerikleri kopyalanmaz).',
+                    style: Yazi.govde.copyWith(height: 1.45),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Semantics(
+                  label: 'Gelen kutusunu izle',
+                  child: Switch(
+                    value: a.gelenKutusunuIzle,
+                    activeThumbColor: Renk.vurguUstu,
+                    activeTrackColor: Renk.vurgu,
+                    onChanged: (v) => ref.read(gonderimAyarlariProvider.notifier).gelenKutusunuIzle(v),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (a.hazir) const Padding(padding: EdgeInsets.only(top: 4), child: GelenKutusuCubugu()),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,

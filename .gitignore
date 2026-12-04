@@ -11,3 +11,6 @@
 # Araç dosyaları
 /.claude/
 /.vscode/
+
+# Kurulum çıktısı (kurulum\kurulum_olustur.ps1 üretir)
+/kurulum/cikti/

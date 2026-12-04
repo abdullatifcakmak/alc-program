@@ -1,7 +1,7 @@
 # ALC Software · Proje Brifi
 
-> Durum: **onaylandı (2 Aralık 2026).** 1–5. aşamalar teslim edildi; 4. ve 5. aşamalar deneme bekliyor.
-> Son güncelleme: 3 Aralık 2026
+> Durum: **onaylandı (2 Aralık 2026).** 1–6. aşamaların hepsi teslim edildi; 4., 5. ve 6. aşamalar deneme bekliyor.
+> Son güncelleme: 4 Aralık 2026
 
 ## 1. Amaç
 
@@ -27,6 +27,7 @@
 - **Ayarlar (genel):** renk paleti (petrol, mürdüm, gece), uygulama hakkında, veritabanı yedeği alma ve geri yükleme.
 - **Modül sözleşmesi:** her modül `AlcModulu` adlı bir nesneyle kaydolur (kimlik, ad, simge, açıklama, ana ekran, isteğe bağlı ayar ekranı ve özet sayısı). Yeni modül eklemek = `features/<modul>/` klasörü + `moduller.dart` listesine bir satır.
 - Windows'ta özel pencere çubuğu (`window_manager`, BAM Akademi'deki gibi).
+- **Kurulum dosyası (6. aşama):** `kurulum\kurulum_olustur.ps1` sürümü `app/pubspec.yaml`'dan okur, sürüm derlemesini alır ve Inno Setup 6 ile `kurulum\cikti\ALC-Software-Kurulum-<sürüm>.exe` dosyasını üretir (`cikti/` depoya girmez). Kurulum yönetici izni istemez: program `%LOCALAPPDATA%\Programs\ALC Software` içine kurulur; Başlat menüsü kısayolu, isteğe bağlı masaüstü kısayolu ve Windows'un "Yüklü uygulamalar" listesinde kaldırma kaydı oluşturur. Visual C++ çalışma dosyaları (msvcp140, vcruntime140, vcruntime140_1) programın yanına konur; ayrı paket kurmak gerekmez. Kaldırınca veriler (`%APPDATA%\ALC Software`) ve Windows'un korumalı deposundaki şifreler silinmez; yeni sürüm aynı kurulumun üstüne kurulur. Sürüm numarası tek yerde: `pubspec.yaml` (Ayarlar → Hakkında'daki numara testle buna bağlı).
 
 ## 4. Kariyer Masası
 
@@ -173,7 +174,7 @@ Uygulamada (5. aşama, 3 Aralık 2026):
 - **Kurallar** (sıraya alırken ve göndermeden hemen önce yeniden): Gmail ayarlı; alıcı geçerli bir adres; konu ve metin dolu; CV eki seçildiyse dosya bilgisayarda var ("Ek yok" seçilebilir); bugün giden + sıradaki < günlük sınır (hatırlatmalar dahil); aynı ilana, aynı adrese aynı pozisyon için ikinci mail yok; aynı firmaya 90 gün içinde ikinci açık başvuru yok.
 - Mail düz metin: gövde + boş satır + imza; CV ilan diline göre (taslakta değiştirilebilir) PDF olarak eklenir. Gönderilen taslak silinir, yerine Başvurularım'a kayıt düşer (gönderilen metin ve ekin adı saklanır).
 - **"Başvurdum":** alıcısı olmayan taslakta ve ilan ayrıntısında. Linkten yapılan başvuruyu kaydeder; ilanın taslağı varsa metni ön yazı olarak saklanır ve taslak silinir. Başvurulan ilan ve firmalar listede "Başvuruldu" rozetiyle görünür; ilan ayrıntısında "Taslak hazırla" yerine "Başvuruyu aç" çıkar.
-- Kendi Message-ID başlığımız yazılmıyor (mail kütüphanesi bu başlığı geçerli biçimde yazamıyor); hatırlatma aynı yazışmaya "Re: <konu>" ile bağlanır. Gmail'in verdiği kimlik 6. aşamada gelen kutusu izlenirken okunabilir.
+- Kendi Message-ID başlığımız yazılmıyor (mail kütüphanesi bu başlığı geçerli biçimde yazamıyor); hatırlatma aynı yazışmaya "Re: <konu>" ile bağlanır. Gelen cevaplar 6. aşamada adres, alan adı ve konuyla eşleştirilir (bölüm 4.8).
 
 ### 4.8 Takip
 
@@ -181,6 +182,15 @@ Uygulamada (5. aşama, 3 Aralık 2026):
 - **Hatırlatma:** e-postayla gönderilen başvuruya 7 gün sonrası için hatırlatma tarihi konur ("3 gün sonra", "7 gün sonra" ya da "Hatırlatma önerme" ile değişir). Tarih gelir de cevap gelmemişse (durum hâlâ "gönderildi") Başvurularım ve Özet "Hatırlatma zamanı" der. "Hatırlatma taslağı" kısa, kibar bir metni şablonla yazar (ilk mailin dilinde; konu "Re: <ilk konu>", ek yok); taslak her mail gibi onayla gönderilir ve başvuruya işlenir. Her başvuruya bir hatırlatma; linkten başvurulara hatırlatma maili yok.
 - **Özet:** bugün bulunan ilan, onay bekleyen taslak, bu hafta başvuru, cevap gelen (görüşme ve teklif sayısıyla), bugün gönderilen/sınır; zamanı gelen hatırlatmalar, bugünün en uygun 5 ilanı (başvurulanlar hariç), onay bekleyen taslaklar. Profil (ad, CV) eksikse ya da gönderim ayarlanmamışsa uyarır.
 - (6. aşama) Gmail gelen kutusu **IMAP ile salt okunur** izlenir: başvuru yapılan adresten cevap gelince başvuru "cevap geldi" olur ve bildirim gösterilir. Mail içerikleri programa kopyalanmaz; yalnızca "kimden, ne zaman, konu".
+
+Uygulamada (6. aşama, 4 Aralık 2026):
+- **Bağlantı:** gönderimdeki Gmail adresi ve uygulama şifresiyle `imap.gmail.com:993` (SSL). Gelen kutusu **EXAMINE** ile salt okunur açılır ve yalnızca maillerin zarfı (kimden, tarih, konu, Message-ID) okunur. Mail okunmuş sayılmaz, silinmez, taşınmaz, etiketlenmez; gövde ve ekler indirilmez. Gmail'de IMAP her zaman açık; ayrıca ayar gerekmez.
+- **Ne zaman:** program açıldıktan 30 saniye sonra, sonra 15 dakikada bir; ayrıca "Şimdi kontrol et" ile elle. Yalnızca son 90 günde e-postayla yapılmış başvuru varsa bağlanılır; en eski başvurunun gününden bu yana gelen mailler aranır. Son okunan UID saklanır: sonraki kontrollerde yalnızca yeni mailler gelir (tek kontrolde en çok 300). Ayarlar → Gönderim'deki "Gelen kutusu" anahtarı otomatik kontrolü kapatır.
+- **Eşleştirme** (yalnızca e-postayla, mailden önce yapılmış başvurular; en yenisi önce): 1) gönderen, başvurunun alıcı adresiyle aynı → "Başvurulan adresten"; 2) gönderen aynı firmanın alan adından ya da alt alan adından (gmail.com gibi ücretsiz adresler hariç; birden çok başvuru varsa konusu uyan, yoksa en yenisi) → "Aynı firmanın adresinden"; 3) konusu Re/Ynt/Fwd/AW/YNT gibi bir önekle başlıyor ve kökü bir başvurunun konusuyla aynı → "Konusu başvuruya cevap". Kendi adresinden ve mailer-daemon, postmaster, noreply gibi sistem adreslerinden gelenler bağlanmaz. Aynı mail (Message-ID) iki kez kaydedilmez.
+- **Sonuç:** cevap başvuruya kaydedilir. Başvuru "Gönderildi" durumundaysa "Cevap geldi" olur ve durum tarihi mailin tarihidir; elle değiştirilmiş durumlara (görüşme, olumsuz, teklif) dokunulmaz. Hatırlatma, durum "gönderildi" olmadığı için kendiliğinden düşer.
+- **Bildirim:** Başvurularım sekmesinde görülmemiş cevap sayısı rozeti, ana sayfadaki Kariyer Masası kartında "N yeni cevap", Özet'te "Yeni cevaplar" bölümü, Başvurularım'da "Yeni cevap (N)" süzgeci ve kartta "Yeni cevap" etiketi. Başvurunun ayrıntısı açılınca cevapları görülmüş sayılır. Windows bildirim balonu yok: bunun için uygun Flutter paketleri bakımsız; gerekirse sonra eklenir.
+- **Başvuru ayrıntısı → Gelen cevaplar:** kimden, tarih, konu ve eşleşme nedeni. "Gmail'de aç" maili Gmail'de Message-ID aramasıyla, doğru hesapta açar. "Bu başvuruya ait değil" kaydı siler; başvuruyu bu cevap "Cevap geldi" yaptıysa ve başka cevap kalmadıysa durum "Gönderildi"ye döner. Ayrılan mail sonraki kontrollerde yeniden bağlanmaz (yalnızca son okunan UID'den sonrakiler aranır).
+- Başvuru silinince cevapları da silinir. Cevaplar yedeğe girer; eski sürüm yedeği geri yüklenince cevap tablosu boş eklenir.
 
 ## 5. Eşleşme puanı
 
@@ -217,7 +227,7 @@ Her aşama çalışır, testli ve bir deneme listesiyle teslim edilir; onaysız 
 | **3** | Firma keşfi: teknopark rehberleri, Firmalar ekranı, uygunluk puanı. E-posta bulma (ilanlar ve firmalar için). — *teslim edildi* |
 | **4** | Mail yazımı (Claude Code → Gemini → şablon), Taslaklar ekranı. — *teslim edildi, deneme bekliyor* |
 | **5** | Gmail ile gönderim, günlük sınır, Başvurularım, hatırlatma taslakları, Özet ekranı. — *teslim edildi, deneme bekliyor* |
-| **6** | Gelen kutusu izleme (IMAP), Windows kurulum dosyası. |
+| **6** | Gelen kutusu izleme (IMAP), Windows kurulum dosyası. — *teslim edildi, deneme bekliyor* |
 
 ## 9. Kapsam dışı
 

@@ -1,10 +1,18 @@
+import 'dart:io';
+
 import 'package:alc_program/features/kabuk/kabuk.dart';
+import 'package:alc_program/shared/logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'yardimci.dart';
 
 void main() {
+  test('gösterilen sürüm pubspec.yaml ile aynı (kurulum dosyası oradan okur)', () {
+    final m = RegExp(r'^version:\s*([0-9.]+)', multiLine: true).firstMatch(File('pubspec.yaml').readAsStringSync());
+    expect(m?.group(1), uygulamaSurumu);
+  });
+
   testWidgets('ana sayfa: tarih, saate göre selamlama ve modül kartı', (t) async {
     await uygulamayiAc(t);
 

@@ -27,8 +27,9 @@ class BasvuruDeposu {
   Future<void> _yaz(int id, KariyerBasvurulariCompanion c) =>
       (_db.update(_db.kariyerBasvurulari)..where((b) => b.id.equals(id))).write(c);
 
-  Future<void> durumYaz(int id, BasvuruDurumu d) =>
-      _yaz(id, KariyerBasvurulariCompanion(durum: Value(d.name), durumTarihi: Value(_simdi())));
+  /// [tarih] verilmezse şimdi (gelen kutusu cevabın tarihini verir).
+  Future<void> durumYaz(int id, BasvuruDurumu d, {DateTime? tarih}) =>
+      _yaz(id, KariyerBasvurulariCompanion(durum: Value(d.name), durumTarihi: Value(tarih ?? _simdi())));
 
   Future<void> notYaz(int id, String notlar) => _yaz(id, KariyerBasvurulariCompanion(notlar: Value(notlar.trim())));
 
@@ -38,7 +39,11 @@ class BasvuruDeposu {
   Future<void> hatirlatmaGonderildi(int id, DateTime zaman) =>
       _yaz(id, KariyerBasvurulariCompanion(hatirlatmaGonderildi: Value(zaman)));
 
-  Future<void> sil(int id) => (_db.delete(_db.kariyerBasvurulari)..where((b) => b.id.equals(id))).go();
+  /// Başvuru ve ona bağlanan cevap kayıtları silinir.
+  Future<void> sil(int id) => _db.transaction(() async {
+    await (_db.delete(_db.kariyerCevaplari)..where((c) => c.basvuruId.equals(id))).go();
+    await (_db.delete(_db.kariyerBasvurulari)..where((b) => b.id.equals(id))).go();
+  });
 }
 
 /// Gönderim kuralları (bölüm 4.7): günlük sınır, aynı adrese aynı pozisyon için ikinci mail yok,

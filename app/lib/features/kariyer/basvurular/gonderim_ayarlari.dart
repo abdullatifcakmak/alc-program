@@ -11,7 +11,14 @@ const gmailSifresi = 'alc.kariyer.gmail_sifresi';
 /// Gönderim ayarları (bölüm 4.7): gönderen Gmail hesabı, adı, imza ve günlük sınır.
 /// Uygulama şifresi Windows'un korumalı deposunda durur; veritabanına ve yedeğe girmez.
 class GonderimAyarlari {
-  const GonderimAyarlari({this.eposta = '', this.ad = '', this.imza = '', this.gunlukSinir = varsayilanSinir, this.sifreVar = false});
+  const GonderimAyarlari({
+    this.eposta = '',
+    this.ad = '',
+    this.imza = '',
+    this.gunlukSinir = varsayilanSinir,
+    this.sifreVar = false,
+    this.gelenKutusunuIzle = true,
+  });
 
   static const varsayilanSinir = 15;
 
@@ -24,6 +31,9 @@ class GonderimAyarlari {
   final String imza;
   final int gunlukSinir;
   final bool sifreVar;
+
+  /// Gelen kutusu 15 dakikada bir cevaplar için kontrol edilsin mi (bölüm 4.8).
+  final bool gelenKutusunuIzle;
 
   bool get hazir => eposta.isNotEmpty && sifreVar;
 
@@ -38,6 +48,7 @@ class GonderimAyarlariYonetici extends AsyncNotifier<GonderimAyarlari> {
   static const _ad = 'kariyer.gonderim.ad';
   static const _imza = 'kariyer.gonderim.imza';
   static const _sinir = 'kariyer.gonderim.gunluk_sinir';
+  static const _izle = 'kariyer.gonderim.gelen_kutusunu_izle';
 
   @override
   Future<GonderimAyarlari> build() async {
@@ -49,6 +60,7 @@ class GonderimAyarlariYonetici extends AsyncNotifier<GonderimAyarlari> {
       imza: (await db.ayarOku(_imza)) ?? '',
       gunlukSinir: sinir == null || sinir < 1 ? GonderimAyarlari.varsayilanSinir : sinir,
       sifreVar: ((await sifreyiOku()) ?? '').isNotEmpty,
+      gelenKutusunuIzle: (await db.ayarOku(_izle)) != '0',
     );
   }
 
@@ -81,6 +93,12 @@ class GonderimAyarlariYonetici extends AsyncNotifier<GonderimAyarlari> {
       // Google uygulama şifresini dörtlü gruplar hâlinde gösterir; boşluklar şifreye dahil değil.
       await d.yaz(gmailSifresi, sifre.replaceAll(RegExp(r'\s'), ''));
     }
+    ref.invalidateSelf();
+    await future;
+  }
+
+  Future<void> gelenKutusunuIzle(bool acik) async {
+    await ref.read(veritabaniProvider).ayarYaz(_izle, acik ? '1' : '0');
     ref.invalidateSelf();
     await future;
   }

@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/moduller/alc_modulu.dart';
+import 'basvurular/gelen_kutusu.dart';
 import 'ilanlar/ilan_listesi.dart';
 import 'kariyer_ekrani.dart';
 import 'kariyer_ayarlari.dart';
@@ -13,5 +15,8 @@ final kariyerModulu = AlcModulu(
   simge: LucideIcons.briefcase,
   anaEkran: (_) => const KariyerEkrani(),
   ayarEkrani: (_) => const KariyerAyarlari(),
-  ozet: yeniIlanOzetiProvider,
+  ozet: kariyerOzetiProvider,
 );
+
+/// Ana sayfadaki kartta: "2 yeni cevap · 12 yeni ilan".
+final kariyerOzetiProvider = Provider<String?>((ref) => kariyerOzeti(ref.watch(yeniCevaplarProvider).length, ref.watch(yeniIlanOzetiProvider)));

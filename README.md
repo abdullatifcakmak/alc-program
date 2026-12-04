@@ -18,7 +18,7 @@ Kendi işlerim için yazdığım Windows masaüstü programı. Program bir kabuk
 | 3 | Firma keşfi (5 teknopark rehberi), Firmalar ekranı, uygunluk puanı, e-posta bulma | Tamam |
 | 4 | Mail yazımı (Claude Code → Gemini → şablon), Taslaklar ekranı, açık başvuru taslakları | Tamam |
 | 5 | Gmail ile gönderim (onay, günlük sınır, sıra), Başvurularım, hatırlatma taslakları, Özet | Tamam |
-| 6 | Gelen kutusu izleme, kurulum dosyası | Sırada |
+| 6 | Gelen kutusu izleme (IMAP, salt okunur; cevaplar başvurulara bağlanır), Windows kurulum dosyası | Tamam |
 
 ## Çalıştırma
 
@@ -28,5 +28,15 @@ flutter pub get
 flutter run -d windows
 flutter test
 ```
+
+## Kurulum dosyası
+
+[Inno Setup 6](https://jrsoftware.org/isinfo.php) gerekir (`winget install JRSoftware.InnoSetup`). Depo kökünden:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File kurulum\kurulum_olustur.ps1
+```
+
+Çıktı: `kurulum\cikti\ALC-Software-Kurulum-<sürüm>.exe`. Kurulum yönetici izni istemez; veriler kaldırınca silinmez.
 
 Ayrıntılar: [app/README.md](app/README.md)

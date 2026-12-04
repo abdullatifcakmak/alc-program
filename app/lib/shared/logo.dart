@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../core/tema/renkler.dart';
 
 const uygulamaAdi = 'ALC Software';
-const uygulamaSurumu = '0.1.0';
+const uygulamaSurumu = '0.6.0';
 
 /// ALC logosu: alcsoftware.com.tr `favicon.svg` ile aynı çizim (64×64 tuval),
 /// renkler etkin paletten gelir.

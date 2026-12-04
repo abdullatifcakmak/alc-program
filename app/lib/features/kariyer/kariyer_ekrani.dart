@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -8,6 +9,7 @@ import '../../core/tema/yazi.dart';
 import '../../shared/hareket.dart';
 import '../../shared/sayfa.dart';
 import 'basvurular/basvurular_ekrani.dart';
+import 'basvurular/gelen_kutusu.dart';
 import 'firmalar/firmalar_ekrani.dart';
 import 'ilanlar/ilanlar_ekrani.dart';
 import 'kariyer_ayarlari.dart';
@@ -55,12 +57,14 @@ class KariyerEkrani extends StatelessWidget {
   }
 }
 
-class KariyerSekmeCubugu extends StatelessWidget {
+class KariyerSekmeCubugu extends ConsumerWidget {
   const KariyerSekmeCubugu({super.key, required this.secili});
   final KariyerSekmesi secili;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final yeniCevap = ref.watch(yeniCevaplarProvider).length;
+    return DecoratedBox(
     decoration: BoxDecoration(
       border: Border(bottom: BorderSide(color: Renk.cizgi)),
     ),
@@ -69,25 +73,34 @@ class KariyerSekmeCubugu extends StatelessWidget {
       child: Row(
         children: [
           for (final s in KariyerSekmesi.values)
-            _Sekme(sekme: s, secili: s == secili, onTap: () => context.go('/modul/kariyer?sekme=${s.name}')),
+            _Sekme(
+              sekme: s,
+              secili: s == secili,
+              rozet: s == KariyerSekmesi.basvurular ? yeniCevap : 0,
+              onTap: () => context.go('/modul/kariyer?sekme=${s.name}'),
+            ),
         ],
       ),
     ),
   );
+  }
 }
 
 class _Sekme extends StatelessWidget {
-  const _Sekme({required this.sekme, required this.secili, required this.onTap});
+  const _Sekme({required this.sekme, required this.secili, required this.onTap, this.rozet = 0});
 
   final KariyerSekmesi sekme;
   final bool secili;
+
+  /// Görülmemiş öğe sayısı (Başvurularım'da yeni cevaplar).
+  final int rozet;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: secili,
-    label: sekme.ad,
+    label: rozet > 0 ? '${sekme.ad}, $rozet yeni' : sekme.ad,
     excludeSemantics: true,
     child: Dokunulabilir(
       onTap: onTap,
@@ -110,6 +123,14 @@ class _Sekme extends StatelessWidget {
                     sekme.ad,
                     style: Yazi.govdeKalin.copyWith(color: renk, fontWeight: secili ? FontWeight.w700 : FontWeight.w500),
                   ),
+                  if (rozet > 0) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                      decoration: BoxDecoration(color: Renk.ikinci, borderRadius: BorderRadius.circular(10)),
+                      child: Text('$rozet', style: Yazi.yardimci.copyWith(color: Renk.zemin, fontWeight: FontWeight.w700, fontSize: 11)),
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: 10),

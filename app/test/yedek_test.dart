@@ -6,6 +6,7 @@ import 'package:alc_program/core/veritabani/veritabani.dart';
 import 'package:alc_program/core/veritabani/veritabani_saglayici.dart';
 import 'package:alc_program/core/yedek/yedek.dart';
 import 'package:alc_program/features/kariyer/basvurular/basvuru_veri.dart';
+import 'package:alc_program/features/kariyer/basvurular/gelen_kutusu.dart';
 import 'package:alc_program/features/kariyer/firmalar/firma_veri.dart';
 import 'package:alc_program/features/kariyer/ilanlar/ilan_veri.dart';
 import 'package:alc_program/features/kariyer/ilanlar/kaynaklar/kaynak_temeli.dart';
@@ -156,6 +157,7 @@ void main() {
     final d = sql.sqlite3.open(yedek)
       ..execute('DROP TABLE kariyer_taslak')
       ..execute('DROP TABLE kariyer_basvuru')
+      ..execute('DROP TABLE kariyer_cevap')
       ..userVersion = 3;
     d.close();
 
@@ -179,6 +181,7 @@ void main() {
       ..execute('DROP TABLE kariyer_firma')
       ..execute('DROP TABLE kariyer_taslak')
       ..execute('DROP TABLE kariyer_basvuru')
+      ..execute('DROP TABLE kariyer_cevap')
       ..userVersion = 2;
     d.close();
     expect(YedekServisi.yedegiDenetle(yedek), isNull);
@@ -201,6 +204,7 @@ void main() {
     await servis().yedekAl(yedek);
     final d = sql.sqlite3.open(yedek)
       ..execute('DROP TABLE kariyer_basvuru')
+      ..execute('DROP TABLE kariyer_cevap')
       ..execute('ALTER TABLE kariyer_taslak DROP COLUMN basvuru_id')
       ..userVersion = 4;
     d.close();
@@ -219,6 +223,29 @@ void main() {
       KariyerTaslaklariCompanion.insert(tur: 'hatirlatma', basvuruId: Value(id), olusturma: DateTime(0), guncelleme: DateTime(0)),
     );
     expect((await taslaklar.hatirlatmaTaslagi(id))?.tur, 'hatirlatma');
+    final surum = await db().customSelect('PRAGMA user_version').getSingle();
+    expect(surum.data.values.first, Veritabani.semaSurumu);
+  });
+  test('5. sürümden (cevaplardan önce) alınmış yedek geri yüklenir; başvurular kalır, cevap tablosu eklenir', () async {
+    final simdi = DateTime(2026, 12, 3);
+    await BasvuruDeposu(db(), () => simdi).ekle(
+      KariyerBasvurulariCompanion.insert(tur: 'ilan', yontem: 'eposta', konu: const Value('Eski başvuru'), tarih: simdi, durumTarihi: simdi),
+    );
+    final yedek = p.join(klasor.path, 'v5.sqlite');
+    await servis().yedekAl(yedek);
+    final d = sql.sqlite3.open(yedek)
+      ..execute('DROP TABLE kariyer_cevap')
+      ..userVersion = 5;
+    d.close();
+
+    await servis().geriYukle(yedek);
+
+    final b = (await BasvuruDeposu(db(), () => simdi).tumu()).single;
+    expect(b.konu, 'Eski başvuru');
+    await CevapDeposu(db()).ekle(
+      KariyerCevaplariCompanion.insert(basvuruId: b.id, kimden: 'ik@acme.io', tarih: simdi, mesajKimligi: '<a@acme.io>', eslesme: 'adres', bulunma: simdi),
+    );
+    expect((await CevapDeposu(db()).tumu()).single.basvuruId, b.id);
     final surum = await db().customSelect('PRAGMA user_version').getSingle();
     expect(surum.data.values.first, Veritabani.semaSurumu);
   });
