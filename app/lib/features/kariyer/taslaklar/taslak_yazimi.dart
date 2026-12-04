@@ -14,6 +14,12 @@ import 'taslak_veri.dart';
 import 'yazi_ayarlari.dart';
 import 'yazi_ureticiler.dart';
 
+/// İlanın (ve taslağının) dili: metinden tahmin; anlaşılmazsa Türkiye kaynağıysa Türkçe.
+String ilanDili(Ilan i) => MetinDili.tahmin(
+  '${i.baslik}\n${i.aciklama}',
+  varsayilan: FirmaDeposu.turkiyeKaynaklari.contains(i.kaynak) ? MetinDili.turkce : MetinDili.ingilizce,
+);
+
 /// Taslak yazımının sonucu: açılacak taslak (varsa) ve kullanıcıya söylenecek söz.
 class TaslakSonucu {
   const TaslakSonucu({this.id, required this.mesaj, this.yeni = false});
@@ -194,10 +200,9 @@ class TaslakYazici extends Notifier<Set<String>> {
   YaziIstegi _ilanIstegi(_Hazirlik h, Ilan i, {String? dil}) {
     final metin = IlanMetni.ilandan(i);
     final sonuc = EslesmeHesaplayici(profil: h.profil, beceriler: h.beceriler).hesapla(metin);
-    final turkiye = FirmaDeposu.turkiyeKaynaklari.contains(i.kaynak);
     return YaziIstegi(
       tur: TaslakTuru.ilan,
-      dil: dil ?? MetinDili.tahmin('${i.baslik}\n${i.aciklama}', varsayilan: turkiye ? MetinDili.turkce : MetinDili.ingilizce),
+      dil: dil ?? ilanDili(i),
       profil: h.profil!,
       beceriler: h.beceriler,
       projeler: h.projeler,

@@ -64,6 +64,20 @@ Future<void> _verileriYaz(Veritabani db) async {
   final firmalar = FirmaDeposu(db, () => sabitZaman);
   final beta = (await firmalar.elleEkle(ad: 'Beta Bilişim A.Ş.', webSitesi: 'beta.dev')).id;
   await firmalar.incelemeyiYaz(beta, const SiteBilgisi(epostalar: [FirmaEpostasi(adres: 'jobs@beta.dev', tur: 'kariyer', sayfa: 'https://beta.dev/kariyer')]));
+  // Becerileri sitesinde geçen yazılım firmaları: biri uygun, biri "Geçildi".
+  for (final (ad, site) in [('Gama Teknoloji', 'gama.io'), ('Teta Yazılım', 'teta.io')]) {
+    final id = (await firmalar.elleEkle(ad: ad, webSitesi: site, sehir: 'Ankara')).id;
+    await firmalar.incelemeyiYaz(
+      id,
+      SiteBilgisi(
+        epostalar: [FirmaEpostasi(adres: 'ik@$site', tur: 'kariyer', sayfa: 'https://$site/kariyer')],
+        teknolojiler: const ['Flutter', 'NestJS', 'PostgreSQL'],
+        yazilimFirmasi: true,
+        kariyerSayfasi: 'https://$site/kariyer',
+      ),
+    );
+    if (ad.startsWith('Teta')) await firmalar.durumYaz(id, FirmaDurumu.gecildi);
+  }
 }
 
 void main() {
@@ -74,7 +88,7 @@ void main() {
     expect(o, {'PATH': r'C:\x', 'USERPROFILE': r'C:\u'});
   });
 
-  group('ilan seçimi', () {
+  group('seçim', () {
     late Veritabani db;
     setUp(() async {
       db = testVeritabani();
@@ -83,26 +97,65 @@ void main() {
     });
     tearDown(() => db.close());
 
-    Future<List<SabahAdayi>> sec({List<Taslak> taslaklar = const [], List<Basvuru> basvurular = const [], int enAzPuan = 60}) async =>
-        SabahSecimi.adaylar(
-          ilanlar: await IlanDeposu(db, () => sabitZaman).tumu(),
-          hesap: EslesmeHesaplayici(profil: await db.select(db.kariyerProfili).getSingle(), beceriler: await db.select(db.kariyerBecerileri).get()),
-          dizin: FirmaDizini(await FirmaDeposu(db, () => sabitZaman).tumu()),
-          taslaklar: taslaklar,
-          basvurular: basvurular,
-          simdi: sabitZaman.add(const Duration(hours: 13)),
-          enAzPuan: enAzPuan,
-        );
+    Future<List<SabahAdayi>> sec({List<Taslak> taslaklar = const [], List<Basvuru> basvurular = const [], int enAzPuan = 60}) async {
+      final profil = await db.select(db.kariyerProfili).getSingle();
+      final beceriler = await db.select(db.kariyerBecerileri).get();
+      return SabahSecimi.adaylar(
+        ilanlar: await IlanDeposu(db, () => sabitZaman).tumu(),
+        firmalar: await FirmaDeposu(db, () => sabitZaman).tumu(),
+        hesap: EslesmeHesaplayici(profil: profil, beceriler: beceriler),
+        firmaPuani: FirmaPuanlayici(profil: profil, beceriler: beceriler),
+        taslaklar: taslaklar,
+        basvurular: basvurular,
+        simdi: sabitZaman.add(const Duration(hours: 13)),
+        enAzPuan: enAzPuan,
+      );
+    }
 
-    test('adresi olan, yeni, gizlenmemiş ve puanı yeten ilanlar; her adrese bir; puana göre', () async {
+    test('önce Türkçe ilan, sonra Türkiye\'deki firmaya açık başvuru, sonra İngilizce ilan; her adrese bir', () async {
       final a = await sec();
-      expect(a.map((c) => (c.ilan.baslik, c.alici)), unorderedEquals([('Flutter Geliştirici', 'ik@acme.io'), ('Backend Developer', 'jobs@beta.dev')]));
-      expect(a.first.puan >= a.last.puan, isTrue);
+      expect(a.map((c) => (c.grup, c.ad, c.alici)), [
+        (SabahGrubu.turkceIlan, 'Flutter Geliştirici', 'ik@acme.io'),
+        (SabahGrubu.firma, 'Gama Teknoloji', 'ik@gama.io'),
+        (SabahGrubu.ingilizceIlan, 'Backend Developer', 'jobs@beta.dev'),
+      ]);
       expect(a.every((c) => c.puan >= 60), isTrue);
-      // Puan sınırı düşünce satış ilanı da girer; eski, adressiz ve gizlenen ilan yine girmez.
-      final hepsi = (await sec(enAzPuan: 0)).map((c) => c.ilan.baslik);
-      expect(hepsi, containsAll(['Flutter Geliştirici', 'Backend Developer', 'Satış Temsilcisi']));
-      expect(hepsi, isNot(anyOf(contains('Eski Flutter İlanı'), contains('Go Developer'), contains('Gizlenen Flutter İlanı'), contains('Mobil Geliştirici'))));
+      // Puan sınırı düşünce satış ilanı da girer; eski, adressiz ve gizlenen ilan, "Geçildi" denen firma ve
+      // adresi bir ilana düşen firma (Beta) yine girmez.
+      final hepsi = (await sec(enAzPuan: 0)).map((c) => c.ad);
+      expect(hepsi, containsAll(['Flutter Geliştirici', 'Gama Teknoloji', 'Backend Developer', 'Satış Temsilcisi']));
+      expect(
+        hepsi,
+        isNot(
+          anyOf(
+            contains('Eski Flutter İlanı'),
+            contains('Go Developer'),
+            contains('Gizlenen Flutter İlanı'),
+            contains('Mobil Geliştirici'),
+            contains('Teta Yazılım'),
+            contains('Beta Bilişim A.Ş.'),
+          ),
+        ),
+      );
+    });
+
+    test('taslağı ya da 90 günde başvurusu olan firmaya açık başvuru yazılmaz', () async {
+      final gama = (await FirmaDeposu(db, () => sabitZaman).tumu()).firstWhere((f) => f.ad == 'Gama Teknoloji');
+      final d = BasvuruDeposu(db, () => sabitZaman);
+      await d.ekle(
+        KariyerBasvurulariCompanion.insert(
+          tur: 'acikBasvuru',
+          yontem: 'eposta',
+          firmaId: Value(gama.id),
+          alici: const Value('baska@gama.io'),
+          tarih: sabitZaman.subtract(const Duration(days: 30)),
+          durumTarihi: sabitZaman,
+        ),
+      );
+      expect((await sec(basvurular: await d.tumu())).map((c) => c.ad), isNot(contains('Gama Teknoloji')));
+      final t = TaslakDeposu(db, () => sabitZaman);
+      await t.ekle(KariyerTaslaklariCompanion.insert(tur: 'acikBasvuru', firmaId: Value(gama.id), olusturma: DateTime(0), guncelleme: DateTime(0)));
+      expect((await sec(taslaklar: await t.tumu())).map((c) => c.ad), isNot(contains('Gama Teknoloji')));
     });
 
     test('taslağı ya da başvurusu olan ilan ve adres atlanır; 90 günden eski başvurunun adresi yeniden açılır', () async {
@@ -130,9 +183,9 @@ void main() {
       }
 
       // Acme'nin iki ilanı da aynı adrese gittiği için ikisi de atlanır.
-      expect((await sec(taslaklar: await taslaklar.tumu())).map((c) => c.ilan.baslik), ['Backend Developer']);
-      expect(await sec(taslaklar: await taslaklar.tumu(), basvurular: await basvuru(10)), isEmpty);
-      expect((await sec(taslaklar: await taslaklar.tumu(), basvurular: await basvuru(100))).map((c) => c.ilan.baslik), ['Backend Developer']);
+      expect((await sec(taslaklar: await taslaklar.tumu())).map((c) => c.ad), ['Gama Teknoloji', 'Backend Developer']);
+      expect((await sec(taslaklar: await taslaklar.tumu(), basvurular: await basvuru(10))).map((c) => c.ad), ['Gama Teknoloji']);
+      expect((await sec(taslaklar: await taslaklar.tumu(), basvurular: await basvuru(100))).map((c) => c.ad), ['Gama Teknoloji', 'Backend Developer']);
     });
   });
 
@@ -173,27 +226,33 @@ void main() {
       expect(await taslaklar(), isEmpty);
 
       simdi = DateTime(2026, 12, 3, 9);
-      expect(await sabah().calistir(), 2);
+      expect(await sabah().calistir(), 3);
       final t = await taslaklar();
-      expect(t.map((x) => x.alici), unorderedEquals(['ik@acme.io', 'jobs@beta.dev']));
+      expect(
+        t.map((x) => (x.tur, x.alici, x.dil)),
+        unorderedEquals([('ilan', 'ik@acme.io', 'tr'), ('acikBasvuru', 'ik@gama.io', 'tr'), ('ilan', 'jobs@beta.dev', 'en')]),
+      );
       expect(t.every((x) => x.ureten == 'sablon'), isTrue);
       final d = k.read(sabahTaslaklariProvider);
-      expect((d.calisiyor, d.sonYazilan, d.sonCalisma, d.not), (false, 2, simdi, 'Uygun ilan 2 taneydi.'));
+      expect(
+        (d.calisiyor, d.sonYazilan, d.sonCalisma, d.not),
+        (false, 3, simdi, '1 Türkçe ilan, 1 açık başvuru, 1 İngilizce ilan · Uygun aday 3 taneydi.'),
+      );
 
       simdi = DateTime(2026, 12, 3, 14);
       expect(await sabah().calistir(), isNull, reason: 'aynı gün ikinci kez yazılmaz');
 
       simdi = DateTime(2026, 12, 4, 9);
       expect(await sabah().calistir(), 0);
-      expect(k.read(sabahTaslaklariProvider).not, startsWith('Uygun ilan yok'));
-      expect(await taslaklar(), hasLength(2));
+      expect(k.read(sabahTaslaklariProvider).not, startsWith('Uygun ilan ya da firma yok'));
+      expect(await taslaklar(), hasLength(3));
     });
 
     test('taslak sayısı ayardaki sayıya tamamlanır; zaten yeterliyse yazılmaz', () async {
       await k.read(yaziAyarlariProvider.notifier).sabahSayisiYaz(1);
       simdi = DateTime(2026, 12, 3, 9);
       expect(await sabah().calistir(), 1);
-      expect(await taslaklar(), hasLength(1));
+      expect((await taslaklar()).single.alici, 'ik@acme.io', reason: 'tek yer varsa Türkçe ilan önce');
       expect(await sabah().calistir(elle: true), 0);
       expect(k.read(sabahTaslaklariProvider).not, 'Taslaklar\'da zaten 1 taslak var; yenisi yazılmadı.');
     });

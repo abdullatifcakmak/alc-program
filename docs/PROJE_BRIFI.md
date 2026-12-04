@@ -163,7 +163,9 @@ Uygulamada (4. aşama, 3 Aralık 2026):
 
 **Sabah taslakları** (4 Aralık 2026, proje sahibinin isteğiyle; 6 aşamanın dışında ek):
 - Her gün saat 08.00'den sonra, program açıkken bir kez (açılıştaki taramadan sonra; program gece açık kaldıysa 15 dakikalık kontrolde): Taslaklar'daki taslak sayısı ayardaki sayıya (varsayılan **10**; 5, 10, 15) tamamlanır. Taslaklar'da zaten o kadar taslak varsa yenisi yazılmaz; böylece okunmamış taslaklar birikmez ve yapay zekâ kotası boşa harcanmaz. Beğenilmeyen taslak silinirse ertesi sabah yerine yenisi yazılır.
-- Seçim: gizlenmemiş, başvurulmamış, taslağı olmayan, son 30 günde yayımlanmış (tarih yoksa bulunmuş), alıcı adresi bulunan (ilan metninden ya da firmanın sitesinden) ve en az **60** puan (40, 60, 75 seçilebilir) alan ilanlar; en yüksek puandan başlayarak. Her adrese bir taslak: Taslaklar'da o adrese taslak ya da son 90 günde o adrese başvuru varsa ilan atlanır. Açık başvuru (firma) taslağı yazılmaz.
+- **Öncelik (proje sahibinin isteği, 4 Aralık 2026):** 1) **Türkçe ilanlar**, 2) **Türkiye'deki yazılım firmalarına Türkçe açık başvuru** (teknopark rehberlerinden; e-postalı Türkçe ilan çok az olduğu için), 3) yer kalırsa **yurt dışı İngilizce ilanlar**. Her grup kendi içinde puana, eşitse yeniliğe göre. İlanın dili, taslağın dilini belirleyen aynı tahminle bulunur.
+- İlan: gizlenmemiş, başvurulmamış, taslağı olmayan, son 30 günde yayımlanmış (tarih yoksa bulunmuş), alıcı adresi bulunan (ilan metninden ya da firmanın sitesinden) ve en az **60** eşleşme puanı (40, 60, 75 seçilebilir) alan. Firma: "Geçildi" denmemiş, açık başvuru taslağı ve son 90 günde başvurusu olmayan, e-postası bulunan ve uygunluk puanı aynı sınırı geçen. Her adrese bir taslak: Taslaklar'da o adrese taslak ya da son 90 günde o adrese başvuru varsa atlanır; bir adrese hem ilan hem açık başvuru düşüyorsa ilan yazılır.
+- Gerçek veride (4 Aralık 2026, 60+): e-postalı Türkçe ilan 0, uygun firma 7, İngilizce ilan 10.
 - Taslaklar her zamanki gibi Claude Code → Gemini → şablon sırasıyla yazılır. **Hiçbiri kendiliğinden gönderilmez** (A5).
 - Ayarlar → Mail yazımı → "Sabah taslakları": aç/kapa, taslak sayısı, en az puan. Taslaklar sekmesinin üstünde kural, son çalışma ("4 Ara 08:12: 7 taslak yazıldı") ve neden azsa nedeni; "Şimdi hazırla" saati ve günü beklemeden aynı kuralla çalışır. Profil'de ad yoksa yazılmaz ve aynı gün yeniden denenir.
 
@@ -235,7 +237,7 @@ Her aşama çalışır, testli ve bir deneme listesiyle teslim edilir; onaysız 
 | **4** | Mail yazımı (Claude Code → Gemini → şablon), Taslaklar ekranı. — *teslim edildi, deneme bekliyor* |
 | **5** | Gmail ile gönderim, günlük sınır, Başvurularım, hatırlatma taslakları, Özet ekranı. — *teslim edildi, deneme bekliyor* |
 | **6** | Gelen kutusu izleme (IMAP), Windows kurulum dosyası. — *teslim edildi, deneme bekliyor* |
-| **Ek** | Sabah taslakları (bölüm 4.6), Claude Code'un ücretli API'ye geçmemesi. Sürüm 0.7.0. — *teslim edildi, deneme bekliyor* |
+| **Ek** | Sabah taslakları (bölüm 4.6), Claude Code'un ücretli API'ye geçmemesi (0.7.0); Türkçe öncelik ve Türkiye'deki firmalara açık başvuru (0.7.1). — *teslim edildi, deneme bekliyor* |
 
 ## 9. Kapsam dışı
 

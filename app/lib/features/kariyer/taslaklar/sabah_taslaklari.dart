@@ -11,42 +11,73 @@ import '../firmalar/firma_puani.dart';
 import '../firmalar/firma_veri.dart';
 import '../ilanlar/eslesme.dart';
 import '../ilanlar/ilan_veri.dart';
+import '../veri/kariyer_tablolari.dart';
+import 'dil.dart';
 import 'taslak_veri.dart';
 import 'taslak_yazimi.dart';
 import 'yazi_ayarlari.dart';
 
-/// Sabah taslağı yazılabilecek bir ilan.
-class SabahAdayi {
-  const SabahAdayi(this.ilan, this.puan, this.alici);
-  final Ilan ilan;
-  final int puan;
-  final String alici;
+/// Sabah taslaklarının öncelik sırası.
+enum SabahGrubu {
+  turkceIlan('Türkçe ilan'),
+  firma('açık başvuru'),
+  ingilizceIlan('İngilizce ilan');
+
+  const SabahGrubu(this.ad);
+  final String ad;
 }
 
-/// Sabah taslakları için ilan seçimi (bölüm 4.6).
+/// Sabah taslağı yazılabilecek bir ilan ya da (açık başvuru için) firma.
+class SabahAdayi {
+  const SabahAdayi.ilan(Ilan this.ilan, this.puan, this.alici, {required bool turkce})
+    : firma = null,
+      grup = turkce ? SabahGrubu.turkceIlan : SabahGrubu.ingilizceIlan;
+  const SabahAdayi.firma(Firma this.firma, this.puan, this.alici) : ilan = null, grup = SabahGrubu.firma;
+
+  final Ilan? ilan;
+  final Firma? firma;
+  final int puan;
+  final String alici;
+  final SabahGrubu grup;
+
+  String get ad => ilan?.baslik ?? firma!.ad;
+}
+
+/// Sabah taslakları için seçim (bölüm 4.6).
 abstract final class SabahSecimi {
   /// İlan bu kadar günden eskiyse (yayın, yoksa bulunma tarihi) seçilmez: büyük olasılıkla kapanmıştır.
   static const enFazlaGun = 30;
 
-  /// Bir adrese başvurulduysa bu kadar gün o adrese yeni sabah taslağı yazılmaz.
+  /// Bir adrese ya da firmaya başvurulduysa bu kadar gün yeni sabah taslağı yazılmaz.
   static const adresAraligi = 90;
 
-  /// Gizlenmemiş, başvurulmamış, taslağı olmayan, yeni, alıcı adresi bulunan ve en az [enAzPuan] alan ilanlar;
-  /// puana, eşitse yeniliğe göre. Her adrese bir taslak: aynı adrese taslağı ya da son 90 günde başvurusu
-  /// olan ilan atlanır.
+  /// Öncelik sırasıyla adaylar: 1) Türkçe ilanlar, 2) Türkiye'deki firmalara (rehberlerden) Türkçe açık
+  /// başvuru, 3) İngilizce ilanlar; her grup kendi içinde puana, eşitse yeniliğe göre.
+  ///
+  /// İlan: gizlenmemiş, başvurulmamış, taslağı olmayan, son [enFazlaGun] günde, alıcı adresi bulunan ve en az
+  /// [enAzPuan] alan. Firma: "Geçildi" denmemiş, taslağı ve son 90 günde başvurusu olmayan, e-postası bulunan
+  /// ve uygunluk puanı en az [enAzPuan]. Her adrese bir taslak: Taslaklar'da o adrese taslak ya da son 90 günde
+  /// o adrese başvuru varsa atlanır; bir adrese hem ilan hem açık başvuru düşüyorsa ilan yazılır.
   static List<SabahAdayi> adaylar({
     required List<Ilan> ilanlar,
+    required List<Firma> firmalar,
     required EslesmeHesaplayici hesap,
-    required FirmaDizini dizin,
+    required FirmaPuanlayici firmaPuani,
     required List<Taslak> taslaklar,
     required List<Basvuru> basvurular,
     required DateTime simdi,
     required int enAzPuan,
   }) {
-    final taslakli = {for (final t in taslaklar) ?t.ilanId};
-    final basvurulan = {for (final b in basvurular) ?b.ilanId};
+    final dizin = FirmaDizini(firmalar);
     final sinir = simdi.subtract(const Duration(days: enFazlaGun));
     final adresSiniri = simdi.subtract(const Duration(days: adresAraligi));
+    final taslakliIlan = {for (final t in taslaklar) ?t.ilanId};
+    final taslakliFirma = {for (final t in taslaklar) ?t.firmaId};
+    final basvurulanIlan = {for (final b in basvurular) ?b.ilanId};
+    final basvurulanFirma = {
+      for (final b in basvurular)
+        if (b.tarih.isAfter(adresSiniri)) ?b.firmaId,
+    };
     final kullanilan = {
       for (final t in taslaklar)
         if (t.alici.trim().isNotEmpty) t.alici.trim().toLowerCase(),
@@ -54,21 +85,42 @@ abstract final class SabahSecimi {
         if (b.alici.trim().isNotEmpty && b.tarih.isAfter(adresSiniri)) b.alici.trim().toLowerCase(),
     };
 
-    final sonuc = <SabahAdayi>[];
+    final ilanAdaylari = <SabahAdayi>[];
+    final firmaIlanSayisi = <int, int>{};
     for (final i in ilanlar) {
-      if (i.gizli || taslakli.contains(i.id) || basvurulan.contains(i.id)) continue;
+      if (i.gizli) continue;
+      final f = dizin.bul(i.firma);
+      if (f != null) firmaIlanSayisi[f.id] = (firmaIlanSayisi[f.id] ?? 0) + 1;
+      if (taslakliIlan.contains(i.id) || basvurulanIlan.contains(i.id)) continue;
       if ((i.yayinTarihi ?? i.bulunmaTarihi).isBefore(sinir)) continue;
-      final alici = (i.epostalar.firstOrNull ?? ilanFirmaEpostasi(dizin, i)?.adres ?? '').trim().toLowerCase();
+      final alici = (i.epostalar.firstOrNull ?? f?.epostalar.firstOrNull?.adres ?? '').trim().toLowerCase();
       if (alici.isEmpty || kullanilan.contains(alici)) continue;
       final puan = hesap.hesapla(IlanMetni.ilandan(i)).puan;
       if (puan < enAzPuan) continue;
-      sonuc.add(SabahAdayi(i, puan, alici));
+      ilanAdaylari.add(SabahAdayi.ilan(i, puan, alici, turkce: ilanDili(i) == MetinDili.turkce));
     }
-    sonuc.sort((a, b) {
-      final p = b.puan.compareTo(a.puan);
-      return p != 0 ? p : b.ilan.bulunmaTarihi.compareTo(a.ilan.bulunmaTarihi);
-    });
-    // Aynı adrese giden birden çok ilan varsa en yüksek puanlısı kalır.
+    final ilanAdresleri = {for (final a in ilanAdaylari) a.alici};
+
+    final firmaAdaylari = <SabahAdayi>[];
+    for (final f in firmalar) {
+      if (FirmaDurumu.adindan(f.durum) == FirmaDurumu.gecildi) continue;
+      if (taslakliFirma.contains(f.id) || basvurulanFirma.contains(f.id)) continue;
+      final alici = (f.epostalar.firstOrNull?.adres ?? '').trim().toLowerCase();
+      if (alici.isEmpty || kullanilan.contains(alici) || ilanAdresleri.contains(alici)) continue;
+      final puan = firmaPuani.hesapla(f, ilanSayisi: firmaIlanSayisi[f.id] ?? 0).puan;
+      if (puan < enAzPuan) continue;
+      firmaAdaylari.add(SabahAdayi.firma(f, puan, alici));
+    }
+
+    final sonuc = [...ilanAdaylari, ...firmaAdaylari]
+      ..sort((a, b) {
+        final g = a.grup.index.compareTo(b.grup.index);
+        if (g != 0) return g;
+        final p = b.puan.compareTo(a.puan);
+        if (p != 0) return p;
+        return (b.ilan?.bulunmaTarihi ?? b.firma!.eklenmeTarihi).compareTo(a.ilan?.bulunmaTarihi ?? a.firma!.eklenmeTarihi);
+      });
+    // Aynı adrese giden birden çok aday varsa öncelikli olanı kalır.
     final gorulen = <String>{};
     return [
       for (final a in sonuc)
@@ -145,29 +197,34 @@ class SabahTaslaklari extends Notifier<SabahTaslaklariDurumu> {
       if (eksik <= 0) {
         not = 'Taslaklar\'da zaten ${taslaklar.length} taslak var; yenisi yazılmadı.';
       } else {
+        final beceriler = await (db.select(db.kariyerBecerileri)..orderBy([(b) => OrderingTerm.asc(b.sira)])).get();
         final adaylar = SabahSecimi.adaylar(
           ilanlar: await ref.read(ilanDeposuProvider).tumu(),
-          hesap: EslesmeHesaplayici(
-            profil: profil,
-            beceriler: await (db.select(db.kariyerBecerileri)..orderBy([(b) => OrderingTerm.asc(b.sira)])).get(),
-          ),
-          dizin: FirmaDizini(await ref.read(firmaDeposuProvider).tumu()),
+          firmalar: await ref.read(firmaDeposuProvider).tumu(),
+          hesap: EslesmeHesaplayici(profil: profil, beceriler: beceriler),
+          firmaPuani: FirmaPuanlayici(profil: profil, beceriler: beceriler),
           taslaklar: taslaklar,
           basvurular: await ref.read(basvuruDeposuProvider).tumu(),
           simdi: simdi,
           enAzPuan: a.sabahEnAzPuan,
         );
         final yazici = ref.read(taslakYaziciProvider.notifier);
+        final gruplar = <SabahGrubu, int>{};
         for (final c in adaylar) {
           if (yazilan >= eksik || !ref.mounted) break;
-          final s = await yazici.ilanIcin(c.ilan.id);
-          if (s.yeni) yazilan++;
+          final s = c.ilan != null ? await yazici.ilanIcin(c.ilan!.id) : await yazici.firmaIcin(c.firma!.id);
+          if (s.yeni) {
+            yazilan++;
+            gruplar[c.grup] = (gruplar[c.grup] ?? 0) + 1;
+          }
         }
-        if (yazilan < eksik) {
-          not = adaylar.isEmpty
-              ? 'Uygun ilan yok (e-posta adresi olan, ${a.sabahEnAzPuan}+ puanlı, son ${SabahSecimi.enFazlaGun} günde).'
-              : 'Uygun ilan ${adaylar.length} taneydi.';
-        }
+        not = [
+          if (gruplar.isNotEmpty) [for (final g in SabahGrubu.values) if (gruplar[g] != null) '${gruplar[g]} ${g.ad}'].join(', '),
+          if (yazilan < eksik)
+            adaylar.isEmpty
+                ? 'Uygun ilan ya da firma yok (e-posta adresi olan, ${a.sabahEnAzPuan}+ puanlı).'
+                : 'Uygun aday ${adaylar.length} taneydi.',
+        ].join(' · ');
       }
     } catch (e) {
       not = 'Sabah taslakları yazılamadı: $e';

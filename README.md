@@ -19,7 +19,7 @@ Kendi işlerim için yazdığım Windows masaüstü programı. Program bir kabuk
 | 4 | Mail yazımı (Claude Code → Gemini → şablon), Taslaklar ekranı, açık başvuru taslakları | Tamam |
 | 5 | Gmail ile gönderim (onay, günlük sınır, sıra), Başvurularım, hatırlatma taslakları, Özet | Tamam |
 | 6 | Gelen kutusu izleme (IMAP, salt okunur; cevaplar başvurulara bağlanır), Windows kurulum dosyası | Tamam |
-| Ek | Sabah taslakları: her sabah en uygun ilanlara taslak (gönderim yine onayla) | Tamam |
+| Ek | Sabah taslakları: her sabah önce Türkçe ilanlara, sonra Türkiye'deki firmalara açık başvuru, sonra yurt dışı ilanlarına taslak (gönderim yine onayla) | Tamam |
 
 ## Çalıştırma
 

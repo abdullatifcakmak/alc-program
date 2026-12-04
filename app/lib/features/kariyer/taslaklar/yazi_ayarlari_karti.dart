@@ -85,9 +85,10 @@ class YaziAyarlariKarti extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       'Her gün ${SabahTaslaklari.baslamaSaati.toString().padLeft(2, '0')}.00\'den sonra program açıkken Taslaklar\'daki taslak '
-                      'sayısı seçtiğin sayıya tamamlanır. Yalnızca e-posta adresi bulunan, son ${SabahSecimi.enFazlaGun} günde yayımlanan ve '
-                      'puanı yeterli ilanlara, en yüksek puanlıdan başlayarak yazılır; her adrese bir taslak. Hiçbiri sen onaylamadan gitmez; '
-                      'beğenmediğin taslağı sil, ertesi sabah yerine yenisi yazılır.',
+                      'sayısı seçtiğin sayıya tamamlanır. Önce Türkçe ilanlara, sonra Türkiye\'deki uygun yazılım firmalarına Türkçe açık '
+                      'başvuru, yer kalırsa yurt dışı İngilizce ilanlara; her grupta en yüksek puanlıdan başlayarak. Yalnızca e-posta adresi '
+                      'bulunanlara ve her adrese bir taslak. Hiçbiri sen onaylamadan gitmez; beğenmediğin taslağı sil, ertesi sabah yerine '
+                      'yenisi yazılır.',
                       style: Yazi.yardimci,
                     ),
                     const SizedBox(height: 8),
