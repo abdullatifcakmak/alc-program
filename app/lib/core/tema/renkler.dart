@@ -119,4 +119,26 @@ abstract final class Renk {
 
   /// Uyarı ve form hatası. Sitede kırmızı yok; üç koyu zeminde de okunan sıcak sarı.
   static const uyari = Color(0xFFF0C674);
+
+  /// Görev listelerinin renkleri: önce paletin vurguları, sonra üç koyu zeminde de okunan açık tonlar.
+  static List<Color> get listeRenkleri => [
+    palet.vurgu,
+    palet.ikinci,
+    uyari,
+    const Color(0xFF8FD3FF),
+    const Color(0xFFFF9FB2),
+    const Color(0xFFB8E986),
+    const Color(0xFFFFC48A),
+    const Color(0xFFD6B4FC),
+  ];
+
+  static Color listeRengi(int i) => listeRenkleri[i.abs() % listeRenkleri.length];
+
+  /// Görev önceliği: 3 yüksek, 2 orta, 1 düşük, 0 yok.
+  static Color oncelikRengi(int o) => switch (o) {
+    3 => uyari,
+    2 => palet.vurgu,
+    1 => palet.ikinci,
+    _ => palet.soluk,
+  };
 }

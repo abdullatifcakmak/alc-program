@@ -26,13 +26,20 @@ void main() {
   testWidgets('modül kartına tıklanınca modül açılır ve menüde seçili görünür', (t) async {
     final u = await uygulamayiAc(t);
 
-    await t.tap(find.text('Aç'));
+    // Kartlar modül sırasıyla: Kariyer Masası, Görevler.
+    expect(find.text('Aç'), findsNWidgets(2));
+    await t.tap(find.text('Aç').first);
     await t.pumpAndSettle();
 
     expect(u.konum, '/modul/kariyer');
     expect(find.text('Bugün bulunan ilan'), findsOneWidget);
     final satir = t.widget<MenuSatiri>(find.widgetWithText(MenuSatiri, 'Kariyer Masası'));
     expect(satir.secili, isTrue);
+
+    await t.tap(find.widgetWithText(MenuSatiri, 'Görevler'));
+    await t.pumpAndSettle();
+    expect(u.konum, '/modul/gorevler');
+    expect(t.widget<MenuSatiri>(find.widgetWithText(MenuSatiri, 'Görevler')).secili, isTrue);
   });
 
   testWidgets('sol menü: Ayarlar ve Ana sayfa arasında gezinme', (t) async {

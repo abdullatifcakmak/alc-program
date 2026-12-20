@@ -1,7 +1,7 @@
 # ALC Software · Proje Brifi
 
-> Durum: **onaylandı (2 Aralık 2026).** 1–6. aşamaların hepsi ve sonradan istenen "sabah taslakları" teslim edildi; 4., 5., 6. aşamalar ve ek deneme bekliyor.
-> Son güncelleme: 4 Aralık 2026
+> Durum: **onaylandı (2 Aralık 2026).** 1–6. aşamaların hepsi, sonradan istenen "sabah taslakları" ve ikinci modül **Görevler** (bölüm 11) teslim edildi; 4., 5., 6. aşamalar, ek ve Görevler deneme bekliyor.
+> Son güncelleme: 20 Aralık 2026
 
 ## 1. Amaç
 
@@ -238,6 +238,7 @@ Her aşama çalışır, testli ve bir deneme listesiyle teslim edilir; onaysız 
 | **5** | Gmail ile gönderim, günlük sınır, Başvurularım, hatırlatma taslakları, Özet ekranı. — *teslim edildi, deneme bekliyor* |
 | **6** | Gelen kutusu izleme (IMAP), Windows kurulum dosyası. — *teslim edildi, deneme bekliyor* |
 | **Ek** | Sabah taslakları (bölüm 4.6), Claude Code'un ücretli API'ye geçmemesi (0.7.0); Türkçe öncelik ve Türkiye'deki firmalara açık başvuru (0.7.1). — *teslim edildi, deneme bekliyor* |
+| **Görevler** | İkinci modül (bölüm 11): görünümler, listeler, Türkçe hızlı ekleme, tekrar, adımlar, hatırlatma (0.8.0). — *teslim edildi, deneme bekliyor* |
 
 ## 9. Kapsam dışı
 
@@ -248,5 +249,24 @@ Her aşama çalışır, testli ve bir deneme listesiyle teslim edilir; onaysız 
 ## 10. Kişisel bilgiler
 
 Proje sahibinin kişisel tercihleri (gönderen adres, şehir, İngilizce seviyesi, CV) ve verileri depoya girmez: `docs/KISISEL_NOTLAR.md`, `cv/`, `yedekler/` ve veritabanı dosyaları `.gitignore`'da. Program ilk açılışta boş bir profille başlar; kişisel bilgi koda yazılmaz.
+
+## 11. Görevler (ikinci modül, 20 Aralık 2026)
+
+Proje sahibi "program içinde çok kapsamlı bir yapılacaklar listesi" istedi; ayrıntı kararlarını bana bıraktı. Kariyer Masası gibi her şey yerel veritabanında; internet, hesap ve sunucu yok.
+
+**Yapı**
+- **Görünümler** (modülün solunda): Bugün, Yaklaşan (7 gün, güne göre), Önemli (yüksek öncelik), Planlanmış (tarihi olan hepsi), Tümü, Gelen kutusu (listesiz), Tamamlananlar. Altında kullanıcının **listeleri** (ad, renk, simge, sıra; sayılarıyla) ve **etiketler**.
+- **Görev:** başlık, not, liste, öncelik (yok · düşük · orta · yüksek), son tarih (isteğe bağlı saatle), hatırlatma, tekrar, etiketler, **adımlar** (tek seviye alt görev), "Bugün'e ekle" (o gün için plana alınır, ertesi gün kendiliğinden düşer), oluşturma ve tamamlanma zamanı.
+- **Tekrar:** her gün · hafta içi · her hafta (seçili günler) · her ay · her yıl, "her N"de bir. Tekrarlanan görev tamamlanınca bir sonraki tarihle yenisi oluşturulur (adımlar işaretsiz, hatırlatma aynı saate kayar); tamamlanan kayıt geçmişte kalır.
+- **Hızlı ekleme (Türkçe doğal dil):** "Yarın 15:00 faturayı öde #ev !yüksek" yazınca tarih, saat, etiket ve öncelik ayrılır; eklemeden önce ne anlaşıldığı çip olarak görünür. Tanınanlar: bugün, yarın, öbür gün, haftaya, gün adları (pazartesi… / "cuma günü"), "3 gün sonra", "25.12", "25 Aralık", "15:00", "saat 9", "akşam/sabah/öğlen", "!1 !2 !3" ya da "!yüksek/!orta/!düşük", "#etiket", "@liste", "her gün / her hafta / her ay / her yıl / hafta içi / her pazartesi". Tanınmayan her şey başlıkta kalır.
+- **Sıralama:** akıllı (gecikmiş → tarih → öncelik → eklenme), son tarih, öncelik, eklenme, ad. **Arama** başlık, not, etiket ve adımlarda.
+- **Ayrıntı paneli:** geniş pencerede sağda, dar pencerede pencere olarak açılır; değişiklikler hemen kaydedilir.
+- **Hatırlatma:** program açıkken zamanı gelen hatırlatma sağ altta kart olarak çıkar: "Tamamla", "10 dk ertele", "1 saat ertele", "Aç". Program kapalıyken kaçan hatırlatmalar açılışta gösterilir. Windows bildirim balonu yok (bölüm 4.8'deki neden).
+- **Ana sayfa kartı:** "2 gecikmiş · 5 bugün". Bugün görünümünde günün ilerlemesi (tamamlanan / toplam).
+- **Silme:** görev silinince "Geri al" çıkar; liste silinirken içindeki görev sayısı sorulur. "Tamamlananları temizle" listedeki tamamlanmışları siler. Listeyi metin olarak panoya kopyalama.
+- **Kısayollar:** Ctrl+N yeni görev, Ctrl+F arama, Esc paneli kapatır.
+- Kabuk sözleşmesine isteğe bağlı `katman` alanı eklendi: bütün sayfaların üstünde duran parça (hatırlatma kartları). Hatırlatıcı bu parçanın içinde 30 saniyede bir bakar; ayrı bir arka plan alanına gerek kalmadı. Yeni hatırlatma gelince bir kez sistem sesi çalar, program simge durumundaysa pencere geri gelir.
+- Ana sayfa kartı ve Bugün, gece yarısı geçince kendiliğinden yeni güne döner.
+- Veritabanı şeması 7: `gorev_liste`, `gorev`, `gorev_adim`. Yedeğe girer; eski yedek geri yüklenince tablolar boş eklenir.
 
 Proje klasörü: `c:\projeler\alc_program`.

@@ -11,7 +11,7 @@ import '../../shared/hareket.dart';
 import '../../shared/sayfa.dart';
 
 /// Kabuk: solda menü, sağda açık sayfa. Dar pencerede menü simgelere küçülür.
-class Kabuk extends StatelessWidget {
+class Kabuk extends ConsumerWidget {
   const Kabuk({super.key, required this.konum, required this.child});
 
   /// Açık sayfanın adresi (seçili menü satırı için).
@@ -19,15 +19,23 @@ class Kabuk extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final dar = MediaQuery.sizeOf(context).width < Olcu.darPencereSiniri;
+    final katmanlar = ref.watch(modullerProvider).map((m) => m.katman).whereType<WidgetBuilder>();
     return Scaffold(
-      body: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          YanMenu(konum: konum, dar: dar),
-          VerticalDivider(width: 1, color: Renk.cizgi),
-          Expanded(child: child),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              YanMenu(konum: konum, dar: dar),
+              VerticalDivider(width: 1, color: Renk.cizgi),
+              Expanded(child: child),
+            ],
+          ),
+          // Modüllerin her sayfanın üstündeki parçaları (hatırlatma kartları).
+          for (final k in katmanlar) Builder(builder: k),
         ],
       ),
     );

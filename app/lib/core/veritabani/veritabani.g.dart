@@ -6892,6 +6892,1692 @@ class KariyerCevaplariCompanion extends UpdateCompanion<Cevap> {
   }
 }
 
+class $GorevListeleriTable extends GorevListeleri
+    with TableInfo<$GorevListeleriTable, GorevListesi> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GorevListeleriTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _adMeta = const VerificationMeta('ad');
+  @override
+  late final GeneratedColumn<String> ad = GeneratedColumn<String>(
+    'ad',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _renkMeta = const VerificationMeta('renk');
+  @override
+  late final GeneratedColumn<int> renk = GeneratedColumn<int>(
+    'renk',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _simgeMeta = const VerificationMeta('simge');
+  @override
+  late final GeneratedColumn<String> simge = GeneratedColumn<String>(
+    'simge',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('liste'),
+  );
+  static const VerificationMeta _siraMeta = const VerificationMeta('sira');
+  @override
+  late final GeneratedColumn<int> sira = GeneratedColumn<int>(
+    'sira',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _olusturmaMeta = const VerificationMeta(
+    'olusturma',
+  );
+  @override
+  late final GeneratedColumn<DateTime> olusturma = GeneratedColumn<DateTime>(
+    'olusturma',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, ad, renk, simge, sira, olusturma];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'gorev_liste';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GorevListesi> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('ad')) {
+      context.handle(_adMeta, ad.isAcceptableOrUnknown(data['ad']!, _adMeta));
+    } else if (isInserting) {
+      context.missing(_adMeta);
+    }
+    if (data.containsKey('renk')) {
+      context.handle(
+        _renkMeta,
+        renk.isAcceptableOrUnknown(data['renk']!, _renkMeta),
+      );
+    }
+    if (data.containsKey('simge')) {
+      context.handle(
+        _simgeMeta,
+        simge.isAcceptableOrUnknown(data['simge']!, _simgeMeta),
+      );
+    }
+    if (data.containsKey('sira')) {
+      context.handle(
+        _siraMeta,
+        sira.isAcceptableOrUnknown(data['sira']!, _siraMeta),
+      );
+    }
+    if (data.containsKey('olusturma')) {
+      context.handle(
+        _olusturmaMeta,
+        olusturma.isAcceptableOrUnknown(data['olusturma']!, _olusturmaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_olusturmaMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GorevListesi map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GorevListesi(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      ad: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ad'],
+      )!,
+      renk: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}renk'],
+      )!,
+      simge: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}simge'],
+      )!,
+      sira: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sira'],
+      )!,
+      olusturma: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}olusturma'],
+      )!,
+    );
+  }
+
+  @override
+  $GorevListeleriTable createAlias(String alias) {
+    return $GorevListeleriTable(attachedDatabase, alias);
+  }
+}
+
+class GorevListesi extends DataClass implements Insertable<GorevListesi> {
+  final int id;
+  final String ad;
+
+  /// `Renk.listeRenkleri` içindeki sıra.
+  final int renk;
+
+  /// `listeSimgeleri` içindeki ad.
+  final String simge;
+  final int sira;
+  final DateTime olusturma;
+  const GorevListesi({
+    required this.id,
+    required this.ad,
+    required this.renk,
+    required this.simge,
+    required this.sira,
+    required this.olusturma,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['ad'] = Variable<String>(ad);
+    map['renk'] = Variable<int>(renk);
+    map['simge'] = Variable<String>(simge);
+    map['sira'] = Variable<int>(sira);
+    map['olusturma'] = Variable<DateTime>(olusturma);
+    return map;
+  }
+
+  GorevListeleriCompanion toCompanion(bool nullToAbsent) {
+    return GorevListeleriCompanion(
+      id: Value(id),
+      ad: Value(ad),
+      renk: Value(renk),
+      simge: Value(simge),
+      sira: Value(sira),
+      olusturma: Value(olusturma),
+    );
+  }
+
+  factory GorevListesi.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GorevListesi(
+      id: serializer.fromJson<int>(json['id']),
+      ad: serializer.fromJson<String>(json['ad']),
+      renk: serializer.fromJson<int>(json['renk']),
+      simge: serializer.fromJson<String>(json['simge']),
+      sira: serializer.fromJson<int>(json['sira']),
+      olusturma: serializer.fromJson<DateTime>(json['olusturma']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'ad': serializer.toJson<String>(ad),
+      'renk': serializer.toJson<int>(renk),
+      'simge': serializer.toJson<String>(simge),
+      'sira': serializer.toJson<int>(sira),
+      'olusturma': serializer.toJson<DateTime>(olusturma),
+    };
+  }
+
+  GorevListesi copyWith({
+    int? id,
+    String? ad,
+    int? renk,
+    String? simge,
+    int? sira,
+    DateTime? olusturma,
+  }) => GorevListesi(
+    id: id ?? this.id,
+    ad: ad ?? this.ad,
+    renk: renk ?? this.renk,
+    simge: simge ?? this.simge,
+    sira: sira ?? this.sira,
+    olusturma: olusturma ?? this.olusturma,
+  );
+  GorevListesi copyWithCompanion(GorevListeleriCompanion data) {
+    return GorevListesi(
+      id: data.id.present ? data.id.value : this.id,
+      ad: data.ad.present ? data.ad.value : this.ad,
+      renk: data.renk.present ? data.renk.value : this.renk,
+      simge: data.simge.present ? data.simge.value : this.simge,
+      sira: data.sira.present ? data.sira.value : this.sira,
+      olusturma: data.olusturma.present ? data.olusturma.value : this.olusturma,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GorevListesi(')
+          ..write('id: $id, ')
+          ..write('ad: $ad, ')
+          ..write('renk: $renk, ')
+          ..write('simge: $simge, ')
+          ..write('sira: $sira, ')
+          ..write('olusturma: $olusturma')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, ad, renk, simge, sira, olusturma);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GorevListesi &&
+          other.id == this.id &&
+          other.ad == this.ad &&
+          other.renk == this.renk &&
+          other.simge == this.simge &&
+          other.sira == this.sira &&
+          other.olusturma == this.olusturma);
+}
+
+class GorevListeleriCompanion extends UpdateCompanion<GorevListesi> {
+  final Value<int> id;
+  final Value<String> ad;
+  final Value<int> renk;
+  final Value<String> simge;
+  final Value<int> sira;
+  final Value<DateTime> olusturma;
+  const GorevListeleriCompanion({
+    this.id = const Value.absent(),
+    this.ad = const Value.absent(),
+    this.renk = const Value.absent(),
+    this.simge = const Value.absent(),
+    this.sira = const Value.absent(),
+    this.olusturma = const Value.absent(),
+  });
+  GorevListeleriCompanion.insert({
+    this.id = const Value.absent(),
+    required String ad,
+    this.renk = const Value.absent(),
+    this.simge = const Value.absent(),
+    this.sira = const Value.absent(),
+    required DateTime olusturma,
+  }) : ad = Value(ad),
+       olusturma = Value(olusturma);
+  static Insertable<GorevListesi> custom({
+    Expression<int>? id,
+    Expression<String>? ad,
+    Expression<int>? renk,
+    Expression<String>? simge,
+    Expression<int>? sira,
+    Expression<DateTime>? olusturma,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ad != null) 'ad': ad,
+      if (renk != null) 'renk': renk,
+      if (simge != null) 'simge': simge,
+      if (sira != null) 'sira': sira,
+      if (olusturma != null) 'olusturma': olusturma,
+    });
+  }
+
+  GorevListeleriCompanion copyWith({
+    Value<int>? id,
+    Value<String>? ad,
+    Value<int>? renk,
+    Value<String>? simge,
+    Value<int>? sira,
+    Value<DateTime>? olusturma,
+  }) {
+    return GorevListeleriCompanion(
+      id: id ?? this.id,
+      ad: ad ?? this.ad,
+      renk: renk ?? this.renk,
+      simge: simge ?? this.simge,
+      sira: sira ?? this.sira,
+      olusturma: olusturma ?? this.olusturma,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (ad.present) {
+      map['ad'] = Variable<String>(ad.value);
+    }
+    if (renk.present) {
+      map['renk'] = Variable<int>(renk.value);
+    }
+    if (simge.present) {
+      map['simge'] = Variable<String>(simge.value);
+    }
+    if (sira.present) {
+      map['sira'] = Variable<int>(sira.value);
+    }
+    if (olusturma.present) {
+      map['olusturma'] = Variable<DateTime>(olusturma.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GorevListeleriCompanion(')
+          ..write('id: $id, ')
+          ..write('ad: $ad, ')
+          ..write('renk: $renk, ')
+          ..write('simge: $simge, ')
+          ..write('sira: $sira, ')
+          ..write('olusturma: $olusturma')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GorevlerTable extends Gorevler with TableInfo<$GorevlerTable, Gorev> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GorevlerTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _listeIdMeta = const VerificationMeta(
+    'listeId',
+  );
+  @override
+  late final GeneratedColumn<int> listeId = GeneratedColumn<int>(
+    'liste_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _baslikMeta = const VerificationMeta('baslik');
+  @override
+  late final GeneratedColumn<String> baslik = GeneratedColumn<String>(
+    'baslik',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notlarMeta = const VerificationMeta('notlar');
+  @override
+  late final GeneratedColumn<String> notlar = GeneratedColumn<String>(
+    'notlar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _oncelikMeta = const VerificationMeta(
+    'oncelik',
+  );
+  @override
+  late final GeneratedColumn<int> oncelik = GeneratedColumn<int>(
+    'oncelik',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _sonTarihMeta = const VerificationMeta(
+    'sonTarih',
+  );
+  @override
+  late final GeneratedColumn<DateTime> sonTarih = GeneratedColumn<DateTime>(
+    'son_tarih',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _saatVarMeta = const VerificationMeta(
+    'saatVar',
+  );
+  @override
+  late final GeneratedColumn<bool> saatVar = GeneratedColumn<bool>(
+    'saat_var',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("saat_var" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _hatirlatmaMeta = const VerificationMeta(
+    'hatirlatma',
+  );
+  @override
+  late final GeneratedColumn<DateTime> hatirlatma = GeneratedColumn<DateTime>(
+    'hatirlatma',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hatirlatildiMeta = const VerificationMeta(
+    'hatirlatildi',
+  );
+  @override
+  late final GeneratedColumn<bool> hatirlatildi = GeneratedColumn<bool>(
+    'hatirlatildi',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hatirlatildi" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _tekrarMeta = const VerificationMeta('tekrar');
+  @override
+  late final GeneratedColumn<String> tekrar = GeneratedColumn<String>(
+    'tekrar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> etiketler =
+      GeneratedColumn<String>(
+        'etiketler',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<String>>($GorevlerTable.$converteretiketler);
+  static const VerificationMeta _bugunTarihiMeta = const VerificationMeta(
+    'bugunTarihi',
+  );
+  @override
+  late final GeneratedColumn<DateTime> bugunTarihi = GeneratedColumn<DateTime>(
+    'bugun_tarihi',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tamamlandiMeta = const VerificationMeta(
+    'tamamlandi',
+  );
+  @override
+  late final GeneratedColumn<bool> tamamlandi = GeneratedColumn<bool>(
+    'tamamlandi',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("tamamlandi" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _tamamlanmaMeta = const VerificationMeta(
+    'tamamlanma',
+  );
+  @override
+  late final GeneratedColumn<DateTime> tamamlanma = GeneratedColumn<DateTime>(
+    'tamamlanma',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _oncekiIdMeta = const VerificationMeta(
+    'oncekiId',
+  );
+  @override
+  late final GeneratedColumn<int> oncekiId = GeneratedColumn<int>(
+    'onceki_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _olusturmaMeta = const VerificationMeta(
+    'olusturma',
+  );
+  @override
+  late final GeneratedColumn<DateTime> olusturma = GeneratedColumn<DateTime>(
+    'olusturma',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _guncellemeMeta = const VerificationMeta(
+    'guncelleme',
+  );
+  @override
+  late final GeneratedColumn<DateTime> guncelleme = GeneratedColumn<DateTime>(
+    'guncelleme',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    listeId,
+    baslik,
+    notlar,
+    oncelik,
+    sonTarih,
+    saatVar,
+    hatirlatma,
+    hatirlatildi,
+    tekrar,
+    etiketler,
+    bugunTarihi,
+    tamamlandi,
+    tamamlanma,
+    oncekiId,
+    olusturma,
+    guncelleme,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'gorev';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Gorev> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('liste_id')) {
+      context.handle(
+        _listeIdMeta,
+        listeId.isAcceptableOrUnknown(data['liste_id']!, _listeIdMeta),
+      );
+    }
+    if (data.containsKey('baslik')) {
+      context.handle(
+        _baslikMeta,
+        baslik.isAcceptableOrUnknown(data['baslik']!, _baslikMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_baslikMeta);
+    }
+    if (data.containsKey('notlar')) {
+      context.handle(
+        _notlarMeta,
+        notlar.isAcceptableOrUnknown(data['notlar']!, _notlarMeta),
+      );
+    }
+    if (data.containsKey('oncelik')) {
+      context.handle(
+        _oncelikMeta,
+        oncelik.isAcceptableOrUnknown(data['oncelik']!, _oncelikMeta),
+      );
+    }
+    if (data.containsKey('son_tarih')) {
+      context.handle(
+        _sonTarihMeta,
+        sonTarih.isAcceptableOrUnknown(data['son_tarih']!, _sonTarihMeta),
+      );
+    }
+    if (data.containsKey('saat_var')) {
+      context.handle(
+        _saatVarMeta,
+        saatVar.isAcceptableOrUnknown(data['saat_var']!, _saatVarMeta),
+      );
+    }
+    if (data.containsKey('hatirlatma')) {
+      context.handle(
+        _hatirlatmaMeta,
+        hatirlatma.isAcceptableOrUnknown(data['hatirlatma']!, _hatirlatmaMeta),
+      );
+    }
+    if (data.containsKey('hatirlatildi')) {
+      context.handle(
+        _hatirlatildiMeta,
+        hatirlatildi.isAcceptableOrUnknown(
+          data['hatirlatildi']!,
+          _hatirlatildiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tekrar')) {
+      context.handle(
+        _tekrarMeta,
+        tekrar.isAcceptableOrUnknown(data['tekrar']!, _tekrarMeta),
+      );
+    }
+    if (data.containsKey('bugun_tarihi')) {
+      context.handle(
+        _bugunTarihiMeta,
+        bugunTarihi.isAcceptableOrUnknown(
+          data['bugun_tarihi']!,
+          _bugunTarihiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tamamlandi')) {
+      context.handle(
+        _tamamlandiMeta,
+        tamamlandi.isAcceptableOrUnknown(data['tamamlandi']!, _tamamlandiMeta),
+      );
+    }
+    if (data.containsKey('tamamlanma')) {
+      context.handle(
+        _tamamlanmaMeta,
+        tamamlanma.isAcceptableOrUnknown(data['tamamlanma']!, _tamamlanmaMeta),
+      );
+    }
+    if (data.containsKey('onceki_id')) {
+      context.handle(
+        _oncekiIdMeta,
+        oncekiId.isAcceptableOrUnknown(data['onceki_id']!, _oncekiIdMeta),
+      );
+    }
+    if (data.containsKey('olusturma')) {
+      context.handle(
+        _olusturmaMeta,
+        olusturma.isAcceptableOrUnknown(data['olusturma']!, _olusturmaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_olusturmaMeta);
+    }
+    if (data.containsKey('guncelleme')) {
+      context.handle(
+        _guncellemeMeta,
+        guncelleme.isAcceptableOrUnknown(data['guncelleme']!, _guncellemeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_guncellemeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Gorev map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Gorev(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      listeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}liste_id'],
+      ),
+      baslik: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}baslik'],
+      )!,
+      notlar: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notlar'],
+      )!,
+      oncelik: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}oncelik'],
+      )!,
+      sonTarih: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}son_tarih'],
+      ),
+      saatVar: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}saat_var'],
+      )!,
+      hatirlatma: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}hatirlatma'],
+      ),
+      hatirlatildi: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hatirlatildi'],
+      )!,
+      tekrar: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tekrar'],
+      )!,
+      etiketler: $GorevlerTable.$converteretiketler.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}etiketler'],
+        )!,
+      ),
+      bugunTarihi: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}bugun_tarihi'],
+      ),
+      tamamlandi: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}tamamlandi'],
+      )!,
+      tamamlanma: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}tamamlanma'],
+      ),
+      oncekiId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}onceki_id'],
+      ),
+      olusturma: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}olusturma'],
+      )!,
+      guncelleme: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}guncelleme'],
+      )!,
+    );
+  }
+
+  @override
+  $GorevlerTable createAlias(String alias) {
+    return $GorevlerTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<List<String>, String> $converteretiketler =
+      const MetinListesi();
+}
+
+class Gorev extends DataClass implements Insertable<Gorev> {
+  final int id;
+
+  /// Boşsa "Gelen kutusu".
+  final int? listeId;
+  final String baslik;
+  final String notlar;
+
+  /// [Oncelik] değeri: 0 yok, 1 düşük, 2 orta, 3 yüksek.
+  final int oncelik;
+
+  /// Son tarih; [saatVar] değilse yalnızca günü anlamlıdır (saat 00.00 yazılır).
+  final DateTime? sonTarih;
+  final bool saatVar;
+  final DateTime? hatirlatma;
+
+  /// Hatırlatma kartı kapatıldı ya da görev tamamlandı.
+  final bool hatirlatildi;
+
+  /// [Tekrar] kodu; boşsa tekrarlamaz.
+  final String tekrar;
+  final List<String> etiketler;
+
+  /// "Bugün'e ekle" denen gün; ertesi gün kendiliğinden düşer.
+  final DateTime? bugunTarihi;
+  final bool tamamlandi;
+  final DateTime? tamamlanma;
+
+  /// Tekrarlayan görev tamamlanınca oluşturulan sonraki görevde, tamamlanan görevin kimliği
+  /// (tamamlama geri alınırsa sonraki görev silinir).
+  final int? oncekiId;
+  final DateTime olusturma;
+  final DateTime guncelleme;
+  const Gorev({
+    required this.id,
+    this.listeId,
+    required this.baslik,
+    required this.notlar,
+    required this.oncelik,
+    this.sonTarih,
+    required this.saatVar,
+    this.hatirlatma,
+    required this.hatirlatildi,
+    required this.tekrar,
+    required this.etiketler,
+    this.bugunTarihi,
+    required this.tamamlandi,
+    this.tamamlanma,
+    this.oncekiId,
+    required this.olusturma,
+    required this.guncelleme,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || listeId != null) {
+      map['liste_id'] = Variable<int>(listeId);
+    }
+    map['baslik'] = Variable<String>(baslik);
+    map['notlar'] = Variable<String>(notlar);
+    map['oncelik'] = Variable<int>(oncelik);
+    if (!nullToAbsent || sonTarih != null) {
+      map['son_tarih'] = Variable<DateTime>(sonTarih);
+    }
+    map['saat_var'] = Variable<bool>(saatVar);
+    if (!nullToAbsent || hatirlatma != null) {
+      map['hatirlatma'] = Variable<DateTime>(hatirlatma);
+    }
+    map['hatirlatildi'] = Variable<bool>(hatirlatildi);
+    map['tekrar'] = Variable<String>(tekrar);
+    {
+      map['etiketler'] = Variable<String>(
+        $GorevlerTable.$converteretiketler.toSql(etiketler),
+      );
+    }
+    if (!nullToAbsent || bugunTarihi != null) {
+      map['bugun_tarihi'] = Variable<DateTime>(bugunTarihi);
+    }
+    map['tamamlandi'] = Variable<bool>(tamamlandi);
+    if (!nullToAbsent || tamamlanma != null) {
+      map['tamamlanma'] = Variable<DateTime>(tamamlanma);
+    }
+    if (!nullToAbsent || oncekiId != null) {
+      map['onceki_id'] = Variable<int>(oncekiId);
+    }
+    map['olusturma'] = Variable<DateTime>(olusturma);
+    map['guncelleme'] = Variable<DateTime>(guncelleme);
+    return map;
+  }
+
+  GorevlerCompanion toCompanion(bool nullToAbsent) {
+    return GorevlerCompanion(
+      id: Value(id),
+      listeId: listeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(listeId),
+      baslik: Value(baslik),
+      notlar: Value(notlar),
+      oncelik: Value(oncelik),
+      sonTarih: sonTarih == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sonTarih),
+      saatVar: Value(saatVar),
+      hatirlatma: hatirlatma == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hatirlatma),
+      hatirlatildi: Value(hatirlatildi),
+      tekrar: Value(tekrar),
+      etiketler: Value(etiketler),
+      bugunTarihi: bugunTarihi == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bugunTarihi),
+      tamamlandi: Value(tamamlandi),
+      tamamlanma: tamamlanma == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tamamlanma),
+      oncekiId: oncekiId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oncekiId),
+      olusturma: Value(olusturma),
+      guncelleme: Value(guncelleme),
+    );
+  }
+
+  factory Gorev.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Gorev(
+      id: serializer.fromJson<int>(json['id']),
+      listeId: serializer.fromJson<int?>(json['listeId']),
+      baslik: serializer.fromJson<String>(json['baslik']),
+      notlar: serializer.fromJson<String>(json['notlar']),
+      oncelik: serializer.fromJson<int>(json['oncelik']),
+      sonTarih: serializer.fromJson<DateTime?>(json['sonTarih']),
+      saatVar: serializer.fromJson<bool>(json['saatVar']),
+      hatirlatma: serializer.fromJson<DateTime?>(json['hatirlatma']),
+      hatirlatildi: serializer.fromJson<bool>(json['hatirlatildi']),
+      tekrar: serializer.fromJson<String>(json['tekrar']),
+      etiketler: serializer.fromJson<List<String>>(json['etiketler']),
+      bugunTarihi: serializer.fromJson<DateTime?>(json['bugunTarihi']),
+      tamamlandi: serializer.fromJson<bool>(json['tamamlandi']),
+      tamamlanma: serializer.fromJson<DateTime?>(json['tamamlanma']),
+      oncekiId: serializer.fromJson<int?>(json['oncekiId']),
+      olusturma: serializer.fromJson<DateTime>(json['olusturma']),
+      guncelleme: serializer.fromJson<DateTime>(json['guncelleme']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'listeId': serializer.toJson<int?>(listeId),
+      'baslik': serializer.toJson<String>(baslik),
+      'notlar': serializer.toJson<String>(notlar),
+      'oncelik': serializer.toJson<int>(oncelik),
+      'sonTarih': serializer.toJson<DateTime?>(sonTarih),
+      'saatVar': serializer.toJson<bool>(saatVar),
+      'hatirlatma': serializer.toJson<DateTime?>(hatirlatma),
+      'hatirlatildi': serializer.toJson<bool>(hatirlatildi),
+      'tekrar': serializer.toJson<String>(tekrar),
+      'etiketler': serializer.toJson<List<String>>(etiketler),
+      'bugunTarihi': serializer.toJson<DateTime?>(bugunTarihi),
+      'tamamlandi': serializer.toJson<bool>(tamamlandi),
+      'tamamlanma': serializer.toJson<DateTime?>(tamamlanma),
+      'oncekiId': serializer.toJson<int?>(oncekiId),
+      'olusturma': serializer.toJson<DateTime>(olusturma),
+      'guncelleme': serializer.toJson<DateTime>(guncelleme),
+    };
+  }
+
+  Gorev copyWith({
+    int? id,
+    Value<int?> listeId = const Value.absent(),
+    String? baslik,
+    String? notlar,
+    int? oncelik,
+    Value<DateTime?> sonTarih = const Value.absent(),
+    bool? saatVar,
+    Value<DateTime?> hatirlatma = const Value.absent(),
+    bool? hatirlatildi,
+    String? tekrar,
+    List<String>? etiketler,
+    Value<DateTime?> bugunTarihi = const Value.absent(),
+    bool? tamamlandi,
+    Value<DateTime?> tamamlanma = const Value.absent(),
+    Value<int?> oncekiId = const Value.absent(),
+    DateTime? olusturma,
+    DateTime? guncelleme,
+  }) => Gorev(
+    id: id ?? this.id,
+    listeId: listeId.present ? listeId.value : this.listeId,
+    baslik: baslik ?? this.baslik,
+    notlar: notlar ?? this.notlar,
+    oncelik: oncelik ?? this.oncelik,
+    sonTarih: sonTarih.present ? sonTarih.value : this.sonTarih,
+    saatVar: saatVar ?? this.saatVar,
+    hatirlatma: hatirlatma.present ? hatirlatma.value : this.hatirlatma,
+    hatirlatildi: hatirlatildi ?? this.hatirlatildi,
+    tekrar: tekrar ?? this.tekrar,
+    etiketler: etiketler ?? this.etiketler,
+    bugunTarihi: bugunTarihi.present ? bugunTarihi.value : this.bugunTarihi,
+    tamamlandi: tamamlandi ?? this.tamamlandi,
+    tamamlanma: tamamlanma.present ? tamamlanma.value : this.tamamlanma,
+    oncekiId: oncekiId.present ? oncekiId.value : this.oncekiId,
+    olusturma: olusturma ?? this.olusturma,
+    guncelleme: guncelleme ?? this.guncelleme,
+  );
+  Gorev copyWithCompanion(GorevlerCompanion data) {
+    return Gorev(
+      id: data.id.present ? data.id.value : this.id,
+      listeId: data.listeId.present ? data.listeId.value : this.listeId,
+      baslik: data.baslik.present ? data.baslik.value : this.baslik,
+      notlar: data.notlar.present ? data.notlar.value : this.notlar,
+      oncelik: data.oncelik.present ? data.oncelik.value : this.oncelik,
+      sonTarih: data.sonTarih.present ? data.sonTarih.value : this.sonTarih,
+      saatVar: data.saatVar.present ? data.saatVar.value : this.saatVar,
+      hatirlatma: data.hatirlatma.present
+          ? data.hatirlatma.value
+          : this.hatirlatma,
+      hatirlatildi: data.hatirlatildi.present
+          ? data.hatirlatildi.value
+          : this.hatirlatildi,
+      tekrar: data.tekrar.present ? data.tekrar.value : this.tekrar,
+      etiketler: data.etiketler.present ? data.etiketler.value : this.etiketler,
+      bugunTarihi: data.bugunTarihi.present
+          ? data.bugunTarihi.value
+          : this.bugunTarihi,
+      tamamlandi: data.tamamlandi.present
+          ? data.tamamlandi.value
+          : this.tamamlandi,
+      tamamlanma: data.tamamlanma.present
+          ? data.tamamlanma.value
+          : this.tamamlanma,
+      oncekiId: data.oncekiId.present ? data.oncekiId.value : this.oncekiId,
+      olusturma: data.olusturma.present ? data.olusturma.value : this.olusturma,
+      guncelleme: data.guncelleme.present
+          ? data.guncelleme.value
+          : this.guncelleme,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Gorev(')
+          ..write('id: $id, ')
+          ..write('listeId: $listeId, ')
+          ..write('baslik: $baslik, ')
+          ..write('notlar: $notlar, ')
+          ..write('oncelik: $oncelik, ')
+          ..write('sonTarih: $sonTarih, ')
+          ..write('saatVar: $saatVar, ')
+          ..write('hatirlatma: $hatirlatma, ')
+          ..write('hatirlatildi: $hatirlatildi, ')
+          ..write('tekrar: $tekrar, ')
+          ..write('etiketler: $etiketler, ')
+          ..write('bugunTarihi: $bugunTarihi, ')
+          ..write('tamamlandi: $tamamlandi, ')
+          ..write('tamamlanma: $tamamlanma, ')
+          ..write('oncekiId: $oncekiId, ')
+          ..write('olusturma: $olusturma, ')
+          ..write('guncelleme: $guncelleme')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    listeId,
+    baslik,
+    notlar,
+    oncelik,
+    sonTarih,
+    saatVar,
+    hatirlatma,
+    hatirlatildi,
+    tekrar,
+    etiketler,
+    bugunTarihi,
+    tamamlandi,
+    tamamlanma,
+    oncekiId,
+    olusturma,
+    guncelleme,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Gorev &&
+          other.id == this.id &&
+          other.listeId == this.listeId &&
+          other.baslik == this.baslik &&
+          other.notlar == this.notlar &&
+          other.oncelik == this.oncelik &&
+          other.sonTarih == this.sonTarih &&
+          other.saatVar == this.saatVar &&
+          other.hatirlatma == this.hatirlatma &&
+          other.hatirlatildi == this.hatirlatildi &&
+          other.tekrar == this.tekrar &&
+          other.etiketler == this.etiketler &&
+          other.bugunTarihi == this.bugunTarihi &&
+          other.tamamlandi == this.tamamlandi &&
+          other.tamamlanma == this.tamamlanma &&
+          other.oncekiId == this.oncekiId &&
+          other.olusturma == this.olusturma &&
+          other.guncelleme == this.guncelleme);
+}
+
+class GorevlerCompanion extends UpdateCompanion<Gorev> {
+  final Value<int> id;
+  final Value<int?> listeId;
+  final Value<String> baslik;
+  final Value<String> notlar;
+  final Value<int> oncelik;
+  final Value<DateTime?> sonTarih;
+  final Value<bool> saatVar;
+  final Value<DateTime?> hatirlatma;
+  final Value<bool> hatirlatildi;
+  final Value<String> tekrar;
+  final Value<List<String>> etiketler;
+  final Value<DateTime?> bugunTarihi;
+  final Value<bool> tamamlandi;
+  final Value<DateTime?> tamamlanma;
+  final Value<int?> oncekiId;
+  final Value<DateTime> olusturma;
+  final Value<DateTime> guncelleme;
+  const GorevlerCompanion({
+    this.id = const Value.absent(),
+    this.listeId = const Value.absent(),
+    this.baslik = const Value.absent(),
+    this.notlar = const Value.absent(),
+    this.oncelik = const Value.absent(),
+    this.sonTarih = const Value.absent(),
+    this.saatVar = const Value.absent(),
+    this.hatirlatma = const Value.absent(),
+    this.hatirlatildi = const Value.absent(),
+    this.tekrar = const Value.absent(),
+    this.etiketler = const Value.absent(),
+    this.bugunTarihi = const Value.absent(),
+    this.tamamlandi = const Value.absent(),
+    this.tamamlanma = const Value.absent(),
+    this.oncekiId = const Value.absent(),
+    this.olusturma = const Value.absent(),
+    this.guncelleme = const Value.absent(),
+  });
+  GorevlerCompanion.insert({
+    this.id = const Value.absent(),
+    this.listeId = const Value.absent(),
+    required String baslik,
+    this.notlar = const Value.absent(),
+    this.oncelik = const Value.absent(),
+    this.sonTarih = const Value.absent(),
+    this.saatVar = const Value.absent(),
+    this.hatirlatma = const Value.absent(),
+    this.hatirlatildi = const Value.absent(),
+    this.tekrar = const Value.absent(),
+    this.etiketler = const Value.absent(),
+    this.bugunTarihi = const Value.absent(),
+    this.tamamlandi = const Value.absent(),
+    this.tamamlanma = const Value.absent(),
+    this.oncekiId = const Value.absent(),
+    required DateTime olusturma,
+    required DateTime guncelleme,
+  }) : baslik = Value(baslik),
+       olusturma = Value(olusturma),
+       guncelleme = Value(guncelleme);
+  static Insertable<Gorev> custom({
+    Expression<int>? id,
+    Expression<int>? listeId,
+    Expression<String>? baslik,
+    Expression<String>? notlar,
+    Expression<int>? oncelik,
+    Expression<DateTime>? sonTarih,
+    Expression<bool>? saatVar,
+    Expression<DateTime>? hatirlatma,
+    Expression<bool>? hatirlatildi,
+    Expression<String>? tekrar,
+    Expression<String>? etiketler,
+    Expression<DateTime>? bugunTarihi,
+    Expression<bool>? tamamlandi,
+    Expression<DateTime>? tamamlanma,
+    Expression<int>? oncekiId,
+    Expression<DateTime>? olusturma,
+    Expression<DateTime>? guncelleme,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (listeId != null) 'liste_id': listeId,
+      if (baslik != null) 'baslik': baslik,
+      if (notlar != null) 'notlar': notlar,
+      if (oncelik != null) 'oncelik': oncelik,
+      if (sonTarih != null) 'son_tarih': sonTarih,
+      if (saatVar != null) 'saat_var': saatVar,
+      if (hatirlatma != null) 'hatirlatma': hatirlatma,
+      if (hatirlatildi != null) 'hatirlatildi': hatirlatildi,
+      if (tekrar != null) 'tekrar': tekrar,
+      if (etiketler != null) 'etiketler': etiketler,
+      if (bugunTarihi != null) 'bugun_tarihi': bugunTarihi,
+      if (tamamlandi != null) 'tamamlandi': tamamlandi,
+      if (tamamlanma != null) 'tamamlanma': tamamlanma,
+      if (oncekiId != null) 'onceki_id': oncekiId,
+      if (olusturma != null) 'olusturma': olusturma,
+      if (guncelleme != null) 'guncelleme': guncelleme,
+    });
+  }
+
+  GorevlerCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? listeId,
+    Value<String>? baslik,
+    Value<String>? notlar,
+    Value<int>? oncelik,
+    Value<DateTime?>? sonTarih,
+    Value<bool>? saatVar,
+    Value<DateTime?>? hatirlatma,
+    Value<bool>? hatirlatildi,
+    Value<String>? tekrar,
+    Value<List<String>>? etiketler,
+    Value<DateTime?>? bugunTarihi,
+    Value<bool>? tamamlandi,
+    Value<DateTime?>? tamamlanma,
+    Value<int?>? oncekiId,
+    Value<DateTime>? olusturma,
+    Value<DateTime>? guncelleme,
+  }) {
+    return GorevlerCompanion(
+      id: id ?? this.id,
+      listeId: listeId ?? this.listeId,
+      baslik: baslik ?? this.baslik,
+      notlar: notlar ?? this.notlar,
+      oncelik: oncelik ?? this.oncelik,
+      sonTarih: sonTarih ?? this.sonTarih,
+      saatVar: saatVar ?? this.saatVar,
+      hatirlatma: hatirlatma ?? this.hatirlatma,
+      hatirlatildi: hatirlatildi ?? this.hatirlatildi,
+      tekrar: tekrar ?? this.tekrar,
+      etiketler: etiketler ?? this.etiketler,
+      bugunTarihi: bugunTarihi ?? this.bugunTarihi,
+      tamamlandi: tamamlandi ?? this.tamamlandi,
+      tamamlanma: tamamlanma ?? this.tamamlanma,
+      oncekiId: oncekiId ?? this.oncekiId,
+      olusturma: olusturma ?? this.olusturma,
+      guncelleme: guncelleme ?? this.guncelleme,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (listeId.present) {
+      map['liste_id'] = Variable<int>(listeId.value);
+    }
+    if (baslik.present) {
+      map['baslik'] = Variable<String>(baslik.value);
+    }
+    if (notlar.present) {
+      map['notlar'] = Variable<String>(notlar.value);
+    }
+    if (oncelik.present) {
+      map['oncelik'] = Variable<int>(oncelik.value);
+    }
+    if (sonTarih.present) {
+      map['son_tarih'] = Variable<DateTime>(sonTarih.value);
+    }
+    if (saatVar.present) {
+      map['saat_var'] = Variable<bool>(saatVar.value);
+    }
+    if (hatirlatma.present) {
+      map['hatirlatma'] = Variable<DateTime>(hatirlatma.value);
+    }
+    if (hatirlatildi.present) {
+      map['hatirlatildi'] = Variable<bool>(hatirlatildi.value);
+    }
+    if (tekrar.present) {
+      map['tekrar'] = Variable<String>(tekrar.value);
+    }
+    if (etiketler.present) {
+      map['etiketler'] = Variable<String>(
+        $GorevlerTable.$converteretiketler.toSql(etiketler.value),
+      );
+    }
+    if (bugunTarihi.present) {
+      map['bugun_tarihi'] = Variable<DateTime>(bugunTarihi.value);
+    }
+    if (tamamlandi.present) {
+      map['tamamlandi'] = Variable<bool>(tamamlandi.value);
+    }
+    if (tamamlanma.present) {
+      map['tamamlanma'] = Variable<DateTime>(tamamlanma.value);
+    }
+    if (oncekiId.present) {
+      map['onceki_id'] = Variable<int>(oncekiId.value);
+    }
+    if (olusturma.present) {
+      map['olusturma'] = Variable<DateTime>(olusturma.value);
+    }
+    if (guncelleme.present) {
+      map['guncelleme'] = Variable<DateTime>(guncelleme.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GorevlerCompanion(')
+          ..write('id: $id, ')
+          ..write('listeId: $listeId, ')
+          ..write('baslik: $baslik, ')
+          ..write('notlar: $notlar, ')
+          ..write('oncelik: $oncelik, ')
+          ..write('sonTarih: $sonTarih, ')
+          ..write('saatVar: $saatVar, ')
+          ..write('hatirlatma: $hatirlatma, ')
+          ..write('hatirlatildi: $hatirlatildi, ')
+          ..write('tekrar: $tekrar, ')
+          ..write('etiketler: $etiketler, ')
+          ..write('bugunTarihi: $bugunTarihi, ')
+          ..write('tamamlandi: $tamamlandi, ')
+          ..write('tamamlanma: $tamamlanma, ')
+          ..write('oncekiId: $oncekiId, ')
+          ..write('olusturma: $olusturma, ')
+          ..write('guncelleme: $guncelleme')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GorevAdimlariTable extends GorevAdimlari
+    with TableInfo<$GorevAdimlariTable, GorevAdimi> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GorevAdimlariTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _gorevIdMeta = const VerificationMeta(
+    'gorevId',
+  );
+  @override
+  late final GeneratedColumn<int> gorevId = GeneratedColumn<int>(
+    'gorev_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _baslikMeta = const VerificationMeta('baslik');
+  @override
+  late final GeneratedColumn<String> baslik = GeneratedColumn<String>(
+    'baslik',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tamamlandiMeta = const VerificationMeta(
+    'tamamlandi',
+  );
+  @override
+  late final GeneratedColumn<bool> tamamlandi = GeneratedColumn<bool>(
+    'tamamlandi',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("tamamlandi" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _siraMeta = const VerificationMeta('sira');
+  @override
+  late final GeneratedColumn<int> sira = GeneratedColumn<int>(
+    'sira',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, gorevId, baslik, tamamlandi, sira];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'gorev_adim';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GorevAdimi> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('gorev_id')) {
+      context.handle(
+        _gorevIdMeta,
+        gorevId.isAcceptableOrUnknown(data['gorev_id']!, _gorevIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gorevIdMeta);
+    }
+    if (data.containsKey('baslik')) {
+      context.handle(
+        _baslikMeta,
+        baslik.isAcceptableOrUnknown(data['baslik']!, _baslikMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_baslikMeta);
+    }
+    if (data.containsKey('tamamlandi')) {
+      context.handle(
+        _tamamlandiMeta,
+        tamamlandi.isAcceptableOrUnknown(data['tamamlandi']!, _tamamlandiMeta),
+      );
+    }
+    if (data.containsKey('sira')) {
+      context.handle(
+        _siraMeta,
+        sira.isAcceptableOrUnknown(data['sira']!, _siraMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GorevAdimi map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GorevAdimi(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      gorevId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}gorev_id'],
+      )!,
+      baslik: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}baslik'],
+      )!,
+      tamamlandi: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}tamamlandi'],
+      )!,
+      sira: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sira'],
+      )!,
+    );
+  }
+
+  @override
+  $GorevAdimlariTable createAlias(String alias) {
+    return $GorevAdimlariTable(attachedDatabase, alias);
+  }
+}
+
+class GorevAdimi extends DataClass implements Insertable<GorevAdimi> {
+  final int id;
+  final int gorevId;
+  final String baslik;
+  final bool tamamlandi;
+  final int sira;
+  const GorevAdimi({
+    required this.id,
+    required this.gorevId,
+    required this.baslik,
+    required this.tamamlandi,
+    required this.sira,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['gorev_id'] = Variable<int>(gorevId);
+    map['baslik'] = Variable<String>(baslik);
+    map['tamamlandi'] = Variable<bool>(tamamlandi);
+    map['sira'] = Variable<int>(sira);
+    return map;
+  }
+
+  GorevAdimlariCompanion toCompanion(bool nullToAbsent) {
+    return GorevAdimlariCompanion(
+      id: Value(id),
+      gorevId: Value(gorevId),
+      baslik: Value(baslik),
+      tamamlandi: Value(tamamlandi),
+      sira: Value(sira),
+    );
+  }
+
+  factory GorevAdimi.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GorevAdimi(
+      id: serializer.fromJson<int>(json['id']),
+      gorevId: serializer.fromJson<int>(json['gorevId']),
+      baslik: serializer.fromJson<String>(json['baslik']),
+      tamamlandi: serializer.fromJson<bool>(json['tamamlandi']),
+      sira: serializer.fromJson<int>(json['sira']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'gorevId': serializer.toJson<int>(gorevId),
+      'baslik': serializer.toJson<String>(baslik),
+      'tamamlandi': serializer.toJson<bool>(tamamlandi),
+      'sira': serializer.toJson<int>(sira),
+    };
+  }
+
+  GorevAdimi copyWith({
+    int? id,
+    int? gorevId,
+    String? baslik,
+    bool? tamamlandi,
+    int? sira,
+  }) => GorevAdimi(
+    id: id ?? this.id,
+    gorevId: gorevId ?? this.gorevId,
+    baslik: baslik ?? this.baslik,
+    tamamlandi: tamamlandi ?? this.tamamlandi,
+    sira: sira ?? this.sira,
+  );
+  GorevAdimi copyWithCompanion(GorevAdimlariCompanion data) {
+    return GorevAdimi(
+      id: data.id.present ? data.id.value : this.id,
+      gorevId: data.gorevId.present ? data.gorevId.value : this.gorevId,
+      baslik: data.baslik.present ? data.baslik.value : this.baslik,
+      tamamlandi: data.tamamlandi.present
+          ? data.tamamlandi.value
+          : this.tamamlandi,
+      sira: data.sira.present ? data.sira.value : this.sira,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GorevAdimi(')
+          ..write('id: $id, ')
+          ..write('gorevId: $gorevId, ')
+          ..write('baslik: $baslik, ')
+          ..write('tamamlandi: $tamamlandi, ')
+          ..write('sira: $sira')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, gorevId, baslik, tamamlandi, sira);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GorevAdimi &&
+          other.id == this.id &&
+          other.gorevId == this.gorevId &&
+          other.baslik == this.baslik &&
+          other.tamamlandi == this.tamamlandi &&
+          other.sira == this.sira);
+}
+
+class GorevAdimlariCompanion extends UpdateCompanion<GorevAdimi> {
+  final Value<int> id;
+  final Value<int> gorevId;
+  final Value<String> baslik;
+  final Value<bool> tamamlandi;
+  final Value<int> sira;
+  const GorevAdimlariCompanion({
+    this.id = const Value.absent(),
+    this.gorevId = const Value.absent(),
+    this.baslik = const Value.absent(),
+    this.tamamlandi = const Value.absent(),
+    this.sira = const Value.absent(),
+  });
+  GorevAdimlariCompanion.insert({
+    this.id = const Value.absent(),
+    required int gorevId,
+    required String baslik,
+    this.tamamlandi = const Value.absent(),
+    this.sira = const Value.absent(),
+  }) : gorevId = Value(gorevId),
+       baslik = Value(baslik);
+  static Insertable<GorevAdimi> custom({
+    Expression<int>? id,
+    Expression<int>? gorevId,
+    Expression<String>? baslik,
+    Expression<bool>? tamamlandi,
+    Expression<int>? sira,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (gorevId != null) 'gorev_id': gorevId,
+      if (baslik != null) 'baslik': baslik,
+      if (tamamlandi != null) 'tamamlandi': tamamlandi,
+      if (sira != null) 'sira': sira,
+    });
+  }
+
+  GorevAdimlariCompanion copyWith({
+    Value<int>? id,
+    Value<int>? gorevId,
+    Value<String>? baslik,
+    Value<bool>? tamamlandi,
+    Value<int>? sira,
+  }) {
+    return GorevAdimlariCompanion(
+      id: id ?? this.id,
+      gorevId: gorevId ?? this.gorevId,
+      baslik: baslik ?? this.baslik,
+      tamamlandi: tamamlandi ?? this.tamamlandi,
+      sira: sira ?? this.sira,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (gorevId.present) {
+      map['gorev_id'] = Variable<int>(gorevId.value);
+    }
+    if (baslik.present) {
+      map['baslik'] = Variable<String>(baslik.value);
+    }
+    if (tamamlandi.present) {
+      map['tamamlandi'] = Variable<bool>(tamamlandi.value);
+    }
+    if (sira.present) {
+      map['sira'] = Variable<int>(sira.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GorevAdimlariCompanion(')
+          ..write('id: $id, ')
+          ..write('gorevId: $gorevId, ')
+          ..write('baslik: $baslik, ')
+          ..write('tamamlandi: $tamamlandi, ')
+          ..write('sira: $sira')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Veritabani extends GeneratedDatabase {
   _$Veritabani(QueryExecutor e) : super(e);
   $VeritabaniManager get managers => $VeritabaniManager(this);
@@ -6917,6 +8603,9 @@ abstract class _$Veritabani extends GeneratedDatabase {
   late final $KariyerCevaplariTable kariyerCevaplari = $KariyerCevaplariTable(
     this,
   );
+  late final $GorevListeleriTable gorevListeleri = $GorevListeleriTable(this);
+  late final $GorevlerTable gorevler = $GorevlerTable(this);
+  late final $GorevAdimlariTable gorevAdimlari = $GorevAdimlariTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6932,6 +8621,9 @@ abstract class _$Veritabani extends GeneratedDatabase {
     kariyerTaslaklari,
     kariyerBasvurulari,
     kariyerCevaplari,
+    gorevListeleri,
+    gorevler,
+    gorevAdimlari,
   ];
 }
 
@@ -10323,6 +12015,869 @@ typedef $$KariyerCevaplariTableProcessedTableManager =
       Cevap,
       PrefetchHooks Function()
     >;
+typedef $$GorevListeleriTableCreateCompanionBuilder =
+    GorevListeleriCompanion Function({
+      Value<int> id,
+      required String ad,
+      Value<int> renk,
+      Value<String> simge,
+      Value<int> sira,
+      required DateTime olusturma,
+    });
+typedef $$GorevListeleriTableUpdateCompanionBuilder =
+    GorevListeleriCompanion Function({
+      Value<int> id,
+      Value<String> ad,
+      Value<int> renk,
+      Value<String> simge,
+      Value<int> sira,
+      Value<DateTime> olusturma,
+    });
+
+class $$GorevListeleriTableFilterComposer
+    extends Composer<_$Veritabani, $GorevListeleriTable> {
+  $$GorevListeleriTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ad => $composableBuilder(
+    column: $table.ad,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get renk => $composableBuilder(
+    column: $table.renk,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get simge => $composableBuilder(
+    column: $table.simge,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sira => $composableBuilder(
+    column: $table.sira,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get olusturma => $composableBuilder(
+    column: $table.olusturma,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GorevListeleriTableOrderingComposer
+    extends Composer<_$Veritabani, $GorevListeleriTable> {
+  $$GorevListeleriTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ad => $composableBuilder(
+    column: $table.ad,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get renk => $composableBuilder(
+    column: $table.renk,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get simge => $composableBuilder(
+    column: $table.simge,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sira => $composableBuilder(
+    column: $table.sira,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get olusturma => $composableBuilder(
+    column: $table.olusturma,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GorevListeleriTableAnnotationComposer
+    extends Composer<_$Veritabani, $GorevListeleriTable> {
+  $$GorevListeleriTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ad =>
+      $composableBuilder(column: $table.ad, builder: (column) => column);
+
+  GeneratedColumn<int> get renk =>
+      $composableBuilder(column: $table.renk, builder: (column) => column);
+
+  GeneratedColumn<String> get simge =>
+      $composableBuilder(column: $table.simge, builder: (column) => column);
+
+  GeneratedColumn<int> get sira =>
+      $composableBuilder(column: $table.sira, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get olusturma =>
+      $composableBuilder(column: $table.olusturma, builder: (column) => column);
+}
+
+class $$GorevListeleriTableTableManager
+    extends
+        RootTableManager<
+          _$Veritabani,
+          $GorevListeleriTable,
+          GorevListesi,
+          $$GorevListeleriTableFilterComposer,
+          $$GorevListeleriTableOrderingComposer,
+          $$GorevListeleriTableAnnotationComposer,
+          $$GorevListeleriTableCreateCompanionBuilder,
+          $$GorevListeleriTableUpdateCompanionBuilder,
+          (
+            GorevListesi,
+            BaseReferences<_$Veritabani, $GorevListeleriTable, GorevListesi>,
+          ),
+          GorevListesi,
+          PrefetchHooks Function()
+        > {
+  $$GorevListeleriTableTableManager(_$Veritabani db, $GorevListeleriTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GorevListeleriTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GorevListeleriTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GorevListeleriTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> ad = const Value.absent(),
+                Value<int> renk = const Value.absent(),
+                Value<String> simge = const Value.absent(),
+                Value<int> sira = const Value.absent(),
+                Value<DateTime> olusturma = const Value.absent(),
+              }) => GorevListeleriCompanion(
+                id: id,
+                ad: ad,
+                renk: renk,
+                simge: simge,
+                sira: sira,
+                olusturma: olusturma,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String ad,
+                Value<int> renk = const Value.absent(),
+                Value<String> simge = const Value.absent(),
+                Value<int> sira = const Value.absent(),
+                required DateTime olusturma,
+              }) => GorevListeleriCompanion.insert(
+                id: id,
+                ad: ad,
+                renk: renk,
+                simge: simge,
+                sira: sira,
+                olusturma: olusturma,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GorevListeleriTable, GorevListesi>(table),
+                  BaseReferences<
+                    _$Veritabani,
+                    $GorevListeleriTable,
+                    GorevListesi
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GorevListeleriTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Veritabani,
+      $GorevListeleriTable,
+      GorevListesi,
+      $$GorevListeleriTableFilterComposer,
+      $$GorevListeleriTableOrderingComposer,
+      $$GorevListeleriTableAnnotationComposer,
+      $$GorevListeleriTableCreateCompanionBuilder,
+      $$GorevListeleriTableUpdateCompanionBuilder,
+      (
+        GorevListesi,
+        BaseReferences<_$Veritabani, $GorevListeleriTable, GorevListesi>,
+      ),
+      GorevListesi,
+      PrefetchHooks Function()
+    >;
+typedef $$GorevlerTableCreateCompanionBuilder = GorevlerCompanion Function({
+  Value<int> id,
+  Value<int?> listeId,
+  required String baslik,
+  Value<String> notlar,
+  Value<int> oncelik,
+  Value<DateTime?> sonTarih,
+  Value<bool> saatVar,
+  Value<DateTime?> hatirlatma,
+  Value<bool> hatirlatildi,
+  Value<String> tekrar,
+  Value<List<String>> etiketler,
+  Value<DateTime?> bugunTarihi,
+  Value<bool> tamamlandi,
+  Value<DateTime?> tamamlanma,
+  Value<int?> oncekiId,
+  required DateTime olusturma,
+  required DateTime guncelleme,
+});
+typedef $$GorevlerTableUpdateCompanionBuilder = GorevlerCompanion Function({
+  Value<int> id,
+  Value<int?> listeId,
+  Value<String> baslik,
+  Value<String> notlar,
+  Value<int> oncelik,
+  Value<DateTime?> sonTarih,
+  Value<bool> saatVar,
+  Value<DateTime?> hatirlatma,
+  Value<bool> hatirlatildi,
+  Value<String> tekrar,
+  Value<List<String>> etiketler,
+  Value<DateTime?> bugunTarihi,
+  Value<bool> tamamlandi,
+  Value<DateTime?> tamamlanma,
+  Value<int?> oncekiId,
+  Value<DateTime> olusturma,
+  Value<DateTime> guncelleme,
+});
+
+class $$GorevlerTableFilterComposer
+    extends Composer<_$Veritabani, $GorevlerTable> {
+  $$GorevlerTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get listeId => $composableBuilder(
+    column: $table.listeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baslik => $composableBuilder(
+    column: $table.baslik,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notlar => $composableBuilder(
+    column: $table.notlar,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get oncelik => $composableBuilder(
+    column: $table.oncelik,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get sonTarih => $composableBuilder(
+    column: $table.sonTarih,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get saatVar => $composableBuilder(
+    column: $table.saatVar,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get hatirlatma => $composableBuilder(
+    column: $table.hatirlatma,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hatirlatildi => $composableBuilder(
+    column: $table.hatirlatildi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tekrar => $composableBuilder(
+    column: $table.tekrar,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get etiketler => $composableBuilder(
+    column: $table.etiketler,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get bugunTarihi => $composableBuilder(
+    column: $table.bugunTarihi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get tamamlandi => $composableBuilder(
+    column: $table.tamamlandi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get tamamlanma => $composableBuilder(
+    column: $table.tamamlanma,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get oncekiId => $composableBuilder(
+    column: $table.oncekiId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get olusturma => $composableBuilder(
+    column: $table.olusturma,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get guncelleme => $composableBuilder(
+    column: $table.guncelleme,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GorevlerTableOrderingComposer
+    extends Composer<_$Veritabani, $GorevlerTable> {
+  $$GorevlerTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get listeId => $composableBuilder(
+    column: $table.listeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baslik => $composableBuilder(
+    column: $table.baslik,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notlar => $composableBuilder(
+    column: $table.notlar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get oncelik => $composableBuilder(
+    column: $table.oncelik,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get sonTarih => $composableBuilder(
+    column: $table.sonTarih,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get saatVar => $composableBuilder(
+    column: $table.saatVar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get hatirlatma => $composableBuilder(
+    column: $table.hatirlatma,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hatirlatildi => $composableBuilder(
+    column: $table.hatirlatildi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tekrar => $composableBuilder(
+    column: $table.tekrar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get etiketler => $composableBuilder(
+    column: $table.etiketler,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get bugunTarihi => $composableBuilder(
+    column: $table.bugunTarihi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get tamamlandi => $composableBuilder(
+    column: $table.tamamlandi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get tamamlanma => $composableBuilder(
+    column: $table.tamamlanma,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get oncekiId => $composableBuilder(
+    column: $table.oncekiId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get olusturma => $composableBuilder(
+    column: $table.olusturma,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get guncelleme => $composableBuilder(
+    column: $table.guncelleme,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GorevlerTableAnnotationComposer
+    extends Composer<_$Veritabani, $GorevlerTable> {
+  $$GorevlerTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get listeId =>
+      $composableBuilder(column: $table.listeId, builder: (column) => column);
+
+  GeneratedColumn<String> get baslik =>
+      $composableBuilder(column: $table.baslik, builder: (column) => column);
+
+  GeneratedColumn<String> get notlar =>
+      $composableBuilder(column: $table.notlar, builder: (column) => column);
+
+  GeneratedColumn<int> get oncelik =>
+      $composableBuilder(column: $table.oncelik, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get sonTarih =>
+      $composableBuilder(column: $table.sonTarih, builder: (column) => column);
+
+  GeneratedColumn<bool> get saatVar =>
+      $composableBuilder(column: $table.saatVar, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get hatirlatma => $composableBuilder(
+    column: $table.hatirlatma,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hatirlatildi => $composableBuilder(
+    column: $table.hatirlatildi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tekrar =>
+      $composableBuilder(column: $table.tekrar, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get etiketler =>
+      $composableBuilder(column: $table.etiketler, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get bugunTarihi => $composableBuilder(
+    column: $table.bugunTarihi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get tamamlandi => $composableBuilder(
+    column: $table.tamamlandi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get tamamlanma => $composableBuilder(
+    column: $table.tamamlanma,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get oncekiId =>
+      $composableBuilder(column: $table.oncekiId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get olusturma =>
+      $composableBuilder(column: $table.olusturma, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get guncelleme => $composableBuilder(
+    column: $table.guncelleme,
+    builder: (column) => column,
+  );
+}
+
+class $$GorevlerTableTableManager
+    extends
+        RootTableManager<
+          _$Veritabani,
+          $GorevlerTable,
+          Gorev,
+          $$GorevlerTableFilterComposer,
+          $$GorevlerTableOrderingComposer,
+          $$GorevlerTableAnnotationComposer,
+          $$GorevlerTableCreateCompanionBuilder,
+          $$GorevlerTableUpdateCompanionBuilder,
+          (Gorev, BaseReferences<_$Veritabani, $GorevlerTable, Gorev>),
+          Gorev,
+          PrefetchHooks Function()
+        > {
+  $$GorevlerTableTableManager(_$Veritabani db, $GorevlerTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GorevlerTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GorevlerTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GorevlerTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> listeId = const Value.absent(),
+                Value<String> baslik = const Value.absent(),
+                Value<String> notlar = const Value.absent(),
+                Value<int> oncelik = const Value.absent(),
+                Value<DateTime?> sonTarih = const Value.absent(),
+                Value<bool> saatVar = const Value.absent(),
+                Value<DateTime?> hatirlatma = const Value.absent(),
+                Value<bool> hatirlatildi = const Value.absent(),
+                Value<String> tekrar = const Value.absent(),
+                Value<List<String>> etiketler = const Value.absent(),
+                Value<DateTime?> bugunTarihi = const Value.absent(),
+                Value<bool> tamamlandi = const Value.absent(),
+                Value<DateTime?> tamamlanma = const Value.absent(),
+                Value<int?> oncekiId = const Value.absent(),
+                Value<DateTime> olusturma = const Value.absent(),
+                Value<DateTime> guncelleme = const Value.absent(),
+              }) => GorevlerCompanion(
+                id: id,
+                listeId: listeId,
+                baslik: baslik,
+                notlar: notlar,
+                oncelik: oncelik,
+                sonTarih: sonTarih,
+                saatVar: saatVar,
+                hatirlatma: hatirlatma,
+                hatirlatildi: hatirlatildi,
+                tekrar: tekrar,
+                etiketler: etiketler,
+                bugunTarihi: bugunTarihi,
+                tamamlandi: tamamlandi,
+                tamamlanma: tamamlanma,
+                oncekiId: oncekiId,
+                olusturma: olusturma,
+                guncelleme: guncelleme,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> listeId = const Value.absent(),
+                required String baslik,
+                Value<String> notlar = const Value.absent(),
+                Value<int> oncelik = const Value.absent(),
+                Value<DateTime?> sonTarih = const Value.absent(),
+                Value<bool> saatVar = const Value.absent(),
+                Value<DateTime?> hatirlatma = const Value.absent(),
+                Value<bool> hatirlatildi = const Value.absent(),
+                Value<String> tekrar = const Value.absent(),
+                Value<List<String>> etiketler = const Value.absent(),
+                Value<DateTime?> bugunTarihi = const Value.absent(),
+                Value<bool> tamamlandi = const Value.absent(),
+                Value<DateTime?> tamamlanma = const Value.absent(),
+                Value<int?> oncekiId = const Value.absent(),
+                required DateTime olusturma,
+                required DateTime guncelleme,
+              }) => GorevlerCompanion.insert(
+                id: id,
+                listeId: listeId,
+                baslik: baslik,
+                notlar: notlar,
+                oncelik: oncelik,
+                sonTarih: sonTarih,
+                saatVar: saatVar,
+                hatirlatma: hatirlatma,
+                hatirlatildi: hatirlatildi,
+                tekrar: tekrar,
+                etiketler: etiketler,
+                bugunTarihi: bugunTarihi,
+                tamamlandi: tamamlandi,
+                tamamlanma: tamamlanma,
+                oncekiId: oncekiId,
+                olusturma: olusturma,
+                guncelleme: guncelleme,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GorevlerTable, Gorev>(table),
+                  BaseReferences<_$Veritabani, $GorevlerTable, Gorev>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GorevlerTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Veritabani,
+      $GorevlerTable,
+      Gorev,
+      $$GorevlerTableFilterComposer,
+      $$GorevlerTableOrderingComposer,
+      $$GorevlerTableAnnotationComposer,
+      $$GorevlerTableCreateCompanionBuilder,
+      $$GorevlerTableUpdateCompanionBuilder,
+      (Gorev, BaseReferences<_$Veritabani, $GorevlerTable, Gorev>),
+      Gorev,
+      PrefetchHooks Function()
+    >;
+typedef $$GorevAdimlariTableCreateCompanionBuilder =
+    GorevAdimlariCompanion Function({
+      Value<int> id,
+      required int gorevId,
+      required String baslik,
+      Value<bool> tamamlandi,
+      Value<int> sira,
+    });
+typedef $$GorevAdimlariTableUpdateCompanionBuilder =
+    GorevAdimlariCompanion Function({
+      Value<int> id,
+      Value<int> gorevId,
+      Value<String> baslik,
+      Value<bool> tamamlandi,
+      Value<int> sira,
+    });
+
+class $$GorevAdimlariTableFilterComposer
+    extends Composer<_$Veritabani, $GorevAdimlariTable> {
+  $$GorevAdimlariTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get gorevId => $composableBuilder(
+    column: $table.gorevId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baslik => $composableBuilder(
+    column: $table.baslik,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get tamamlandi => $composableBuilder(
+    column: $table.tamamlandi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sira => $composableBuilder(
+    column: $table.sira,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GorevAdimlariTableOrderingComposer
+    extends Composer<_$Veritabani, $GorevAdimlariTable> {
+  $$GorevAdimlariTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get gorevId => $composableBuilder(
+    column: $table.gorevId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baslik => $composableBuilder(
+    column: $table.baslik,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get tamamlandi => $composableBuilder(
+    column: $table.tamamlandi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sira => $composableBuilder(
+    column: $table.sira,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GorevAdimlariTableAnnotationComposer
+    extends Composer<_$Veritabani, $GorevAdimlariTable> {
+  $$GorevAdimlariTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get gorevId =>
+      $composableBuilder(column: $table.gorevId, builder: (column) => column);
+
+  GeneratedColumn<String> get baslik =>
+      $composableBuilder(column: $table.baslik, builder: (column) => column);
+
+  GeneratedColumn<bool> get tamamlandi => $composableBuilder(
+    column: $table.tamamlandi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sira =>
+      $composableBuilder(column: $table.sira, builder: (column) => column);
+}
+
+class $$GorevAdimlariTableTableManager
+    extends
+        RootTableManager<
+          _$Veritabani,
+          $GorevAdimlariTable,
+          GorevAdimi,
+          $$GorevAdimlariTableFilterComposer,
+          $$GorevAdimlariTableOrderingComposer,
+          $$GorevAdimlariTableAnnotationComposer,
+          $$GorevAdimlariTableCreateCompanionBuilder,
+          $$GorevAdimlariTableUpdateCompanionBuilder,
+          (
+            GorevAdimi,
+            BaseReferences<_$Veritabani, $GorevAdimlariTable, GorevAdimi>,
+          ),
+          GorevAdimi,
+          PrefetchHooks Function()
+        > {
+  $$GorevAdimlariTableTableManager(_$Veritabani db, $GorevAdimlariTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GorevAdimlariTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GorevAdimlariTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GorevAdimlariTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> gorevId = const Value.absent(),
+                Value<String> baslik = const Value.absent(),
+                Value<bool> tamamlandi = const Value.absent(),
+                Value<int> sira = const Value.absent(),
+              }) => GorevAdimlariCompanion(
+                id: id,
+                gorevId: gorevId,
+                baslik: baslik,
+                tamamlandi: tamamlandi,
+                sira: sira,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int gorevId,
+                required String baslik,
+                Value<bool> tamamlandi = const Value.absent(),
+                Value<int> sira = const Value.absent(),
+              }) => GorevAdimlariCompanion.insert(
+                id: id,
+                gorevId: gorevId,
+                baslik: baslik,
+                tamamlandi: tamamlandi,
+                sira: sira,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GorevAdimlariTable, GorevAdimi>(table),
+                  BaseReferences<_$Veritabani, $GorevAdimlariTable, GorevAdimi>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GorevAdimlariTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Veritabani,
+      $GorevAdimlariTable,
+      GorevAdimi,
+      $$GorevAdimlariTableFilterComposer,
+      $$GorevAdimlariTableOrderingComposer,
+      $$GorevAdimlariTableAnnotationComposer,
+      $$GorevAdimlariTableCreateCompanionBuilder,
+      $$GorevAdimlariTableUpdateCompanionBuilder,
+      (
+        GorevAdimi,
+        BaseReferences<_$Veritabani, $GorevAdimlariTable, GorevAdimi>,
+      ),
+      GorevAdimi,
+      PrefetchHooks Function()
+    >;
 
 class $VeritabaniManager {
   final _$Veritabani _db;
@@ -10347,4 +12902,10 @@ class $VeritabaniManager {
       $$KariyerBasvurulariTableTableManager(_db, _db.kariyerBasvurulari);
   $$KariyerCevaplariTableTableManager get kariyerCevaplari =>
       $$KariyerCevaplariTableTableManager(_db, _db.kariyerCevaplari);
+  $$GorevListeleriTableTableManager get gorevListeleri =>
+      $$GorevListeleriTableTableManager(_db, _db.gorevListeleri);
+  $$GorevlerTableTableManager get gorevler =>
+      $$GorevlerTableTableManager(_db, _db.gorevler);
+  $$GorevAdimlariTableTableManager get gorevAdimlari =>
+      $$GorevAdimlariTableTableManager(_db, _db.gorevAdimlari);
 }

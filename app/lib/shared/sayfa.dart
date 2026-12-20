@@ -148,9 +148,19 @@ class BolumKarti extends StatelessWidget {
   );
 }
 
-/// Ekranın altına kısa bir bilgi yazar.
-void bildir(BuildContext context, String mesaj) {
-  ScaffoldMessenger.of(context)
+/// Ekranın altına kısa bir bilgi yazar; [islem] verilirse yanında düğmesi çıkar ("Geri al").
+void bildir(BuildContext context, String mesaj, {(String, VoidCallback)? islem}) =>
+    bildirIle(ScaffoldMessenger.of(context), mesaj, islem: islem);
+
+/// [bildir] gibi; bileşen kapanacaksa (silinen görev gibi) ileti alanı önceden alınır.
+void bildirIle(ScaffoldMessengerState ileti, String mesaj, {(String, VoidCallback)? islem}) {
+  ileti
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(mesaj), duration: const Duration(seconds: 4)));
+    ..showSnackBar(
+      SnackBar(
+        content: Text(mesaj),
+        duration: Duration(seconds: islem == null ? 4 : 6),
+        action: islem == null ? null : SnackBarAction(label: islem.$1, textColor: Renk.vurgu, onPressed: islem.$2),
+      ),
+    );
 }

@@ -101,16 +101,24 @@ class ModulKarti extends ConsumerWidget {
                     decoration: BoxDecoration(color: Renk.vurgu.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
                     child: Icon(modul.simge, size: 22, color: Renk.vurgu),
                   ),
-                  const Spacer(),
-                  if (ozet != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(color: Renk.ikinci.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(20)),
-                      child: Text(
-                        ozet,
-                        style: Yazi.yardimci.copyWith(color: Renk.ikinci, fontWeight: FontWeight.w600),
-                      ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: ozet == null
+                          ? null
+                          : Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(color: Renk.ikinci.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(20)),
+                              child: Text(
+                                ozet,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Yazi.yardimci.copyWith(color: Renk.ikinci, fontWeight: FontWeight.w600),
+                              ),
+                            ),
                     ),
+                  ),
                 ],
               ),
               const SizedBox(height: 18),

@@ -4,6 +4,8 @@ Kendi işlerim için yazdığım Windows masaüstü programı. Program bir kabuk
 
 **İlk modül: Kariyer Masası.** İş ilanlarını ve yazılım firmalarını bulur, her ilana eşleşme puanı verir, başvuru maili taslağı hazırlar, onaylanırsa CV ekiyle gönderir ve başvuruları takip eder. Hiçbir mail onaysız gitmez.
 
+**İkinci modül: Görevler.** Yapılacaklar listesi: Bugün, Yaklaşan, Önemli, Planlanmış görünümleri; renkli listeler ve etiketler; son tarih, tekrar (her gün, hafta içi, seçili günler, her ay…), adımlar, öncelik ve hatırlatma. Türkçe yazılan cümleden tarih, saat, etiket ve öncelik anlaşılır: "yarın 15:00 faturayı öde #ev !yüksek".
+
 - **Teknoloji:** Flutter (Windows), Dart, Riverpod, go_router, drift (SQLite)
 - **Veriler:** Yalnızca bilgisayarda, yerel SQLite dosyasında. Sunucu ve hesap yok; yedek alınıp geri yüklenebilir.
 - **Görünüm:** [alcsoftware.com.tr](https://alcsoftware.com.tr) ile aynı paletler (petrol, mürdüm, gece) ve yazı tipleri (Syne, Schibsted Grotesk)
@@ -20,6 +22,7 @@ Kendi işlerim için yazdığım Windows masaüstü programı. Program bir kabuk
 | 5 | Gmail ile gönderim (onay, günlük sınır, sıra), Başvurularım, hatırlatma taslakları, Özet | Tamam |
 | 6 | Gelen kutusu izleme (IMAP, salt okunur; cevaplar başvurulara bağlanır), Windows kurulum dosyası | Tamam |
 | Ek | Sabah taslakları: her sabah önce Türkçe ilanlara, sonra Türkiye'deki firmalara açık başvuru, sonra yurt dışı ilanlarına taslak (gönderim yine onayla) | Tamam |
+| Görevler | İkinci modül: görünümler, listeler, Türkçe hızlı ekleme, tekrar, adımlar, hatırlatma kartları | Tamam |
 
 ## Çalıştırma
 

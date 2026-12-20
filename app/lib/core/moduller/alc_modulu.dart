@@ -14,6 +14,7 @@ class AlcModulu {
     required this.anaEkran,
     this.ayarEkrani,
     this.ozet,
+    this.katman,
   });
 
   /// Adresteki ad: `/modul/<kimlik>`. Küçük harf, boşluksuz.
@@ -32,6 +33,10 @@ class AlcModulu {
 
   /// İsteğe bağlı kısa özet ("3 yeni ilan"); ana sayfa kartında rozet olarak görünür. Boşsa görünmez.
   final ProviderListenable<String?>? ozet;
+
+  /// İsteğe bağlı: hangi sayfa açık olursa olsun bütün sayfaların üstünde duran parça (hatırlatma
+  /// kartları gibi). Kendi yerini kendisi seçer; boşken yer kaplamamalı.
+  final WidgetBuilder? katman;
 
   String get yol => '/modul/$kimlik';
   String get ayarYolu => '/modul/$kimlik/ayarlar';

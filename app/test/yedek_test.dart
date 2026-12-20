@@ -5,6 +5,8 @@ import 'package:alc_program/core/tema/renkler.dart';
 import 'package:alc_program/core/veritabani/veritabani.dart';
 import 'package:alc_program/core/veritabani/veritabani_saglayici.dart';
 import 'package:alc_program/core/yedek/yedek.dart';
+import 'package:alc_program/features/gorevler/hizli_ekleme.dart';
+import 'package:alc_program/features/gorevler/veri/gorev_deposu.dart';
 import 'package:alc_program/features/kariyer/basvurular/basvuru_veri.dart';
 import 'package:alc_program/features/kariyer/basvurular/gelen_kutusu.dart';
 import 'package:alc_program/features/kariyer/firmalar/firma_veri.dart';
@@ -158,6 +160,9 @@ void main() {
       ..execute('DROP TABLE kariyer_taslak')
       ..execute('DROP TABLE kariyer_basvuru')
       ..execute('DROP TABLE kariyer_cevap')
+      ..execute('DROP TABLE gorev_adim')
+      ..execute('DROP TABLE gorev')
+      ..execute('DROP TABLE gorev_liste')
       ..userVersion = 3;
     d.close();
 
@@ -182,6 +187,9 @@ void main() {
       ..execute('DROP TABLE kariyer_taslak')
       ..execute('DROP TABLE kariyer_basvuru')
       ..execute('DROP TABLE kariyer_cevap')
+      ..execute('DROP TABLE gorev_adim')
+      ..execute('DROP TABLE gorev')
+      ..execute('DROP TABLE gorev_liste')
       ..userVersion = 2;
     d.close();
     expect(YedekServisi.yedegiDenetle(yedek), isNull);
@@ -206,6 +214,9 @@ void main() {
       ..execute('DROP TABLE kariyer_basvuru')
       ..execute('DROP TABLE kariyer_cevap')
       ..execute('ALTER TABLE kariyer_taslak DROP COLUMN basvuru_id')
+      ..execute('DROP TABLE gorev_adim')
+      ..execute('DROP TABLE gorev')
+      ..execute('DROP TABLE gorev_liste')
       ..userVersion = 4;
     d.close();
     expect(YedekServisi.yedegiDenetle(yedek), isNull);
@@ -235,6 +246,9 @@ void main() {
     await servis().yedekAl(yedek);
     final d = sql.sqlite3.open(yedek)
       ..execute('DROP TABLE kariyer_cevap')
+      ..execute('DROP TABLE gorev_adim')
+      ..execute('DROP TABLE gorev')
+      ..execute('DROP TABLE gorev_liste')
       ..userVersion = 5;
     d.close();
 
@@ -246,6 +260,30 @@ void main() {
       KariyerCevaplariCompanion.insert(basvuruId: b.id, kimden: 'ik@acme.io', tarih: simdi, mesajKimligi: '<a@acme.io>', eslesme: 'adres', bulunma: simdi),
     );
     expect((await CevapDeposu(db()).tumu()).single.basvuruId, b.id);
+    final surum = await db().customSelect('PRAGMA user_version').getSingle();
+    expect(surum.data.values.first, Veritabani.semaSurumu);
+  });
+
+  test('6. sürümden (görevlerden önce) alınmış yedek geri yüklenir; kariyer verisi kalır, görev tabloları eklenir', () async {
+    await FirmaDeposu(db(), DateTime.now).elleEkle(ad: 'Acme', webSitesi: 'acme.io');
+    final yedek = p.join(klasor.path, 'v6.sqlite');
+    await servis().yedekAl(yedek);
+    final d = sql.sqlite3.open(yedek)
+      ..execute('DROP TABLE gorev_adim')
+      ..execute('DROP TABLE gorev')
+      ..execute('DROP TABLE gorev_liste')
+      ..userVersion = 6;
+    d.close();
+    expect(YedekServisi.yedegiDenetle(yedek), isNull);
+
+    await servis().geriYukle(yedek);
+
+    expect((await FirmaDeposu(db(), DateTime.now).tumu()).single.ad, 'Acme');
+    final gorevler = GorevDeposu(db(), DateTime.now);
+    final liste = await gorevler.listeEkle(ad: 'Ev');
+    final id = await gorevler.hizliEkle(const HizliGorev(baslik: 'çamaşır'), varsayilanListe: liste);
+    await gorevler.adimEkle(id, 'yıka');
+    expect(((await gorevler.bul(id))!.listeId, (await gorevler.gorevinAdimlari(id)).single.baslik), (liste, 'yıka'));
     final surum = await db().customSelect('PRAGMA user_version').getSingle();
     expect(surum.data.values.first, Veritabani.semaSurumu);
   });
